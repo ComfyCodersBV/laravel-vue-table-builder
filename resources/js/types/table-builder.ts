@@ -149,6 +149,7 @@ export interface TableData {
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'
+    rowLinkMethod?: 'get' | 'post' | 'put' | 'patch' | 'delete'
     cellClass?: string
     headClass?: string
     rowActions?: RowAction[][]

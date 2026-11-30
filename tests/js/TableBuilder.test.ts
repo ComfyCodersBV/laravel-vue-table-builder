@@ -1691,6 +1691,64 @@ describe('TableBuilder row links', () => {
         }
     })
 
+    it('sends a non-get row link through the router with its method and a button instead of a link', async () => {
+        const table = linkedTable()
+        table.rowLinkMethod = 'post'
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+
+        const button = wrapper.find('button[data-row-link]')
+        await button.trigger('click')
+
+        expect(wrapper.find('a[data-row-link]').exists()).toBe(false)
+        expect(router.visit).toHaveBeenCalledTimes(1)
+        expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
+
+        await wrapper.find('td[data-column-key="status"]').trigger('click')
+
+        expect(router.visit).toHaveBeenCalledTimes(2)
+        expect(router.visit).toHaveBeenLastCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
+    })
+
+    it('sends a non-get row link only once while its request is on its way', async () => {
+        const table = linkedTable()
+        table.rowLinkMethod = 'post'
+        vi.mocked(router.visit).mockImplementation(((_url: string, options: {onStart?: () => void}) => options.onStart?.()) as never)
+
+        try {
+            const wrapper = mount(TableBuilder, {props: {table}})
+            const cell = wrapper.find('td[data-column-key="status"]')
+
+            await cell.trigger('click')
+            await cell.trigger('click')
+
+            expect(router.visit).toHaveBeenCalledTimes(1)
+        } finally {
+            vi.mocked(router.visit).mockReset()
+        }
+    })
+
+    it('never opens a non-get row link in a new tab', async () => {
+        const table = linkedTable()
+        table.rowLinkMethod = 'post'
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+
+        try {
+            const wrapper = mount(TableBuilder, {props: {table}})
+            const cell = wrapper.find('td[data-column-key="status"]')
+
+            await cell.trigger('auxclick', {button: 1})
+            expect(router.visit).not.toHaveBeenCalled()
+
+            await cell.trigger('click', {ctrlKey: true})
+
+            expect(open).not.toHaveBeenCalled()
+            expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
+        } finally {
+            open.mockRestore()
+        }
+    })
+
     it('opens a new tab link once, with noopener', async () => {
         const table = linkedTable()
         table.rowLinkTarget = '_blank'

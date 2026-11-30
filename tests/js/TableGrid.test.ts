@@ -146,6 +146,16 @@ describe('TableBuilder grid', () => {
         expect(router.visit).toHaveBeenCalledWith('/lines/b')
     })
 
+    it('renders a non-get row link of a tile as a button that sends its method', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: gridData({rowLinks: ['/lines/a', '/lines/b'], rowLinkType: 'link', rowLinkMethod: 'post'})}})
+
+        expect(wrapper.find('[data-testid="table-tile"] a[data-row-link]').exists()).toBe(false)
+
+        await wrapper.find('[data-testid="table-tile"] button[data-row-link]').trigger('click')
+
+        expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
+    })
+
     it('does not follow the row link from the checkbox, a row action or an unclickable column', async () => {
         const table = gridData({
             rowLinks: ['/lines/a', '/lines/b'],
