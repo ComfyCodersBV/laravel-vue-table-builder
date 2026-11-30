@@ -52,7 +52,8 @@ The component renders all of the following automatically based on what the PHP b
 | Bulk action toolbar                 | `bulkActions` array is non-empty and a row is selected, or `bulkActionsAlwaysVisible` is `true` |
 | Row checkboxes                      | bulk actions present                      |
 | Clickable rows                      | `rowLinks` array is non-empty, or a `row-click` listener is bound |
-| Keyboard row link in the first cell | the row has a `rowLinks` entry; a button for a modal or a non-get `rowLinkMethod` |
+| Keyboard row link in the first cell | the row has a `rowLinks` entry and its first cell has no link of its own; a button for a modal or a non-get `rowLinkMethod` |
+| Cell link                           | the row has a `columnLinks` entry for the column, see [Linking a Cell](columns.md#linking-a-cell) |
 | Drag handles                        | `reorderable` is set                      |
 | Totals footer                       | `totals` is set and the table has rows    |
 | Export button                       | `export.url` is set                       |

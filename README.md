@@ -141,6 +141,7 @@ Import the TableBuilder component:
 - 🔌 Optional HTTP transport to drive a table from an API instead of the Inertia page
 - 🧩 Scoped slots for cells, row actions and extra toolbar controls
 - 🔗 Row links that work with the mouse anywhere on the row and with Tab and Enter through a hidden link in the first cell, also with a `post`, `put`, `patch` or `delete` method
+- 🔗 Cell links: a column `url` turns a cell into a link of its own, for example a count that opens a filtered overview
 - ↕️ Drag-reorderable rows, per-row classes, a `row-click` event and a `row-after` slot for nested rows
 - 🔘 Row actions defined in the Table class, hidden or disabled per row, with a confirm question (through your own dialog with `registerConfirmHandler()`) and an icon per row or as icon-only buttons; double clicks are guarded with a busy state
 - 🧱 A grid layout that renders the rows as responsive tiles, with a list/grid switch kept in the url, or tiles on phones and rows from a breakpoint with `gridBelow()`

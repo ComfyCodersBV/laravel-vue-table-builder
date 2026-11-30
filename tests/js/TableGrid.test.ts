@@ -96,6 +96,23 @@ describe('TableBuilder grid', () => {
         expect(tiles[0].find('[data-tile-meta]').text()).toBe('Status:open')
     })
 
+    it('renders a tile cell with a url as a link that does not follow the row link', async () => {
+        const wrapper = mount(TableBuilder, {
+            props: {table: gridData({rowLinks: ['/lines/a', null], rowLinkType: 'link', columnLinks: [{status: '/statuses/open'}, {}]})},
+        })
+
+        const tiles = wrapper.findAll('[data-testid="table-tile"]')
+        const link = tiles[0].find('[data-tile-meta] a[data-column-link]')
+
+        expect(link.attributes('href')).toBe('/statuses/open')
+        expect(tiles[1].find('a[data-column-link]').exists()).toBe(false)
+
+        await link.trigger('click')
+
+        expect(router.visit).toHaveBeenCalledTimes(1)
+        expect(router.visit).toHaveBeenCalledWith('/statuses/open')
+    })
+
     it('renders the rows as a table by default', () => {
         const wrapper = mount(TableBuilder, {props: {table: gridData({layout: undefined, defaultLayout: undefined})}})
 

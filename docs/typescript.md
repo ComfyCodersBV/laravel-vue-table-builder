@@ -42,6 +42,7 @@ interface TableData {
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'
     rowLinkMethod?: 'get' | 'post' | 'put' | 'patch' | 'delete' // a non-get row link is sent with router.visit
+    columnLinks?: Record<string, string>[] // per row, column key to the url its cell links to
     cellClass?: string
     headClass?: string
     rowActions?: RowAction[][]          // one list per row

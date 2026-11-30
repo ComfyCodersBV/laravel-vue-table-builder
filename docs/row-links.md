@@ -141,6 +141,9 @@ Individual columns can opt out of following the row link. This is useful for act
 ->column('actions', 'Actions', clickable: false, canBeHidden: false)
 ```
 
+A cell can link somewhere else than its row, for example a count that opens a filtered overview. See
+[Linking a Cell](columns.md#linking-a-cell): clicking that link never follows the row link.
+
 ## Row Clicks Without a Link
 
 Rows without a row link emit a `row-click` event from the Vue component instead. See

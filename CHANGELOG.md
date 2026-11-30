@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.23.0 - 2026-11-30
+* A column with a `url` (sent as `columnLinks` by `tranquil-tools/laravel-table-builder` 1.10 from
+  `->column(..., url: fn ($row) => ...)`) renders its cell as a link, in the table and in a grid tile. A click visits
+  the url with Inertia and never follows the row link; a ctrl-, cmd-, shift- or middle click is left to the browser. A
+  row whose first cell links has no hidden row link in it.
+* The renderer supports schema version `1.8` and requires `tranquil-tools/laravel-table-builder` `^1.10`.
+
 ## 1.22.0 - 2026-11-30
 * A row link with a `method` other than `get` (sent as `rowLinkMethod` by `tranquil-tools/laravel-table-builder` 1.9
   from `->rowLink(..., method: 'post')`) is sent on a row click as an Inertia visit with that method. Its hidden first

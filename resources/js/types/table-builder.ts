@@ -150,6 +150,7 @@ export interface TableData {
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'
     rowLinkMethod?: 'get' | 'post' | 'put' | 'patch' | 'delete'
+    columnLinks?: Record<string, string>[]
     cellClass?: string
     headClass?: string
     rowActions?: RowAction[][]

@@ -29,6 +29,7 @@ column(
     array|string|null $headerClasses = null,
     ?string $hideBelow = null,
     ?callable $normalizeSearch = null,
+    ?callable $url = null,
 ): self
 ```
 
@@ -53,6 +54,7 @@ column(
 | `headerClasses` | `array\|string\|null` | `null`                           | CSS classes for the header cell only, see [CSS Classes](#css-classes) |
 | `hideBelow`   | `string\|null`          | `null`                           | Hide the column below `'sm'`, `'md'`, `'lg'` or `'xl'`, see [Hiding a Column on Small Screens](#hiding-a-column-on-small-screens) |
 | `normalizeSearch` | `callable\|null`   | `null`                           | Transform the typed term of this column's search input; needs `searchable: true`, see [Normalizing the Search Term](search.md#normalizing-the-search-term) |
+| `url`         | `callable\|null`        | `null`                           | Link the cell to the url it returns for the row, `null` for no link, see [Linking a Cell](#linking-a-cell) |
 
 Only `key` and `label` are safe to pass positionally; use named arguments for the rest.
 
@@ -254,6 +256,26 @@ it for the whole cell, for example on action columns:
 ```php
 ->column('actions', 'Actions', clickable: false, canBeHidden: false)
 ```
+
+## Linking a Cell
+
+`url` links a cell to its own page, separate from the row link. The callable receives the row and returns the url, or
+`null` to leave that row's cell without a link:
+
+```php
+->column('subscribed_count', 'Subscribed', url: fn (MailingList $list) => route('subscribers.index', [
+    'filter' => ['list' => $list->id],
+]))
+->column('orders_count', 'Orders', url: fn (Customer $customer) => $customer->orders_count > 0
+    ? route('orders.index', ['filter' => ['customer' => $customer->id]])
+    : null)
+```
+
+The url is resolved from the rows already loaded, so it adds no queries. The cell renders as a link that visits the
+url with Inertia, in the table and in a [grid tile](grid-layout.md). Clicking it never follows the row link, and a
+ctrl-, cmd-, shift- or middle click opens it in a new tab. The payload carries the urls as `columnLinks`, one map of
+column key to url per row. A `boolean` column and a cell whose value already holds an `<a>` render without the
+link. Requires `tranquil-tools/laravel-table-builder` 1.10.
 
 ## Searchable Shorthand
 
