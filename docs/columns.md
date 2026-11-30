@@ -207,6 +207,9 @@ For global cell/header classes across all columns, use [`class()`](global-defaul
 $table->class(cell: 'py-2', head: 'bg-muted');
 ```
 
+For smaller cells and headers on every column, use [`density('compact')`](vue-component.md#density). The column classes
+and `class()` still win over its padding.
+
 ## Hiding a Column on Small Screens
 
 `hideBelow` hides a less important column below a breakpoint: its header, its cells and its total, so the header stays

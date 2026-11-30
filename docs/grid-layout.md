@@ -39,6 +39,7 @@ own `#tile` slot all apply. They sit one per row on phones and two from `sm`; th
 The switch follows the screen while the page is open, so rotating a tablet or resizing the window switches between
 tiles and rows. A column with [`hideBelow`](columns.md#hiding-a-column-on-small-screens) at
 the same breakpoint or wider is left out of those tiles, which keeps the phone tiles short.
+A [compact density](vue-component.md#density) only changes the rows, the tiles keep their padding.
 
 The component checks the width with `matchMedia`, using Tailwind's default widths (`sm` 40rem, `md` 48rem, `lg` 64rem,
 `xl` 80rem) unless your theme exposes `--breakpoint-*` variables on the root element. Without `matchMedia`, such as

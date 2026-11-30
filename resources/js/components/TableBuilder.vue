@@ -161,6 +161,12 @@ const rowKeyName = computed(() => table.value.rowKey || 'id')
 
 const searchAbove = computed(() => table.value.searchPlacement === 'above' && Boolean(table.value.searchInputs?.global))
 
+const isCompact = computed(() => table.value.density === 'compact')
+
+const tableCellClass = computed(() => cn(isCompact.value ? 'px-3 py-1.5' : '', table.value.cellClass))
+
+const tableHeadClass = computed(() => cn(isCompact.value ? 'h-9 px-3' : '', table.value.headClass))
+
 function rawRowValue(row: any, key: string): any {
     if (key === rowKeyName.value && row !== null && typeof row === 'object' && '__key' in row) {
         return row.__key
@@ -1563,8 +1569,8 @@ useTablePolling({
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead v-if="showsReorderHandles" :class="[table.headClass, 'w-px']" />
-                        <TableHead v-if="bulkActions.length > 0" :class="[table.headClass, 'w-10']">
+                        <TableHead v-if="showsReorderHandles" :class="[tableHeadClass, 'w-px']" />
+                        <TableHead v-if="bulkActions.length > 0" :class="[tableHeadClass, 'w-10']">
                             <SelectAllMenu
                                 :checked="allVisibleItemsAreSelected"
                                 :selected-count="selectedCount"
@@ -1575,7 +1581,7 @@ useTablePolling({
                                 @select-all="selectAllResults"
                             />
                         </TableHead>
-                        <TableHead v-for="column in visibleColumns" :key="column.key" :class="[table.headClass, column.head_class, cellVisibilityClass(column)]" :data-column-key="column.key">
+                        <TableHead v-for="column in visibleColumns" :key="column.key" :class="[tableHeadClass, column.head_class, cellVisibilityClass(column)]" :data-column-key="column.key">
                             <button v-if="column.sortable" @click="applySort(column)"
                                     class="flex cursor-pointer items-center gap-1.5 hover:text-foreground pointer-coarse:min-h-10"
                                     :class="{ 'font-semibold text-foreground': sortFor(column) }"
@@ -1587,7 +1593,7 @@ useTablePolling({
                             </button>
                             <span v-else>{{ column.label }}</span>
                         </TableHead>
-                        <TableHead v-if="hasActions" :class="[table.headClass, 'w-px text-right']" />
+                        <TableHead v-if="hasActions" :class="[tableHeadClass, 'w-px text-right']" />
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -1627,7 +1633,7 @@ useTablePolling({
                                 draggedIndex === index ? 'opacity-50' : '',
                                 overIndex === index && draggedIndex !== index ? 'border-t-2 border-t-primary' : '',
                             ]">
-                            <TableCell v-if="showsReorderHandles" :class="[table.cellClass, 'w-px']" @click.stop>
+                            <TableCell v-if="showsReorderHandles" :class="[tableCellClass, 'w-px']" @click.stop>
                                 <span
                                     draggable="true"
                                     class="inline-flex cursor-grab text-muted-foreground hover:text-foreground"
@@ -1638,14 +1644,14 @@ useTablePolling({
                                     <GripVertical class="size-4"/>
                                 </span>
                             </TableCell>
-                            <TableCell v-if="bulkActions.length > 0" :class="table.cellClass" @click.stop>
+                            <TableCell v-if="bulkActions.length > 0" :class="tableCellClass" @click.stop>
                                 <Checkbox :model-value="isRowSelected(row)"
                                           :disabled="rowKeyOf(row) === null"
                                           @mousedown="preventShiftTextSelection"
                                           @click="clickRowSelection(row, $event)" :class="CHECKBOX_CLASS"/>
                             </TableCell>
                             <TableCell v-for="(column, columnIndex) in visibleColumns" :key="column.key" :data-column-key="column.key"
-                                       :class="[table.cellClass, column.class, cellVisibilityClass(column), columnIndex === 0 && showsRowLink(row, index) ? 'relative' : '']">
+                                       :class="[tableCellClass, column.class, cellVisibilityClass(column), columnIndex === 0 && showsRowLink(row, index) ? 'relative' : '']">
                                 <button
                                     v-if="columnIndex === 0 && showsRowLink(row, index) && rowLinkIsButton"
                                     type="button"
@@ -1692,7 +1698,7 @@ useTablePolling({
                                     <span v-else v-html="getCellValue(row, column.key)"></span>
                                 </slot>
                             </TableCell>
-                            <TableCell v-if="hasActions" :class="[table.cellClass, 'text-right']" @click.stop>
+                            <TableCell v-if="hasActions" :class="[tableCellClass, 'text-right']" @click.stop>
                                 <slot name="actions" :row="row" :index="index" :actions="rowActionsFor(index)" :run="runRowAction">
                                     <div class="flex justify-end gap-2">
                                         <RowActionButtons
@@ -1711,10 +1717,10 @@ useTablePolling({
                 </TableBody>
                 <TableFooter v-if="showsTotals" data-totals>
                     <TableRow>
-                        <TableCell v-if="showsReorderHandles" :class="[table.cellClass, 'w-px']" />
-                        <TableCell v-if="bulkActions.length > 0" :class="table.cellClass" />
+                        <TableCell v-if="showsReorderHandles" :class="[tableCellClass, 'w-px']" />
+                        <TableCell v-if="bulkActions.length > 0" :class="tableCellClass" />
                         <TableCell v-for="(column, columnIndex) in visibleColumns" :key="column.key"
-                                   :data-total-key="column.key" :class="[table.cellClass, column.class, cellVisibilityClass(column)]">
+                                   :data-total-key="column.key" :class="[tableCellClass, column.class, cellVisibilityClass(column)]">
                             <slot
                                 :name="`total-${column.key}`"
                                 :value="totalFor(column.key)"
@@ -1725,7 +1731,7 @@ useTablePolling({
                                 <span v-else-if="columnIndex === 0 && table.totals?.label">{{ table.totals.label }}</span>
                             </slot>
                         </TableCell>
-                        <TableCell v-if="hasActions" :class="table.cellClass" />
+                        <TableCell v-if="hasActions" :class="tableCellClass" />
                     </TableRow>
                 </TableFooter>
             </Table>

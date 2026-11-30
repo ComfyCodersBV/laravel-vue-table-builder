@@ -666,6 +666,44 @@ describe('TableBuilder search placement', () => {
     })
 })
 
+describe('TableBuilder density', () => {
+    function classesOf(wrapper: ReturnType<typeof mount>, selector: string): string[] {
+        return Array.from(wrapper.find(selector).element.classList)
+    }
+
+    it('keeps the normal padding when the table sets no density', () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData()}})
+
+        expect(classesOf(wrapper, 'tbody td')).toContain('p-4')
+        expect(classesOf(wrapper, 'thead th')).toEqual(expect.arrayContaining(['h-12', 'px-4']))
+    })
+
+    it('renders smaller cells and headers when the table is compact', () => {
+        const wrapper = mount(TableBuilder, {props: {table: {...tableData(), density: 'compact'} as TableData}})
+
+        const cell = classesOf(wrapper, 'tbody td')
+        const head = classesOf(wrapper, 'thead th')
+
+        expect(cell).toEqual(expect.arrayContaining(['px-3', 'py-1.5']))
+        expect(head).toEqual(expect.arrayContaining(['h-9', 'px-3']))
+        expect(head).not.toContain('h-12')
+        expect(head).not.toContain('px-4')
+    })
+
+    it('lets the cell and head classes of the table win over the compact density', () => {
+        const table = {...tableData(), density: 'compact', cellClass: 'py-3', headClass: 'h-14'} as TableData
+        const wrapper = mount(TableBuilder, {props: {table}})
+
+        const cell = classesOf(wrapper, 'tbody td')
+        const head = classesOf(wrapper, 'thead th')
+
+        expect(cell).toEqual(expect.arrayContaining(['px-3', 'py-3']))
+        expect(cell).not.toContain('py-1.5')
+        expect(head).toEqual(expect.arrayContaining(['h-14', 'px-3']))
+        expect(head).not.toContain('h-9')
+    })
+})
+
 describe('TableBuilder reorder persistence', () => {
     beforeEach(() => {
         vi.mocked(router.post).mockClear()

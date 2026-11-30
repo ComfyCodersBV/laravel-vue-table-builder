@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.24.0 - 2026-11-30
+* A compact table (sent as `density` by `tranquil-tools/laravel-table-builder` 1.11 from `->density('compact')` or
+  `TableBuilder::defaultDensity('compact')`) renders its cells with `px-3 py-1.5` and its headers with `h-9 px-3`
+  instead of `p-4` and `h-12 px-4`. The table's own `class(cell: ..., head: ...)` and the column classes still win.
+  The density only affects the table layout, not the grid tiles.
+* The renderer supports schema version `1.9` and requires `tranquil-tools/laravel-table-builder` `^1.11`.
+
 ## 1.23.0 - 2026-11-30
 * A column with a `url` (sent as `columnLinks` by `tranquil-tools/laravel-table-builder` 1.10 from
   `->column(..., url: fn ($row) => ...)`) renders its cell as a link, in the table and in a grid tile. A click visits
