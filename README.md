@@ -152,6 +152,7 @@ Import the TableBuilder component:
 - 📅 Date and date range filters, configurable query keys and empty states
 - 🔎 A global search inline next to the filters, or on its own row above them with `searchPlacement('above')` per table or app-wide
 - 🧹 A search term normalizer per search input or column, so `06 1234 5678` finds `0612345678`
+- 📏 A compact density with smaller cells and headers, per table or app-wide with `TableBuilder::defaultDensity('compact')`
 - 📱 Fully responsive design
 
 ## Changelog

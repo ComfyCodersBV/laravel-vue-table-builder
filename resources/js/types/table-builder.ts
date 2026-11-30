@@ -153,6 +153,7 @@ export interface TableData {
     columnLinks?: Record<string, string>[]
     cellClass?: string
     headClass?: string
+    density?: 'normal' | 'compact'
     rowActions?: RowAction[][]
     emptyState?: EmptyState
     rowKey?: string

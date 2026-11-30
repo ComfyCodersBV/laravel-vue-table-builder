@@ -97,6 +97,25 @@ The component respects the `dark` class on the `<html>` element and uses Tailwin
 
 ## Customizing Appearance
 
+### Density
+
+`density('compact')` renders the cells with `px-3 py-1.5` and the headers with `h-9 px-3` instead of `p-4` and
+`h-12 px-4`, so more rows fit on the screen. Set it for every table of the app in a service provider; a table's own
+`density()` still wins:
+
+```php
+TableBuilder::defaultDensity('compact');
+
+$table->density('normal');
+```
+
+The payload carries `density` (`normal` by default), and an unknown density throws an `InvalidArgumentException`. The
+global cell/header classes below and the column classes still win over the density padding. The density only affects
+the table layout: the tiles of the [grid layout](grid-layout.md) keep their padding, and so do
+the loading and empty state rows.
+
+Requires `tranquil-tools/laravel-table-builder` 1.11.
+
 ### Global cell/header classes
 
 ```php
