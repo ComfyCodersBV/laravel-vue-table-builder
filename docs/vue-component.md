@@ -111,7 +111,10 @@ $table->density('normal');
 
 The payload carries `density` (`normal` by default), and an unknown density throws an `InvalidArgumentException`. The
 global cell/header classes below and the column classes still win over the density padding. The density only affects
-the table layout: the tiles of the [grid layout](grid-layout.md) keep their padding.
+the table layout: the tiles of the [grid layout](grid-layout.md) keep their padding, and so do
+the loading and empty state rows.
+
+Requires `tranquil-tools/laravel-table-builder` 1.11.
 
 ### Global cell/header classes
 
