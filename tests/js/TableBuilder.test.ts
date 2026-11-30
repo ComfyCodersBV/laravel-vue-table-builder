@@ -1782,6 +1782,63 @@ describe('TableBuilder row links', () => {
     })
 })
 
+describe('TableBuilder column links', () => {
+    function columnLinkedTable(): TableData {
+        const table = tableData()
+        table.columns = [column('name'), column('count')]
+        table.data = [{id: 'a', name: 'First', count: 3}, {id: 'b', name: 'Second', count: 0}]
+        table.rowLinks = ['/lines/a', '/lines/b']
+        table.rowLinkType = 'link'
+        table.columnLinks = [{count: '/subscribers?list=a'}, {}]
+
+        return table
+    }
+
+    beforeEach(() => {
+        vi.mocked(router.visit).mockClear()
+    })
+
+    it('renders a cell with a url as a link on the rows that have one', () => {
+        const wrapper = mount(TableBuilder, {props: {table: columnLinkedTable()}})
+
+        const rows = wrapper.findAll('tbody tr')
+        const link = rows[0].find('td[data-column-key="count"] a[data-column-link]')
+
+        expect(link.attributes('href')).toBe('/subscribers?list=a')
+        expect(link.text()).toBe('3')
+        expect(rows[1].find('a[data-column-link]').exists()).toBe(false)
+        expect(rows[1].find('td[data-column-key="count"]').text()).toBe('0')
+    })
+
+    it('visits the cell url instead of the row link when the cell link is clicked', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: columnLinkedTable()}})
+
+        await wrapper.find('a[data-column-link]').trigger('click')
+
+        expect(router.visit).toHaveBeenCalledTimes(1)
+        expect(router.visit).toHaveBeenCalledWith('/subscribers?list=a')
+    })
+
+    it('leaves a modified click on the cell link to the browser without following the row link', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: columnLinkedTable()}})
+
+        await wrapper.find('a[data-column-link]').trigger('click', {ctrlKey: true})
+
+        expect(router.visit).not.toHaveBeenCalled()
+    })
+
+    it('renders no hidden row link when the first cell already links', () => {
+        const table = columnLinkedTable()
+        table.columnLinks = [{name: '/lines/a/detail'}, {}]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+        const rows = wrapper.findAll('tbody tr')
+
+        expect(rows[0].find('a[data-row-link]').exists()).toBe(false)
+        expect(rows[1].find('a[data-row-link]').exists()).toBe(true)
+    })
+})
+
 describe('TableBuilder bulk actions always visible', () => {
     beforeEach(() => {
         page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_simple: ':count :type selected'}, rows: 'rows'}}

@@ -816,7 +816,22 @@ function containsLink(value: unknown): boolean {
 function showsRowLink(row: any, index: number): boolean {
     const column = visibleColumns.value[0]
 
-    return Boolean(rowLinkFor(index)) && !(column && containsLink(getCellValue(row, column.key)))
+    return Boolean(rowLinkFor(index)) && !(column && (containsLink(getCellValue(row, column.key)) || columnLinkFor(index, column.key)))
+}
+
+function columnLinkFor(index: number, key: string): string | null {
+    return table.value.columnLinks?.[index]?.[key] || null
+}
+
+function followColumnLink(url: string, event: MouseEvent): void {
+    event.stopPropagation()
+
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return
+    }
+
+    event.preventDefault()
+    router.visit(url)
 }
 
 function rowLinkLabel(row: any, index: number): string {
@@ -836,6 +851,8 @@ function followRowLink(index: number, event: MouseEvent): void {
     event.preventDefault()
     handleRowClick(index)
 }
+
+const COLUMN_LINK_CLASS = 'text-primary underline-offset-4 hover:underline'
 
 const CHECKBOX_CLASS = 'relative h-4 w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
 
@@ -1469,6 +1486,14 @@ useTablePolling({
                                     role="img"
                                     :aria-label="t('export.no')"
                                 />
+                                <a
+                                    v-else-if="columnLinkFor(index, tileTitleColumn()!.key)"
+                                    :href="columnLinkFor(index, tileTitleColumn()!.key) ?? undefined"
+                                    :class="COLUMN_LINK_CLASS"
+                                    data-column-link
+                                    @click="followColumnLink(columnLinkFor(index, tileTitleColumn()!.key)!, $event)"
+                                    v-html="getCellValue(row, tileTitleColumn()!.key)"
+                                ></a>
                                 <span v-else v-html="getCellValue(row, tileTitleColumn()!.key)"></span>
                             </slot>
                         </div>
@@ -1496,6 +1521,14 @@ useTablePolling({
                                             role="img"
                                             :aria-label="t('export.no')"
                                         />
+                                        <a
+                                            v-else-if="columnLinkFor(index, column.key)"
+                                            :href="columnLinkFor(index, column.key) ?? undefined"
+                                            :class="COLUMN_LINK_CLASS"
+                                            data-column-link
+                                            @click="followColumnLink(columnLinkFor(index, column.key)!, $event)"
+                                            v-html="getCellValue(row, column.key)"
+                                        ></a>
                                         <span v-else v-html="getCellValue(row, column.key)"></span>
                                     </slot>
                                 </dd>
@@ -1642,6 +1675,14 @@ useTablePolling({
                                         role="img"
                                         :aria-label="t('export.no')"
                                     />
+                                    <a
+                                        v-else-if="columnLinkFor(index, column.key)"
+                                        :href="columnLinkFor(index, column.key) ?? undefined"
+                                        :class="COLUMN_LINK_CLASS"
+                                        data-column-link
+                                        @click="followColumnLink(columnLinkFor(index, column.key)!, $event)"
+                                        v-html="getCellValue(row, column.key)"
+                                    ></a>
                                     <span v-else v-html="getCellValue(row, column.key)"></span>
                                 </slot>
                             </TableCell>

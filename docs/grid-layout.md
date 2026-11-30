@@ -74,7 +74,8 @@ $table->grid()->layoutToggle();  // tiles by default, the user may switch to the
 - With bulk actions, every tile gets a checkbox in its top right corner and a selected tile gets a ring. Above the
   grid a select menu offers the same choices as the header checkbox of the table: this page, all results or clear.
 - A row link makes the whole tile clickable and a hidden link inside it reachable with Tab and Enter, like a row.
-  A `row-click` listener works the same way.
+  A `row-click` listener works the same way. A cell with a `url` renders as a link in the tile too, and clicking it
+  does not follow the row link.
 - The grid has no column headers, so a sort select appears in the toolbar when the table has sortable columns. It
   lists every sortable column ascending and descending, and a "Default order" option when the table has no
   `defaultSort` or sorts by default on a column that is not sortable.
