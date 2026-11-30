@@ -274,7 +274,8 @@ it for the whole cell, for example on action columns:
 The url is resolved from the rows already loaded, so it adds no queries. The cell renders as a link that visits the
 url with Inertia, in the table and in a [grid tile](grid-layout.md). Clicking it never follows the row link, and a
 ctrl-, cmd-, shift- or middle click opens it in a new tab. The payload carries the urls as `columnLinks`, one map of
-column key to url per row. Requires `tranquil-tools/laravel-table-builder` 1.10.
+column key to url per row. A `boolean` column and a cell whose value already holds an `<a>` render without the
+link. Requires `tranquil-tools/laravel-table-builder` 1.10.
 
 ## Searchable Shorthand
 

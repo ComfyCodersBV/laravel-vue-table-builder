@@ -820,7 +820,13 @@ function showsRowLink(row: any, index: number): boolean {
 }
 
 function columnLinkFor(index: number, key: string): string | null {
-    return table.value.columnLinks?.[index]?.[key] || null
+    const url = table.value.columnLinks?.[index]?.[key] || null
+
+    if (!url || containsLink(getCellValue(table.value.data?.[index], key))) {
+        return null
+    }
+
+    return url
 }
 
 function followColumnLink(url: string, event: MouseEvent): void {

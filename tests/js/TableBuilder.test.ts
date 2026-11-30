@@ -1827,6 +1827,16 @@ describe('TableBuilder column links', () => {
         expect(router.visit).not.toHaveBeenCalled()
     })
 
+    it('renders no cell link when the cell value already holds a link', () => {
+        const table = columnLinkedTable()
+        table.data = [{id: 'a', name: 'First', count: '<a href="/elsewhere">3</a>'}, {id: 'b', name: 'Second', count: 0}]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+
+        expect(wrapper.find('a[data-column-link]').exists()).toBe(false)
+        expect(wrapper.find('td[data-column-key="count"] a').attributes('href')).toBe('/elsewhere')
+    })
+
     it('renders no hidden row link when the first cell already links', () => {
         const table = columnLinkedTable()
         table.columnLinks = [{name: '/lines/a/detail'}, {}]
