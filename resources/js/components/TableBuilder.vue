@@ -84,7 +84,7 @@ function clickRow(row: any, index: number, event: MouseEvent): void {
 
     const url = rowLinkFor(index)
 
-    if (url && opensInNewTab(event) && table.value.rowLinkType !== 'modal') {
+    if (url && opensInNewTab(event) && table.value.rowLinkType !== 'modal' && !rowLinkSendsRequest.value) {
         window.open(url, '_blank', 'noopener')
 
         return
@@ -100,7 +100,7 @@ function clickRow(row: any, index: number, event: MouseEvent): void {
 }
 
 function middleClickRow(row: any, index: number, event: MouseEvent): void {
-    if (event.button !== 1 || !rowLinkFor(index)) {
+    if (event.button !== 1 || !rowLinkFor(index) || rowLinkSendsRequest.value) {
         return
     }
 
@@ -776,6 +776,12 @@ function rowLinkFor(index: number): string | null {
     return table.value.rowLinks?.[index] || null
 }
 
+const rowLinkMethod = computed(() => table.value.rowLinkMethod ?? 'get')
+
+const rowLinkSendsRequest = computed(() => rowLinkMethod.value !== 'get')
+
+const rowLinkIsButton = computed(() => table.value.rowLinkType === 'modal' || rowLinkSendsRequest.value)
+
 const HTML_ENTITIES: Record<string, string> = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '}
 
 function decodeEntity(entity: string, name: string): string {
@@ -837,6 +843,12 @@ function handleRowClick(index: number) {
     if (!table.value.rowLinks || !table.value.rowLinks[index]) return
 
     const url = table.value.rowLinks[index]
+
+    if (rowLinkSendsRequest.value) {
+        router.visit(url, {method: rowLinkMethod.value})
+
+        return
+    }
 
     if (table.value.rowLinkTarget === '_blank') {
         window.open(url, '_blank', 'noopener')
@@ -1382,7 +1394,7 @@ useTablePolling({
                     @auxclick="middleClickRow(row, index, $event)"
                 >
                     <button
-                        v-if="showsRowLink(row, index) && table.rowLinkType === 'modal'"
+                        v-if="showsRowLink(row, index) && rowLinkIsButton"
                         type="button"
                         class="sr-only"
                         data-row-link
@@ -1582,7 +1594,7 @@ useTablePolling({
                             <TableCell v-for="(column, columnIndex) in visibleColumns" :key="column.key" :data-column-key="column.key"
                                        :class="[table.cellClass, column.class, cellVisibilityClass(column), columnIndex === 0 && showsRowLink(row, index) ? 'relative' : '']">
                                 <button
-                                    v-if="columnIndex === 0 && showsRowLink(row, index) && table.rowLinkType === 'modal'"
+                                    v-if="columnIndex === 0 && showsRowLink(row, index) && rowLinkIsButton"
                                     type="button"
                                     class="sr-only"
                                     data-row-link

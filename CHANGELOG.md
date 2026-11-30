@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.22.0 - 2026-11-30
+* A row link with a `method` other than `get` (sent as `rowLinkMethod` by `tranquil-tools/laravel-table-builder` 1.9
+  from `->rowLink(..., method: 'post')`) is sent on a row click as an Inertia visit with that method. Its hidden first
+  cell control is a button instead of an `<a href>`, and a ctrl-, cmd-, shift- or middle click does not open it in a new
+  tab. GET row links work as before.
+* The renderer supports schema version `1.7` and requires `tranquil-tools/laravel-table-builder` `^1.9`.
+
 ## 1.21.2 - 2026-11-28
 * Require `tranquil-tools/laravel-table-builder` 1.8 and document its search term normalizer: `normalize` on
   `searchInput()` and `withGlobalSearch()`, and `normalizeSearch` on `column()`.

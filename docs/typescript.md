@@ -40,6 +40,8 @@ interface TableData {
     bulkActionsAlwaysVisible?: boolean  // true shows the bulk actions bar without a selection
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
+    rowLinkTarget: '_self' | '_blank'
+    rowLinkMethod?: 'get' | 'post' | 'put' | 'patch' | 'delete' // a non-get row link is sent with router.visit
     cellClass?: string
     headClass?: string
     rowActions?: RowAction[][]          // one list per row

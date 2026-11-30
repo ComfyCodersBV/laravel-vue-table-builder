@@ -55,6 +55,24 @@ right click is left alone, and a row modal ignores the modifier keys because its
 The row itself is a `<tr>`, not an `<a>`, so hovering shows no URL in the status bar and the browser's context menu
 has no "open link in new tab". When a visible anchor matters, render one in the column itself with an `as` callback.
 
+## Row Links With Another Method
+
+A row link that changes something on the server, such as switching into a company, takes a `method`: `post`, `put`,
+`patch` or `delete` (`get` by default). Requires `tranquil-tools/laravel-table-builder` 1.9.
+
+```php
+$table->rowLink(fn($company) => route('companies.switch', $company), method: 'post');
+```
+
+A row click sends it as an Inertia visit with that method, `router.visit(url, {method})`, so the redirect that follows
+is rendered as usual. Such a link is never a plain GET:
+
+- The first cell holds a visually hidden `<button type="button">` instead of an `<a href>`, so the browser cannot
+  follow it as a GET request. Tab and Enter reach it the same way.
+- A ctrl-, cmd-, shift- or middle click does not open a new tab. The modifier keys are ignored and the click sends the
+  request in the current tab, a middle click does nothing.
+- It cannot be combined with `modal`, `href` or `newTab`: the core throws an `InvalidArgumentException`.
+
 ## Row Modals
 
 Open a modal instead of navigating:
@@ -91,7 +109,7 @@ The URL must return JSON in this shape:
 ### Signature (rowLink)
 
 ```php
-rowLink(callable $callback, bool $modal = false, bool $href = false, bool $newTab = false): self
+rowLink(callable $callback, bool $modal = false, bool $href = false, bool $newTab = false, string $method = 'get'): self
 ```
 
 ### Signature (rowModal)
@@ -142,6 +160,6 @@ reordering and the `key` of `row-click`. See [Bulk Actions](bulk-actions.md#row-
 ## How It Works
 
 1. After loading the resource, the table maps `rowLinkCallable` over every row to produce a `rowLinks` array.
-2. This array is passed to the frontend alongside `rowLinkType` (`'link'`, `'modal'`, or `'href'`)
-   and `rowLinkTarget` (`'_self'` or `'_blank'`).
+2. This array is passed to the frontend alongside `rowLinkType` (`'link'`, `'modal'`, or `'href'`),
+   `rowLinkTarget` (`'_self'` or `'_blank'`) and `rowLinkMethod` (`'get'` by default).
 3. The Vue component matches each row by index to its link URL and applies the appropriate click handler.
