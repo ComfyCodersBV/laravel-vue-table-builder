@@ -153,7 +153,7 @@ describe('TableBuilder grid', () => {
 
         await wrapper.find('[data-testid="table-tile"] button[data-row-link]').trigger('click')
 
-        expect(router.visit).toHaveBeenCalledWith('/lines/a', {method: 'post'})
+        expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
     })
 
     it('does not follow the row link from the checkbox, a row action or an unclickable column', async () => {

@@ -1702,12 +1702,30 @@ describe('TableBuilder row links', () => {
 
         expect(wrapper.find('a[data-row-link]').exists()).toBe(false)
         expect(router.visit).toHaveBeenCalledTimes(1)
-        expect(router.visit).toHaveBeenCalledWith('/lines/a', {method: 'post'})
+        expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
 
         await wrapper.find('td[data-column-key="status"]').trigger('click')
 
         expect(router.visit).toHaveBeenCalledTimes(2)
-        expect(router.visit).toHaveBeenLastCalledWith('/lines/a', {method: 'post'})
+        expect(router.visit).toHaveBeenLastCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
+    })
+
+    it('sends a non-get row link only once while its request is on its way', async () => {
+        const table = linkedTable()
+        table.rowLinkMethod = 'post'
+        vi.mocked(router.visit).mockImplementation(((_url: string, options: {onStart?: () => void}) => options.onStart?.()) as never)
+
+        try {
+            const wrapper = mount(TableBuilder, {props: {table}})
+            const cell = wrapper.find('td[data-column-key="status"]')
+
+            await cell.trigger('click')
+            await cell.trigger('click')
+
+            expect(router.visit).toHaveBeenCalledTimes(1)
+        } finally {
+            vi.mocked(router.visit).mockReset()
+        }
     })
 
     it('never opens a non-get row link in a new tab', async () => {
@@ -1725,7 +1743,7 @@ describe('TableBuilder row links', () => {
             await cell.trigger('click', {ctrlKey: true})
 
             expect(open).not.toHaveBeenCalled()
-            expect(router.visit).toHaveBeenCalledWith('/lines/a', {method: 'post'})
+            expect(router.visit).toHaveBeenCalledWith('/lines/a', expect.objectContaining({method: 'post'}))
         } finally {
             open.mockRestore()
         }

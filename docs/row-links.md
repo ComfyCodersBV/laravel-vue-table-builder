@@ -71,6 +71,7 @@ is rendered as usual. Such a link is never a plain GET:
   follow it as a GET request. Tab and Enter reach it the same way.
 - A ctrl-, cmd-, shift- or middle click does not open a new tab. The modifier keys are ignored and the click sends the
   request in the current tab, a middle click does nothing.
+- A second click while the request is on its way is ignored, so a double click does not send it twice.
 - It cannot be combined with `modal`, `href` or `newTab`: the core throws an `InvalidArgumentException`.
 
 ## Row Modals

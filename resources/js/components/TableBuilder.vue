@@ -780,6 +780,8 @@ const rowLinkMethod = computed(() => table.value.rowLinkMethod ?? 'get')
 
 const rowLinkSendsRequest = computed(() => rowLinkMethod.value !== 'get')
 
+const rowLinkBusy = ref(false)
+
 const rowLinkIsButton = computed(() => table.value.rowLinkType === 'modal' || rowLinkSendsRequest.value)
 
 const HTML_ENTITIES: Record<string, string> = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '}
@@ -845,7 +847,19 @@ function handleRowClick(index: number) {
     const url = table.value.rowLinks[index]
 
     if (rowLinkSendsRequest.value) {
-        router.visit(url, {method: rowLinkMethod.value})
+        if (rowLinkBusy.value) {
+            return
+        }
+
+        router.visit(url, {
+            method: rowLinkMethod.value,
+            onStart: () => {
+                rowLinkBusy.value = true
+            },
+            onFinish: () => {
+                rowLinkBusy.value = false
+            },
+        })
 
         return
     }
