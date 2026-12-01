@@ -812,6 +812,38 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    async function selectFilterLabels(filter: Record<string, unknown>): Promise<string[]> {
+        const table = tableData()
+        table.filters = [{key: 'company', label: 'Company', value: null, type: 'select', ...filter}] as TableData['filters']
+
+        const wrapper = await openFilters(table)
+        const select = document.querySelector<HTMLSelectElement>('[data-testid="table-filter-company"]')!
+        const labels = Array.from(select.options).map((option) => option.textContent?.trim() as string)
+
+        wrapper.unmount()
+
+        return labels
+    }
+
+    it('renders select options in the order of the ordered option list', async () => {
+        const labels = await selectFilterLabels({
+            options: {1: 'Company A', 2: 'Company B', '': 'All'},
+            optionList: [
+                {value: '', label: 'All'},
+                {value: '2', label: 'Company B'},
+                {value: '1', label: 'Company A'},
+            ],
+        })
+
+        expect(labels).toEqual(['All', 'Company B', 'Company A'])
+    })
+
+    it('falls back to the options object when the server sends no ordered list', async () => {
+        const labels = await selectFilterLabels({options: {open: 'Open', closed: 'Closed'}})
+
+        expect(labels).toEqual(['Open', 'Closed'])
+    })
+
     it('clears a preset with an empty range so a default preset does not come back', async () => {
         const wrapper = await openFilters(presetTable('upcoming'))
 

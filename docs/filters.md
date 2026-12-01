@@ -36,7 +36,7 @@ selectFilter(
 | Parameter             | Type           | Default       | Description                                                        |
 |-----------------------|----------------|---------------|--------------------------------------------------------------------|
 | `key`                 | `string`       | -             | Column name to filter on; also the query param key (`filter[key]`) |
-| `options`             | `array`        | -             | Associative array of `value => label`                              |
+| `options`             | `array`        | -             | Associative array of `value => label`, shown in the order you give |
 | `label`               | `string\|null` | auto from key | Label shown above the dropdown                                     |
 | `defaultValue`        | `string\|null` | `null`        | Pre-selected value                                                 |
 | `noFilterOption`      | `bool`         | `true`        | Show a "show all" option at the top                                |

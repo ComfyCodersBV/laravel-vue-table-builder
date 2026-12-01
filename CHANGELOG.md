@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.24.1 - 2026-12-01
+* A select filter renders its options from `optionList` (sent by `tranquil-tools/laravel-table-builder` 1.11.1) when present, so the "show all" option stays first when the options are keyed by id.
+  A JSON object lists integer-like keys before the empty key. Without `optionList` the renderer falls back to `options` as before.
+
 ## 1.24.0 - 2026-11-30
 * A compact table (sent as `density` by `tranquil-tools/laravel-table-builder` 1.11 from `->density('compact')` or
   `TableBuilder::defaultDensity('compact')`) renders its cells with `px-3 py-1.5` and its headers with `h-9 px-3`

@@ -18,6 +18,7 @@ import type {
     Totals,
     ExportConfig,
     DateRangePreset,
+    FilterOption,
     TableLayout,
 } from '@/types/table-builder'
 ```
@@ -171,8 +172,18 @@ interface Filter {
     key: string
     label: string
     options: Record<string, string>   // { value: 'Label' }
+    optionList?: FilterOption[]   // the same options in the order you gave them; rendered in preference to options
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
+}
+```
+
+## `FilterOption`
+
+```ts
+interface FilterOption {
+    value: string
+    label: string
 }
 ```
 

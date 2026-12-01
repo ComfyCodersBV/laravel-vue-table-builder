@@ -15,7 +15,7 @@ import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
-import type {Breakpoint, BulkAction, Column, ConfirmDetails, EmptyState, Filter, RowAction, TableData, TableLayout} from '../types/table-builder'
+import type {Breakpoint, BulkAction, Column, ConfirmDetails, EmptyState, Filter, FilterOption, RowAction, TableData, TableLayout} from '../types/table-builder'
 import {useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
@@ -1141,6 +1141,14 @@ function setLayout(next: TableLayout): void {
 const sortableColumns = computed(() => table.value.columns.filter((column) => column.sortable))
 const showsSortSelect = computed(() => isGrid.value && sortableColumns.value.length > 0)
 const sortSelectValue = computed(() => currentSortValue() ?? '')
+function filterOptions(filter: Filter): FilterOption[] {
+    if (filter.optionList) {
+        return filter.optionList
+    }
+
+    return Object.entries(filter.options).map(([value, label]) => ({value, label}))
+}
+
 const showsDefaultSortOption = computed(() => {
     const defaultSortKey = (table.value.defaultSort ?? '').replace(/^-/, '')
 
@@ -1258,9 +1266,9 @@ useTablePolling({
                                 :value="filter.value || ''"
                                 :data-testid="`table-filter-${filter.key}`"
                                 @change="(e) => handleFilterChange(filter.key, (e.target as HTMLSelectElement).value)">
-                                <option v-for="(optionLabel, optionValue) in filter.options" :key="optionValue"
-                                        :value="optionValue">
-                                    {{ optionLabel }}
+                                <option v-for="option in filterOptions(filter)" :key="option.value"
+                                        :value="option.value">
+                                    {{ option.label }}
                                 </option>
                             </select>
                         </div>

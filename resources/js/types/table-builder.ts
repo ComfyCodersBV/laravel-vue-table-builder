@@ -41,10 +41,16 @@ export interface DateRangePreset {
     label: string
 }
 
+export interface FilterOption {
+    value: string
+    label: string
+}
+
 export interface Filter {
     key: string
     label: string
     options: Record<string, string>
+    optionList?: FilterOption[]
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'
     presets?: DateRangePreset[]

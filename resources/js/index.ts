@@ -28,6 +28,7 @@ export type {
     EmptyState,
     ExportConfig,
     Filter,
+    FilterOption,
     PaginationData,
     QueryKeys,
     ReorderConfig,
