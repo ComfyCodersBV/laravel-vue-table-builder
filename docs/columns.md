@@ -41,7 +41,7 @@ column(
 | `label`       | `string\|null`          | derived from `key`               | Column header label                                                |
 | `canBeHidden` | `bool\|null`            | `defaultColumnCanBeHidden()`     | Whether the user can toggle this column's visibility               |
 | `hidden`      | `bool`                  | `false`                          | Hidden by default                                                  |
-| `sortable`    | `bool\|Closure`         | `false`                          | Enable sorting, or a closure that applies the ordering itself      |
+| `sortable`    | `bool\|Closure`         | `false`                          | Enable sorting, or a closure that applies the ordering itself; a `sort` request on a column where this is `false` is ignored |
 | `searchable`  | `bool\|string`          | `false`                          | Register a search input for this column                            |
 | `highlight`   | `bool\|null`            | `defaultHighlightFirstColumn()`  | Emphasize the column; the default only applies to the first column |
 | `classes`     | `array\|string\|null`   | `null`                           | Per-column CSS classes                                             |

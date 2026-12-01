@@ -20,7 +20,10 @@ The active sort is stored in the `sort` query parameter:
 
 - `?sort=name` - ascending by `name`
 - `?sort=-name` - descending by `name`
-- (no param) - no sort applied
+- (no param) - the default sort, or no sort when none is set
+
+The param only sorts on columns marked `sortable`. A `sort` naming any other column is ignored: the default sort
+applies and the header shows that one as sorted. This needs `tranquil-tools/laravel-table-builder` 1.11.2.
 
 For named tables, the param is prefixed: `?users_sort=name`.
 

@@ -128,12 +128,17 @@ $table->searchInput(
 | `SearchInput::WILDCARD_RIGHT` | `LIKE term%`  | Match at start           |
 | `SearchInput::EXACT`          | `= term`      | Exact match              |
 
+`%`, `_` and `\` in the term match literally, so searching `50%` finds "50% off" and not every row starting with
+`50`. Search works on Eloquent, Spatie and plain `DB::table()` queries. Both need `tranquil-tools/laravel-table-builder`
+1.11.2.
+
 ## Case Sensitivity
 
 By default, searches are case-insensitive:
 
 - MySQL: uses `LIKE` (case-insensitive by default collation)
 - PostgreSQL: uses `ILIKE`
+- SQLite: uses `LIKE` (case-insensitive for ASCII letters)
 
 To enable case-sensitive search:
 
