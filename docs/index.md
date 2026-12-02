@@ -82,7 +82,7 @@ defineProps<{ table: TableData }>()
 1. Define a table class extending `AbstractTable`
 2. Pass its output to Inertia via `TableBuilder::build()` or `UsersTable::build()`
 3. Render `<TableBuilder :table="table" />` in your Vue page
-4. All user interactions (sort, filter, search, page) use Inertia visits - no manual AJAX
+4. All user interactions (sort, filter, search, page) use Inertia visits that replace the history entry (`history="push"` adds one per change) - no manual AJAX
 
 ## Next Steps
 

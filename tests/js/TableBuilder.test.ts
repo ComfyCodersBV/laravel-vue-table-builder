@@ -814,6 +814,36 @@ describe('TableBuilder reorder persistence', () => {
     })
 })
 
+describe('TableBuilder history', () => {
+    beforeEach(() => {
+        vi.mocked(router.get).mockClear()
+        window.history.replaceState({}, '', '/lines')
+    })
+
+    function sortableTable(): TableData {
+        const table = tableData()
+        table.columns = [{...column('name'), sortable: true}]
+
+        return table
+    }
+
+    it('replaces the history entry on a sort by default', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: sortableTable()}})
+
+        await wrapper.find('thead button').trigger('click')
+
+        expect(vi.mocked(router.get).mock.calls[0][2]).toMatchObject({replace: true})
+    })
+
+    it('pushes a history entry on a sort with history push', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: sortableTable(), history: 'push'}})
+
+        await wrapper.find('thead button').trigger('click')
+
+        expect(vi.mocked(router.get).mock.calls[0][2]).toMatchObject({replace: false})
+    })
+})
+
 describe('TableBuilder date filters', () => {
     beforeEach(() => {
         vi.mocked(router.get).mockClear()
