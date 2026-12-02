@@ -72,6 +72,7 @@ interface RowAction {
     disabled: boolean
     disabledReason: string | null
     download?: boolean | string         // only on download actions
+    newTab?: boolean                    // only on actions that open in a new tab
     icon?: string                       // only on actions with an icon
     iconOnly?: boolean                  // only when the action renders as an icon-only button
     rowKey?: string | number            // the row key of its row, the same value as row.__key

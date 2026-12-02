@@ -319,6 +319,25 @@ async function runRowAction(action: RowAction, event?: MouseEvent): Promise<void
         return
     }
 
+    if (action.newTab) {
+        if (event && !action.confirm) {
+            return
+        }
+
+        event?.preventDefault()
+        pendingRowAction.value = action
+
+        try {
+            if (await confirmed(action.confirm)) {
+                window.open(action.url, '_blank', 'noopener')
+            }
+        } finally {
+            finishRowAction()
+        }
+
+        return
+    }
+
     if (action.download) {
         if (event && !action.confirm) {
             return

@@ -519,6 +519,63 @@ describe('TableBuilder row actions', () => {
         click.mockRestore()
     })
 
+    it('renders a new tab action as a link with target blank the browser follows itself', async () => {
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true}), rowAction()], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+        const link = wrapper.find('a[data-row-action="preview"]')
+        let preventedByComponent: boolean | null = null
+
+        link.element.addEventListener('click', (event) => {
+            preventedByComponent = event.defaultPrevented
+            event.preventDefault()
+        })
+
+        expect(link.attributes('href')).toBe('/lines/a/preview')
+        expect(link.attributes('target')).toBe('_blank')
+        expect(link.attributes('rel')).toBe('noopener')
+        expect(wrapper.find('a[data-row-action="edit"]').attributes('target')).toBeUndefined()
+
+        await link.trigger('click')
+        await flush()
+
+        expect(preventedByComponent).toBe(false)
+        expect(router.visit).not.toHaveBeenCalled()
+    })
+
+    it('opens a new tab action in a new tab once it is confirmed', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true, confirm: 'Open?'})], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table, confirm: () => true}})
+
+        await wrapper.find('a[data-row-action="preview"]').trigger('click')
+        await flush()
+
+        expect(open).toHaveBeenCalledWith('/lines/a/preview', '_blank', 'noopener')
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
+    it('opens nothing when the confirm question of a new tab action is declined', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true, confirm: 'Open?'})], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table, confirm: () => false}})
+
+        await wrapper.find('a[data-row-action="preview"]').trigger('click')
+        await flush()
+
+        expect(open).not.toHaveBeenCalled()
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
     function icon(name: string) {
         return defineComponent({render: () => h('svg', {'data-icon': name})})
     }

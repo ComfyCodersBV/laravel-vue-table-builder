@@ -100,6 +100,7 @@ export interface RowAction {
     disabled: boolean
     disabledReason: string | null
     download?: boolean | string
+    newTab?: boolean
     icon?: string
     iconOnly?: boolean
     rowKey?: string | number
