@@ -255,6 +255,35 @@ describe('TableBuilder row actions', () => {
         }
     })
 
+    it('runs a row action only after its own confirm dialog is accepted, and cancels on Escape', async () => {
+        const nativeConfirm = vi.spyOn(window, 'confirm')
+        const wrapper = mount(TableBuilder, {props: {table: tableWithActions()}, attachTo: document.body})
+
+        await wrapper.find('button[data-row-action="delete"]').trigger('click')
+        await flush()
+
+        expect(document.body.querySelector('[data-confirm-dialog]')?.textContent).toContain('Delete this line?')
+        expect(router.visit).not.toHaveBeenCalled()
+
+        document.body.querySelector('[data-confirm-dialog]')?.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}))
+        await flush()
+
+        expect(document.body.querySelector('[data-confirm-dialog]')).toBeNull()
+        expect(router.visit).not.toHaveBeenCalled()
+
+        await wrapper.find('button[data-row-action="delete"]').trigger('click')
+        await flush()
+
+        ;(document.body.querySelector('[data-confirm-dialog] [data-confirm-accept]') as HTMLButtonElement).click()
+        await flush()
+
+        expect(router.visit).toHaveBeenCalledTimes(1)
+        expect(nativeConfirm).not.toHaveBeenCalled()
+
+        nativeConfirm.mockRestore()
+        wrapper.unmount()
+    })
+
     it('does not run an action that is not confirmed', async () => {
         const wrapper = mount(TableBuilder, {props: {table: tableWithActions(), confirm: () => false}})
 
@@ -1225,19 +1254,47 @@ describe('TableBuilder bulk actions', () => {
         wrapper.unmount()
     })
 
-    it('falls back to window.confirm with the message and its text', async () => {
-        const nativeConfirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    it('asks in its own dialog when no confirm handler is set, never the browser dialog', async () => {
+        const nativeConfirm = vi.spyOn(window, 'confirm')
         const table = bulkTable()
-        table.bulkActions[0] = {...table.bulkActions[0], confirm: 'Resolve?', confirmText: 'Sure?'}
+        table.bulkActions[0] = {...table.bulkActions[0], confirm: 'Resolve?', confirmText: 'Sure?', confirmButton: 'Resolve', cancelButton: 'Keep'}
 
         const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
 
         await selectFirstRowAndRun(wrapper)
 
-        expect(nativeConfirm).toHaveBeenCalledWith('Resolve?\n\nSure?')
+        const dialog = document.body.querySelector('[data-confirm-dialog]')
+
+        expect(dialog?.textContent).toContain('Resolve?')
+        expect(dialog?.textContent).toContain('Sure?')
+        expect(dialog?.querySelector('[data-confirm-accept]')?.textContent?.trim()).toBe('Resolve')
         expect(router.post).not.toHaveBeenCalled()
 
+        ;(dialog?.querySelector('[data-confirm-accept]') as HTMLButtonElement).click()
+        await flush()
+
+        expect(router.post).toHaveBeenCalledWith(bulkUrl, {ids: ['a']}, expect.anything())
+        expect(nativeConfirm).not.toHaveBeenCalled()
+
         nativeConfirm.mockRestore()
+        wrapper.unmount()
+    })
+
+    it('does not post when its own confirm dialog is cancelled', async () => {
+        const table = bulkTable()
+        table.bulkActions[0] = {...table.bulkActions[0], confirm: 'Resolve?', confirmText: ''}
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+
+        await selectFirstRowAndRun(wrapper)
+
+        ;(document.body.querySelector('[data-confirm-dialog] [data-confirm-cancel]') as HTMLButtonElement).click()
+        await flush()
+
+        expect(router.post).not.toHaveBeenCalled()
+        expect(document.body.querySelector('[data-confirm-dialog]')).toBeNull()
+        expect(selectionBar(wrapper)).toBe(true)
+
         wrapper.unmount()
     })
 

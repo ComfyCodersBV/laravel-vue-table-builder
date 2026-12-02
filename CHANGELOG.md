@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.26.1 - 2026-12-02
+* Without a `confirm` prop or a registered confirm handler, row and bulk actions ask in the component's own dialog instead of `window.confirm()`.
+  The dialog shows the message, the action's `confirmText`, and its `confirmButton`/`cancelButton` (default "Apply"/"Cancel"). Closing it counts as cancel.
+
 ## 1.26.0 - 2026-12-02
 * A row action with `newTab` (sent as `newTab: true` by `tranquil-tools/laravel-table-builder` 1.13 from `->rowAction(..., newTab: true)`) renders as a plain link with `target="_blank"` and `rel="noopener"`.
   The browser opens it in a new tab without an Inertia visit, so the target page does not need to be an Inertia page. With a `confirm` question it asks first and then opens the tab with `window.open()`.

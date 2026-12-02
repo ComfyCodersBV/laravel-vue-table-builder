@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {resolveConfirmHandler} from '../lib/confirm-handler'
 import {router} from '@inertiajs/vue3'
-import {computed, getCurrentInstance, ref, useSlots, watch} from 'vue'
+import {computed, getCurrentInstance, onBeforeUnmount, ref, useSlots, watch} from 'vue'
 import {Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow,} from './ui/table'
 import {
     DropdownMenu,
@@ -274,6 +274,44 @@ function finishRowAction(): void {
 
 const awaitingConfirmation = ref(false)
 
+type PendingConfirmation = {
+    message: string
+    details?: ConfirmDetails
+    resolve: (answer: boolean) => void
+}
+
+const pendingConfirmation = ref<PendingConfirmation | null>(null)
+
+const confirmDialogOpen = computed({
+    get: () => pendingConfirmation.value !== null,
+    set: (open: boolean) => {
+        if (!open) {
+            answerConfirmation(false)
+        }
+    },
+})
+
+function answerConfirmation(answer: boolean): void {
+    const pending = pendingConfirmation.value
+
+    if (!pending) {
+        return
+    }
+
+    pendingConfirmation.value = null
+    pending.resolve(answer)
+}
+
+function askInDialog(message: string, details?: ConfirmDetails): Promise<boolean> {
+    answerConfirmation(false)
+
+    return new Promise((resolve) => {
+        pendingConfirmation.value = {message, details, resolve}
+    })
+}
+
+onBeforeUnmount(() => answerConfirmation(false))
+
 async function confirmed(message: string | null, details?: ConfirmDetails): Promise<boolean> {
     if (!message) {
         return true
@@ -288,7 +326,7 @@ async function confirmed(message: string | null, details?: ConfirmDetails): Prom
             return details ? await handler(message, details) : await handler(message)
         }
 
-        return window.confirm(details?.text ? `${message}\n\n${details.text}` : message)
+        return await askInDialog(message, details)
     } finally {
         awaitingConfirmation.value = false
     }
@@ -1815,6 +1853,31 @@ useTablePolling({
                             </Button>
                         </div>
                     </form>
+                </DialogContent>
+            </DialogPortal>
+        </DialogRoot>
+        <DialogRoot v-model:open="confirmDialogOpen">
+            <DialogPortal>
+                <DialogOverlay class="fixed inset-0 z-50 bg-black/50"/>
+                <DialogContent
+                    v-if="pendingConfirmation"
+                    data-confirm-dialog
+                    class="fixed top-1/2 left-1/2 z-50 grid w-full max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-background p-6 shadow-lg"
+                >
+                    <div class="grid gap-1.5">
+                        <DialogTitle class="text-lg font-semibold">{{ pendingConfirmation.message }}</DialogTitle>
+                        <DialogDescription v-if="pendingConfirmation.details?.text" class="text-sm text-muted-foreground">
+                            {{ pendingConfirmation.details.text }}
+                        </DialogDescription>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <Button type="button" variant="outline" class="pointer-coarse:h-10" data-confirm-cancel @click="answerConfirmation(false)">
+                            {{ pendingConfirmation.details?.cancelButton || t('vue-table-builder::table.bulk_actions.cancel') }}
+                        </Button>
+                        <Button type="button" class="pointer-coarse:h-10" data-confirm-accept @click="answerConfirmation(true)">
+                            {{ pendingConfirmation.details?.confirmButton || t('vue-table-builder::table.bulk_actions.apply') }}
+                        </Button>
+                    </div>
                 </DialogContent>
             </DialogPortal>
         </DialogRoot>
