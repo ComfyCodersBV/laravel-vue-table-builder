@@ -84,8 +84,8 @@ every row and memory stays flat.
 Pass `true` to use the default translated confirmation message (`bulk_actions.confirm`).
 
 The Vue component asks before it posts, through the same mechanism as [row actions](row-actions.md#how-they-run):
-the component's `confirm` prop, else the handler registered with `registerConfirmHandler()`, else `window.confirm()`
-with the message and `confirmText` below it. The prop and the handler get the message and the other texts:
+the component's `confirm` prop, else the handler registered with `registerConfirmHandler()`, else its own dialog
+with the message as title, `confirmText` below it and `confirmButton`/`cancelButton` as its buttons. The prop and the handler get the message and the other texts:
 
 ```vue
 <TableBuilder

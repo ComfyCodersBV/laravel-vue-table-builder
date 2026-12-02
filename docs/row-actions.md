@@ -170,7 +170,8 @@ Use `disabled` with a reason when the user should see that the action exists but
 - Other methods are sent as an Inertia visit with that method and `preserveScroll`. With the `http`
   transport they are sent with `fetch()` and the table reloads afterwards.
 - `confirm` asks through the component's `confirm` prop, else through the handler registered with
-  `registerConfirmHandler()`, and only falls back to `window.confirm()` when neither is set:
+  `registerConfirmHandler()`, and only falls back to the component's own dialog when neither is set. The browser's
+  `window.confirm()` is never used:
 
 ```vue
 <TableBuilder :table="table" :confirm="(message) => dialog.ask(message)"/>
