@@ -165,7 +165,8 @@ Use `disabled` with a reason when the user should see that the action exists but
 ## How They Run
 
 - `get` actions render as a link. A click visits the url through Inertia; ctrl, cmd and middle
-  clicks open a new tab as usual.
+  clicks open a new tab as usual. A `newTab` action renders with `target="_blank"` and never makes an Inertia visit;
+  see [Opening in a New Tab](#opening-in-a-new-tab).
 - Other methods are sent as an Inertia visit with that method and `preserveScroll`. With the `http`
   transport they are sent with `fetch()` and the table reloads afterwards.
 - `confirm` asks through the component's `confirm` prop, else through the handler registered with
@@ -238,7 +239,9 @@ $table->rowAction(
 
 The component renders a plain link with `target="_blank"` and `rel="noopener"`, so the browser opens the url itself
 and the target page does not need to be an Inertia page. A new tab action with a `confirm` question asks first and
-then opens the tab with `window.open()`. The `run` function of the `#actions` slot opens a new tab too.
+then opens the tab with `window.open()`. The `run` function of the `#actions` slot opens a new tab too. A browser
+may block that `window.open()` when an async confirm dialog takes the click's user activation away; without a
+`confirm` question the browser follows the link itself and nothing is blocked.
 
 Only a `get` action without `download` can open in a new tab; any other combination throws an
 `InvalidArgumentException` when the table is built. The resolved action carries `newTab: true`; other actions have no

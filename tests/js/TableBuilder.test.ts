@@ -560,6 +560,27 @@ describe('TableBuilder row actions', () => {
         open.mockRestore()
     })
 
+    it('opens a new tab action in a new tab through the run function of the actions slot', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true})], [], []]
+
+        const wrapper = mount(TableBuilder, {
+            props: {table},
+            slots: {
+                actions: `<template #actions="{actions, run}"><button v-for="action in actions" :key="action.key" data-slot-action @click="run(action)">{{ action.label }}</button></template>`,
+            },
+        })
+
+        await wrapper.find('[data-slot-action]').trigger('click')
+        await flush()
+
+        expect(open).toHaveBeenCalledWith('/lines/a/preview', '_blank', 'noopener')
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
     it('opens nothing when the confirm question of a new tab action is declined', async () => {
         const open = vi.spyOn(window, 'open').mockImplementation(() => null)
         const table = tableData()
