@@ -690,6 +690,21 @@ describe('TableBuilder density', () => {
         expect(head).not.toContain('px-4')
     })
 
+    it('renders smaller row action buttons when the table is compact', () => {
+        registerRowActionIcons({'test-compact': defineComponent({render: () => h('svg')})})
+        const table = {...tableData(), density: 'compact'} as TableData
+        table.rowActions = [[rowAction({icon: 'test-compact', iconOnly: true}), rowAction({key: 'pdf', label: 'PDF', url: '/lines/a/pdf'})], [], []]
+
+        const compact = mount(TableBuilder, {props: {table}})
+        const normal = mount(TableBuilder, {props: {table: {...table, density: 'normal'} as TableData}})
+
+        expect(classesOf(compact, '[data-row-action="edit"]')).toEqual(expect.arrayContaining(['size-7', 'pointer-coarse:size-10']))
+        expect(classesOf(compact, '[data-row-action="edit"]')).not.toContain('size-8')
+        expect(classesOf(compact, '[data-row-action="pdf"]')).toEqual(expect.arrayContaining(['h-7', 'pointer-coarse:h-10']))
+        expect(classesOf(normal, '[data-row-action="edit"]')).toContain('size-8')
+        expect(classesOf(normal, '[data-row-action="edit"]')).not.toContain('size-7')
+    })
+
     it('lets the cell and head classes of the table win over the compact density', () => {
         const table = {...tableData(), density: 'compact', cellClass: 'py-3', headClass: 'h-14'} as TableData
         const wrapper = mount(TableBuilder, {props: {table}})

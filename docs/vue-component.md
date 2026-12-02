@@ -100,8 +100,9 @@ The component respects the `dark` class on the `<html>` element and uses Tailwin
 ### Density
 
 `density('compact')` renders the cells with `px-3 py-1.5` and the headers with `h-9 px-3` instead of `p-4` and
-`h-12 px-4`, so more rows fit on the screen. Set it for every table of the app in a service provider; a table's own
-`density()` still wins:
+`h-12 px-4`, and the row action buttons with `size-7` (icon-only) or `h-7` instead of `size-8` or `h-8`, so more rows
+fit on the screen. On a coarse pointer the row action buttons keep their touch size. Set it for every table of the app
+in a service provider; a table's own `density()` still wins:
 
 ```php
 TableBuilder::defaultDensity('compact');

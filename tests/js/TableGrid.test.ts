@@ -153,6 +153,17 @@ describe('TableBuilder grid', () => {
         expect(archive.text()).toBe('Archive')
     })
 
+    it('keeps the tile buttons at their size on a compact table', () => {
+        registerRowActionIcons({'grid-pencil': icon('grid-pencil')})
+        const table = gridData({density: 'compact', rowActions: [[rowAction({icon: 'grid-pencil'})], []]})
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+        const edit = Array.from(wrapper.find('[data-tile-actions] [data-row-action="edit"]').element.classList)
+
+        expect(edit).toContain('size-8')
+        expect(edit).not.toContain('size-7')
+    })
+
     it('follows the row link when a tile is clicked', async () => {
         const wrapper = mount(TableBuilder, {props: {table: gridData({rowLinks: ['/lines/a', '/lines/b'], rowLinkType: 'link'})}})
 

@@ -46,7 +46,7 @@ interface TableData {
     columnLinks?: Record<string, string>[] // per row, column key to the url its cell links to
     cellClass?: string
     headClass?: string
-    density?: 'normal' | 'compact'      // 'compact' renders smaller cells and headers
+    density?: 'normal' | 'compact'      // 'compact' renders smaller cells, headers and row action buttons
     rowActions?: RowAction[][]          // one list per row
     emptyState?: EmptyState
     rowKey?: string                     // the field that identifies a row, 'id' when missing

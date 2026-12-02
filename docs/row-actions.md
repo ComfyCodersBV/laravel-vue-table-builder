@@ -98,7 +98,8 @@ The resolved action carries `icon` only when it has one. Requires `tranquil-tool
 
 ## Icon-Only Buttons
 
-Generic actions such as edit and delete read better as a compact icon button. `iconOnly: true` renders only the icon:
+Generic actions such as edit and delete read better as a compact icon button. `iconOnly: true` renders only the icon.
+On a table with [compact density](vue-component.md#density) the row action buttons render smaller (`size-7` / `h-7`):
 
 ```php
 $table

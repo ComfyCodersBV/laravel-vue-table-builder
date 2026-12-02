@@ -1714,6 +1714,7 @@ useTablePolling({
                                             :icons="rowActionIcons"
                                             :running="actionRunning"
                                             :busy="busyRowAction"
+                                            :compact="isCompact"
                                             @run="runRowAction"
                                         />
                                     </div>

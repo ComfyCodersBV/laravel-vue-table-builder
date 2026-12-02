@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.25.0 - 2026-12-02
+* A compact table (`density('compact')` or `TableBuilder::defaultDensity('compact')`) renders its row action buttons smaller:
+  `size-7` instead of `size-8` for icon-only actions and `h-7` instead of `h-8` for labelled ones, so a compact row is no
+  longer as tall as the button in it. Coarse pointers keep the touch sizes, and the grid tiles keep their buttons.
+
 ## 1.24.2 - 2026-12-01
 * Docs: a `sort` request only sorts on `sortable` columns, `%`, `_` and `\` in a search term match literally, and search works on plain `DB::table()` queries (`tranquil-tools/laravel-table-builder` 1.11.2).
 

@@ -10,10 +10,12 @@ const props = withDefaults(defineProps<{
     running?: boolean
     busy?: RowAction | null
     iconOnly?: boolean
+    compact?: boolean
 }>(), {
     running: false,
     busy: null,
     iconOnly: false,
+    compact: false,
 })
 
 const emit = defineEmits<{
@@ -33,7 +35,11 @@ function sizeOf(action: RowAction): 'sm' | 'icon-sm' {
 }
 
 function touchClassOf(action: RowAction): string {
-    return showsIconOnly(action) ? 'pointer-coarse:size-10' : 'pointer-coarse:h-10'
+    if (showsIconOnly(action)) {
+        return props.compact ? 'size-7 pointer-coarse:size-10' : 'pointer-coarse:size-10'
+    }
+
+    return props.compact ? 'h-7 pointer-coarse:h-10' : 'pointer-coarse:h-10'
 }
 
 function labelOf(action: RowAction): string | undefined {

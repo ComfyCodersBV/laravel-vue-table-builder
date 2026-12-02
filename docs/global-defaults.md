@@ -67,10 +67,10 @@ See [Row Actions](row-actions.md#one-switch-for-the-whole-app).
 
 ### UI
 
-| Method                                   | Default    | Description                                                  |
-|------------------------------------------|------------|--------------------------------------------------------------|
-| `TableBuilder::defaultResetButton(bool)` | `true`     | Show a reset button when any filter/search/sort is active    |
-| `TableBuilder::defaultDensity(string)`   | `'normal'` | `'compact'` renders smaller cells and headers on every table |
+| Method                                   | Default    | Description                                                                      |
+|------------------------------------------|------------|----------------------------------------------------------------------------------|
+| `TableBuilder::defaultResetButton(bool)` | `true`     | Show a reset button when any filter/search/sort is active                        |
+| `TableBuilder::defaultDensity(string)`   | `'normal'` | `'compact'` renders smaller cells, headers and row action buttons on every table |
 
 A table's own `density()` wins over the default. See [Vue Component](vue-component.md#density).
 
