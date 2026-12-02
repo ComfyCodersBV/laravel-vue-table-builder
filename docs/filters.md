@@ -133,6 +133,7 @@ dateFilter(
     ?string $defaultValue = null,
     ?string $column = null,
     ?string $timezone = null,
+    ?bool $dateOnly = null,
 ): self
 
 dateRangeFilter(
@@ -145,6 +146,7 @@ dateRangeFilter(
     ?string $timezone = null,
     array $presets = [],
     ?string $defaultPreset = null,
+    ?bool $dateOnly = null,
 ): self
 ```
 
@@ -159,6 +161,25 @@ Dates are `Y-m-d`; anything else is ignored. A range travels as one value, `from
 
 Without `timezone`, `endColumn` or presets the filter compares the date part as stored with
 `whereDate`, from and to inclusive.
+
+### Date Only Columns
+
+A `date` column has no time, so comparing it with a moment gives a different answer per database.
+Mark it as date only and the filter compares it by day, on MySQL, PostgreSQL and SQLite alike:
+
+```php
+$table->dateRangeFilter('released', column: 'released_on', presets: ['upcoming', 'past'], dateOnly: true);
+```
+
+Without `dateOnly`, a column the Eloquent model casts as `date` or `immutable_date` is date only by
+itself, also when you qualify it with the model's table (`products.released_on`). A plain
+`DB::table()` query has no casts, so pass `dateOnly: true` there. `dateOnly: false` overrides the
+cast.
+
+On a date only column the days are taken in the display timezone and never converted to UTC, `upcoming`
+counts today, `past` leaves today out, and the bounds of a custom preset are cut to the start of
+their day. `dateOnly` applies to the `endColumn` as well: a record whose end date is the first day
+of the range matches. This needs `tranquil-tools/laravel-table-builder` 1.12.0.
 
 ### Display Timezone
 
@@ -219,8 +240,8 @@ $table->dateRangeFilter(
 | Built-in key   | Range                                   |
 |----------------|-----------------------------------------|
 | `today`        | today                                   |
-| `upcoming`     | from now on                             |
-| `past`         | until now                               |
+| `upcoming`     | from now on (from today on a date only column) |
+| `past`         | until now (before today on a date only column) |
 | `this_week`    | this week, from Carbon's `startOfWeek()`  |
 | `last_week`    | the week before                         |
 | `next_week`    | the week after                          |
@@ -239,7 +260,7 @@ loads and a bookmarked link keeps meaning "this week". `defaultPreset` applies a
 query has no value. Choosing "Any time" in the dropdown sends an empty range, `..`, which clears the
 filter without bringing the default back. "Custom range" shows the two date inputs.
 
-`upcoming` and `past` compare with the current time; with an end column, `upcoming` keeps records
+`upcoming` and `past` compare with the current time, or with today's date on a date only column. With an end column, `upcoming` keeps records
 that are still running and `past` keeps records that have started.
 
 Date filters are applied to query tables only, like the other filters.

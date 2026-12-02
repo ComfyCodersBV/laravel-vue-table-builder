@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.25.1 - 2026-12-02
+* Docs: date only columns in date filters, `dateOnly` and the `date` cast detection (`tranquil-tools/laravel-table-builder` 1.12.0).
+
 ## 1.25.0 - 2026-12-02
 * A compact table (`density('compact')` or `TableBuilder::defaultDensity('compact')`) renders its row action buttons smaller:
   `size-7` instead of `size-8` for icon-only actions and `h-7` instead of `h-8` for labelled ones, so a compact row is no
