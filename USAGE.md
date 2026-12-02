@@ -169,7 +169,8 @@ $table
 `confirm` also takes a callback that gets the row, for a question that names it:
 `confirm: fn (Room $room) => "Delete {$room->name}?"`. `icon: 'pencil'` shows a registered icon before the label,
 and `iconOnly: true` (or `rowActionsIconOnly()` on the table, or `TableBuilder::defaultRowActionsIconOnly()` for the
-app) shows only the icon with the label as tooltip.
+app) shows only the icon with the label as tooltip. `newTab: true` opens a `get` action in a new tab as a plain link,
+also for a page outside the Inertia app.
 While an action runs, the row actions of the table are disabled and the clicked button shows a spinner, so a double
 click sends one request.
 
@@ -262,6 +263,7 @@ Sorting is handled automatically when you mark columns as sortable. Click on col
 - No sort (default)
 
 The component uses Inertia.js to make requests with `preserve-state` and `preserve-scroll` for a smooth user experience.
+Every sort, filter, search or page change replaces the current history entry; pass `history="push"` to add one per change.
 
 ## Pagination
 

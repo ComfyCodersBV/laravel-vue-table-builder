@@ -519,6 +519,84 @@ describe('TableBuilder row actions', () => {
         click.mockRestore()
     })
 
+    it('renders a new tab action as a link with target blank the browser follows itself', async () => {
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true}), rowAction()], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+        const link = wrapper.find('a[data-row-action="preview"]')
+        let preventedByComponent: boolean | null = null
+
+        link.element.addEventListener('click', (event) => {
+            preventedByComponent = event.defaultPrevented
+            event.preventDefault()
+        })
+
+        expect(link.attributes('href')).toBe('/lines/a/preview')
+        expect(link.attributes('target')).toBe('_blank')
+        expect(link.attributes('rel')).toBe('noopener')
+        expect(wrapper.find('a[data-row-action="edit"]').attributes('target')).toBeUndefined()
+
+        await link.trigger('click')
+        await flush()
+
+        expect(preventedByComponent).toBe(false)
+        expect(router.visit).not.toHaveBeenCalled()
+    })
+
+    it('opens a new tab action in a new tab once it is confirmed', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true, confirm: 'Open?'})], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table, confirm: () => true}})
+
+        await wrapper.find('a[data-row-action="preview"]').trigger('click')
+        await flush()
+
+        expect(open).toHaveBeenCalledWith('/lines/a/preview', '_blank', 'noopener')
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
+    it('opens a new tab action in a new tab through the run function of the actions slot', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true})], [], []]
+
+        const wrapper = mount(TableBuilder, {
+            props: {table},
+            slots: {
+                actions: `<template #actions="{actions, run}"><button v-for="action in actions" :key="action.key" data-slot-action @click="run(action)">{{ action.label }}</button></template>`,
+            },
+        })
+
+        await wrapper.find('[data-slot-action]').trigger('click')
+        await flush()
+
+        expect(open).toHaveBeenCalledWith('/lines/a/preview', '_blank', 'noopener')
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
+    it('opens nothing when the confirm question of a new tab action is declined', async () => {
+        const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+        const table = tableData()
+        table.rowActions = [[rowAction({key: 'preview', label: 'Preview', url: '/lines/a/preview', newTab: true, confirm: 'Open?'})], [], []]
+
+        const wrapper = mount(TableBuilder, {props: {table, confirm: () => false}})
+
+        await wrapper.find('a[data-row-action="preview"]').trigger('click')
+        await flush()
+
+        expect(open).not.toHaveBeenCalled()
+        expect(router.visit).not.toHaveBeenCalled()
+
+        open.mockRestore()
+    })
+
     function icon(name: string) {
         return defineComponent({render: () => h('svg', {'data-icon': name})})
     }
@@ -754,6 +832,36 @@ describe('TableBuilder reorder persistence', () => {
         await wrapper.findAll('tbody tr')[2].trigger('drop')
 
         expect(router.post).not.toHaveBeenCalled()
+    })
+})
+
+describe('TableBuilder history', () => {
+    beforeEach(() => {
+        vi.mocked(router.get).mockClear()
+        window.history.replaceState({}, '', '/lines')
+    })
+
+    function sortableTable(): TableData {
+        const table = tableData()
+        table.columns = [{...column('name'), sortable: true}]
+
+        return table
+    }
+
+    it('replaces the history entry on a sort by default', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: sortableTable()}})
+
+        await wrapper.find('thead button').trigger('click')
+
+        expect(vi.mocked(router.get).mock.calls[0][2]).toMatchObject({replace: true})
+    })
+
+    it('pushes a history entry on a sort with history push', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: sortableTable(), history: 'push'}})
+
+        await wrapper.find('thead button').trigger('click')
+
+        expect(vi.mocked(router.get).mock.calls[0][2]).toMatchObject({replace: false})
     })
 })
 

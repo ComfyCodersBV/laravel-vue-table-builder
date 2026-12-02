@@ -137,13 +137,13 @@ Import the TableBuilder component:
 - 📄 Pagination with Inertia.js optimization
 - 🎯 Nested relationship support (e.g., `user.company.name`)
 - 🚀 Built with TypeScript for type safety
-- ⚡ Optimized navigation with preserve-state and preserve-scroll
+- ⚡ Optimized navigation with preserve-state and preserve-scroll, replacing the history entry so Back leaves the page instead of stepping through every search or page
 - 🔌 Optional HTTP transport to drive a table from an API instead of the Inertia page
 - 🧩 Scoped slots for cells, row actions and extra toolbar controls
 - 🔗 Row links that work with the mouse anywhere on the row and with Tab and Enter through a hidden link in the first cell, also with a `post`, `put`, `patch` or `delete` method
 - 🔗 Cell links: a column `url` turns a cell into a link of its own, for example a count that opens a filtered overview
 - ↕️ Drag-reorderable rows, per-row classes, a `row-click` event and a `row-after` slot for nested rows
-- 🔘 Row actions defined in the Table class, hidden or disabled per row, with a confirm question (through your own dialog with `registerConfirmHandler()`) and an icon per row or as icon-only buttons; double clicks are guarded with a busy state
+- 🔘 Row actions defined in the Table class, hidden or disabled per row, with a confirm question (through your own dialog with `registerConfirmHandler()`) and an icon per row or as icon-only buttons, file downloads and links that open in a new tab with `newTab: true`; double clicks are guarded with a busy state
 - 🧱 A grid layout that renders the rows as responsive tiles, with a list/grid switch kept in the url, or tiles on phones and rows from a breakpoint with `gridBelow()`
 - 📐 `hideBelow` hides a less important column, header included, below a breakpoint
 - 👆 Touch-sized buttons, menu items and checkbox hit areas on coarse pointers, compact with a mouse

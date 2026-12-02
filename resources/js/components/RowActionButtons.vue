@@ -79,8 +79,11 @@ function run(action: RowAction, event: MouseEvent): void {
             <a
                 :href="action.url"
                 :download="action.download ? downloadName(action) : undefined"
+                :target="action.newTab ? '_blank' : undefined"
+                :rel="action.newTab ? 'noopener' : undefined"
                 :data-row-action="action.key"
                 :data-row-action-download="action.download ? '' : undefined"
+                :data-row-action-new-tab="action.newTab ? '' : undefined"
                 :data-icon-only="showsIconOnly(action) ? '' : undefined"
                 :aria-label="labelOf(action)"
                 :title="labelOf(action)"

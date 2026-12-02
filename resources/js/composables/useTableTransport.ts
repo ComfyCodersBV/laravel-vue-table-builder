@@ -4,6 +4,8 @@ import type {Column, PaginationData, RowAction, TableData, Totals} from '../type
 
 export type TableTransport = 'inertia' | 'http'
 
+export type TableHistory = 'replace' | 'push'
+
 export interface TableQuery {
     sort: string | null
     filters: Record<string, string>
@@ -31,6 +33,7 @@ export interface TableTransportOptions {
     only?: string[]
     fetcher?: TableFetcher
     adapter?: TableAdapter
+    history?: TableHistory
 }
 
 function readInitialQuery(table: TableData): TableQuery {
@@ -200,6 +203,7 @@ export function useTableTransport(options: TableTransportOptions) {
         router.get(window.location.pathname + '?' + params.toString(), {}, {
             preserveState: true,
             preserveScroll: true,
+            replace: options.history !== 'push',
             ...(options.only ? {only: options.only} : {}),
         })
     }

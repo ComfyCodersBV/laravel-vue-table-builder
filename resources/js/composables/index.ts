@@ -2,6 +2,7 @@ export { useTableTransport } from './useTableTransport'
 export type {
     TableAdapter,
     TableFetcher,
+    TableHistory,
     TableQuery,
     TableResponse,
     TableTransport,

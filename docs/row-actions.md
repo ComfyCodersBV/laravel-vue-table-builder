@@ -33,6 +33,7 @@ rowAction(
     bool|string $download = false,
     string|Closure|null $icon = null,
     ?bool $iconOnly = null,
+    bool $newTab = false,
 ): self
 ```
 
@@ -50,6 +51,7 @@ rowAction(
 | `download` | `true` or a file name: the action downloads a file instead of visiting a page. Only with the `get` method    |
 | `icon`     | Name of an icon shown before the label, or a callback receiving the row item. `null` or `''` shows none       |
 | `iconOnly` | `true` shows only the icon, `false` keeps the label; `null` follows the table and global default             |
+| `newTab`   | `true` opens the url in a new tab as a plain link instead of an Inertia visit. Only with `get`, not with `download` |
 
 `url` or `route` is required.
 
@@ -163,7 +165,8 @@ Use `disabled` with a reason when the user should see that the action exists but
 ## How They Run
 
 - `get` actions render as a link. A click visits the url through Inertia; ctrl, cmd and middle
-  clicks open a new tab as usual.
+  clicks open a new tab as usual. A `newTab` action renders with `target="_blank"` and never makes an Inertia visit;
+  see [Opening in a New Tab](#opening-in-a-new-tab).
 - Other methods are sent as an Inertia visit with that method and `preserveScroll`. With the `http`
   transport they are sent with `fetch()` and the table reloads afterwards.
 - `confirm` asks through the component's `confirm` prop, else through the handler registered with
@@ -195,8 +198,8 @@ A table runs one row action at a time, so a double click sends one request:
   (`data-row-action-spinner`) in place of its own icon.
 - The actions are enabled again when the Inertia visit finishes, fails or is cancelled, or when the `fetch()` of the
   `http` transport settles. A cancelled or failed confirm question enables them right away.
-- A `get` action and a download hold the guard only while their confirm question is open: the visit leaves the page,
-  and a second Inertia visit replaces the first.
+- A `get` action, a download and a new tab action hold the guard only while their confirm question is open: the visit
+  leaves the page, a second Inertia visit replaces the first, and a download or a new tab leaves the page as it is.
 
 ## Downloads
 
@@ -220,6 +223,29 @@ itself and the page stays where it is. A string sets the suggested file name; wi
 download. The `run` function of the `#actions` slot downloads too.
 
 The resolved action carries `download: true` or the file name; other actions have no `download` key.
+
+## Opening in a New Tab
+
+A preview, a public page or a page outside the Inertia app, such as a Blade page or a PDF the browser shows inline,
+opens in a new tab with `newTab`:
+
+```php
+$table->rowAction(
+    'Preview',
+    url: fn (Page $page) => route('pages.preview', $page),
+    newTab: true,
+);
+```
+
+The component renders a plain link with `target="_blank"` and `rel="noopener"`, so the browser opens the url itself
+and the target page does not need to be an Inertia page. A new tab action with a `confirm` question asks first and
+then opens the tab with `window.open()`. The `run` function of the `#actions` slot opens a new tab too. A browser
+may block that `window.open()` when an async confirm dialog takes the click's user activation away; without a
+`confirm` question the browser follows the link itself and nothing is blocked.
+
+Only a `get` action without `download` can open in a new tab; any other combination throws an
+`InvalidArgumentException` when the table is built. The resolved action carries `newTab: true`; other actions have no
+`newTab` key. Requires `tranquil-tools/laravel-table-builder` 1.13.
 
 ## Custom Rendering
 

@@ -23,7 +23,7 @@ import {cn} from '../lib/utils'
 import {assertSupportedSchemaVersion} from '../lib/schema-version'
 import type {RowActionIcons} from '../lib/row-action-icons'
 import {DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle} from 'reka-ui'
-import {useTableTransport, xsrfHeaders, type TableAdapter, type TableFetcher, type TableTransport} from '../composables/useTableTransport'
+import {useTableTransport, xsrfHeaders, type TableAdapter, type TableFetcher, type TableHistory, type TableTransport} from '../composables/useTableTransport'
 import TablePagination from './TablePagination.vue'
 import RowActionButtons from './RowActionButtons.vue'
 import SelectAllMenu from './SelectAllMenu.vue'
@@ -45,8 +45,10 @@ const props = withDefaults(defineProps<{
     confirm?: (message: string, details?: ConfirmDetails) => boolean | Promise<boolean>
     rowActionIcons?: RowActionIcons
     gridClass?: string
+    history?: TableHistory
 }>(), {
     transport: 'inertia',
+    history: 'replace',
     paginationPosition: 'bottom',
     reorderable: false,
 })
@@ -135,6 +137,7 @@ const {
     only: props.only,
     fetcher: props.fetcher,
     adapter: props.adapter,
+    history: props.history,
 })
 
 function exportUrl(): string | null {
@@ -315,6 +318,25 @@ function triggerDownload(action: RowAction): void {
 async function runRowAction(action: RowAction, event?: MouseEvent): Promise<void> {
     if (action.disabled || actionRunning.value) {
         event?.preventDefault()
+
+        return
+    }
+
+    if (action.newTab) {
+        if (event && !action.confirm) {
+            return
+        }
+
+        event?.preventDefault()
+        pendingRowAction.value = action
+
+        try {
+            if (await confirmed(action.confirm)) {
+                window.open(action.url, '_blank', 'noopener')
+            }
+        } finally {
+            finishRowAction()
+        }
 
         return
     }
