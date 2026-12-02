@@ -12,6 +12,7 @@ export { useTableTransport } from './composables/useTableTransport'
 export type {
     TableAdapter,
     TableFetcher,
+    TableHistory,
     TableQuery,
     TableResponse,
     TableTransport,

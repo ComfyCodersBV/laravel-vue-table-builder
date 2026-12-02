@@ -339,3 +339,43 @@ describe('useTableTransport query keys', () => {
         expect(visitedQuery().toString()).toBe('other=1')
     })
 })
+
+describe('useTableTransport history', () => {
+    beforeEach(() => {
+        vi.mocked(router.get).mockClear()
+        window.history.replaceState({}, '', '/brands?other=1')
+    })
+
+    function inertiaTransport(history?: 'replace' | 'push') {
+        return useTableTransport({
+            table: computed(() => tableData({pagination: {current_page: 1} as TableData['pagination']})),
+            transport: ref('inertia'),
+            source: ref(undefined),
+            name: ref('brands'),
+            history,
+        })
+    }
+
+    function visitOptions(): Record<string, unknown> {
+        return vi.mocked(router.get).mock.calls[0][2] as Record<string, unknown>
+    }
+
+    it.each([
+        ['search', (transport: ReturnType<typeof inertiaTransport>) => transport.applySearch('acme')],
+        ['filter', (transport: ReturnType<typeof inertiaTransport>) => transport.applyFilter('name', 'acme')],
+        ['sort', (transport: ReturnType<typeof inertiaTransport>) => transport.applySortValue('-name')],
+        ['page', (transport: ReturnType<typeof inertiaTransport>) => transport.applyPage(1)],
+        ['per page', (transport: ReturnType<typeof inertiaTransport>) => transport.applyPerPage('50')],
+        ['reset', (transport: ReturnType<typeof inertiaTransport>) => transport.resetFilters()],
+    ])('replaces the history entry on a %s change by default', (_, change) => {
+        change(inertiaTransport())
+
+        expect(visitOptions().replace).toBe(true)
+    })
+
+    it('pushes a history entry when the table asks for push', () => {
+        inertiaTransport('push').applySearch('acme')
+
+        expect(visitOptions().replace).toBe(false)
+    })
+})

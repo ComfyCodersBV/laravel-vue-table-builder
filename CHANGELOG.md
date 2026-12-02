@@ -6,6 +6,9 @@ All notable changes to `laravel-vue-table-builder` will be documented in this fi
 * A row action with `newTab` (sent as `newTab: true` by `tranquil-tools/laravel-table-builder` 1.13 from `->rowAction(..., newTab: true)`) renders as a plain link with `target="_blank"` and `rel="noopener"`.
   The browser opens it in a new tab without an Inertia visit, so the target page does not need to be an Inertia page. With a `confirm` question it asks first and then opens the tab with `window.open()`.
 * The renderer supports schema version `1.10` and requires `tranquil-tools/laravel-table-builder` `^1.13`.
+* Behaviour change: a sort, filter, search, page or per-page change of the `inertia` transport now replaces the current history entry instead of pushing a new one.
+  The url still carries the table state, so a refresh or a shared link lands on the same table, but Back leaves the page instead of stepping through every search term or page.
+  Pass `history="push"` to `TableBuilder` (or `history: 'push'` to `useTableTransport`) to keep the old behaviour. `TableHistory` is exported.
 
 ## 1.25.1 - 2026-12-02
 * Docs: date only columns in date filters, `dateOnly` and the `date` cast detection (`tranquil-tools/laravel-table-builder` 1.12.0).

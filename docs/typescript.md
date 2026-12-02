@@ -234,12 +234,15 @@ Exported from `@/composables` for the `http` transport. See [HTTP Transport](htt
 import type {
     TableAdapter,
     TableFetcher,
+    TableHistory,
     TableQuery,
     TableResponse,
     TableTransport,
 } from '@/composables'
 
 type TableTransport = 'inertia' | 'http'
+
+type TableHistory = 'replace' | 'push'   // how the inertia transport updates the browser history
 
 interface TableQuery {
     sort: string | null

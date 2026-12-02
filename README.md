@@ -137,7 +137,7 @@ Import the TableBuilder component:
 - 📄 Pagination with Inertia.js optimization
 - 🎯 Nested relationship support (e.g., `user.company.name`)
 - 🚀 Built with TypeScript for type safety
-- ⚡ Optimized navigation with preserve-state and preserve-scroll
+- ⚡ Optimized navigation with preserve-state and preserve-scroll, replacing the history entry so Back leaves the page instead of stepping through every search or page
 - 🔌 Optional HTTP transport to drive a table from an API instead of the Inertia page
 - 🧩 Scoped slots for cells, row actions and extra toolbar controls
 - 🔗 Row links that work with the mouse anywhere on the row and with Tab and Enter through a hidden link in the first cell, also with a `post`, `put`, `patch` or `delete` method

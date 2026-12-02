@@ -27,6 +27,7 @@ The component is exported from the package's `resources/js/components/` director
 | `only`  | `string[]`  | No       | Inertia prop name(s) to reload on pagination/per-page changes, enables partial reloads so only this table's data is fetched                                                                                                                                                          |
 | `paginationPosition` | `'top'\|'bottom'\|'both'` | No | Where the pagination controls render. Defaults to `bottom`; `top` puts a compact version next to the column selector                                                                                                                             |
 | `transport` | `'inertia'\|'http'` | No | How the table fetches its rows. Defaults to `inertia`. See [HTTP Transport](http-transport.md)                                                                                                                                                                       |
+| `history` | `'replace'\|'push'` | No | How a sort, filter, search, page or per-page change of the `inertia` transport updates the browser history. Defaults to `replace`: the url changes without a new history entry, so Back leaves the page. `push` adds an entry per change. See [User Interactions](#user-interactions) |
 | `source` | `string`   | No       | Url the `http` transport fetches from. Required with `transport="http"`                                                                                                                                                                                                             |
 | `fetcher` | `TableFetcher` | No  | Replaces the built-in request of the `http` transport                                                                                                                                                                                                                               |
 | `adapter` | `TableAdapter` | No  | Maps a non-standard response body onto `{data, pagination}`                                                                                                                                                                                                                         |
@@ -67,7 +68,9 @@ The component renders all of the following automatically based on what the PHP b
 ## User Interactions
 
 With the default `inertia` transport every interaction makes an Inertia visit with `preserveState: true` and
-`preserveScroll: true` so the page does not fully reload. With the `http` transport the same interactions change the
+`preserveScroll: true` so the page does not fully reload. The visit replaces the current history entry (`replace: true`),
+so a refresh, a shared link and the Back button after opening a detail page land on the same table state, and browsing
+pages or typing a search does not fill the history. Pass `history="push"` to add a history entry per change instead. With the `http` transport the same interactions change the
 in-memory query and refetch from `source` instead; the url is left alone. See [HTTP Transport](http-transport.md).
 
 | Interaction                   | Query Param Changed                 |

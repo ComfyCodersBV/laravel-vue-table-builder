@@ -263,6 +263,7 @@ Sorting is handled automatically when you mark columns as sortable. Click on col
 - No sort (default)
 
 The component uses Inertia.js to make requests with `preserve-state` and `preserve-scroll` for a smooth user experience.
+Every sort, filter, search or page change replaces the current history entry; pass `history="push"` to add one per change.
 
 ## Pagination
 
