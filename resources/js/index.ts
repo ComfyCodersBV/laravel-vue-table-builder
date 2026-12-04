@@ -36,6 +36,7 @@ export type {
     RowAction,
     RowActionMethod,
     RowActionVariant,
+    RowActionVisit,
     SearchInput,
     TableData,
     TableLayout,

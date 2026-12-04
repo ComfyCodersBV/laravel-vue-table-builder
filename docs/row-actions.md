@@ -34,6 +34,10 @@ rowAction(
     string|Closure|null $icon = null,
     ?bool $iconOnly = null,
     bool $newTab = false,
+    ?bool $replace = null,
+    ?bool $preserveState = null,
+    ?bool $preserveScroll = null,
+    ?array $only = null,
 ): self
 ```
 
@@ -52,6 +56,7 @@ rowAction(
 | `icon`     | Name of an icon shown before the label, or a callback receiving the row item. `null` or `''` shows none       |
 | `iconOnly` | `true` shows only the icon, `false` keeps the label; `null` follows the table and global default             |
 | `newTab`   | `true` opens the url in a new tab as a plain link instead of an Inertia visit. Only with `get`, not with `download` |
+| `replace`, `preserveState`, `preserveScroll`, `only` | Options of the Inertia visit the action makes; `null` leaves the default. Not with `download` or `newTab`. See [Visit Options](#visit-options) |
 
 `url` or `route` is required.
 
@@ -169,6 +174,7 @@ Use `disabled` with a reason when the user should see that the action exists but
   see [Opening in a New Tab](#opening-in-a-new-tab).
 - Other methods are sent as an Inertia visit with that method and `preserveScroll`. With the `http`
   transport they are sent with `fetch()` and the table reloads afterwards.
+- [Visit options](#visit-options) of the action are passed to its Inertia visit, for `get` and other methods.
 - `confirm` asks through the component's `confirm` prop, else through the handler registered with
   `registerConfirmHandler()`, and only falls back to the component's own dialog when neither is set. The browser's
   `window.confirm()` is never used:
@@ -247,6 +253,38 @@ may block that `window.open()` when an async confirm dialog takes the click's us
 Only a `get` action without `download` can open in a new tab; any other combination throws an
 `InvalidArgumentException` when the table is built. The resolved action carries `newTab: true`; other actions have no
 `newTab` key. Requires `tranquil-tools/laravel-table-builder` 1.13.
+
+## Visit Options
+
+A `get` action makes a plain Inertia visit: it adds a history entry, scrolls to the top and resets the page state. An
+action that stays on the same page, such as one that opens a dialog through a query parameter, sets the options of
+that visit:
+
+```php
+$table->rowAction(
+    'Call',
+    url: fn (Contact $contact) => route('contacts.index', ['call' => $contact->id]),
+    replace: true,
+    preserveState: true,
+    preserveScroll: true,
+);
+```
+
+| Option           | Effect on the Inertia visit                                                       |
+|------------------|-----------------------------------------------------------------------------------|
+| `replace`        | Replaces the current history entry instead of adding one                          |
+| `preserveState`  | Keeps the local state of the page components instead of resetting it              |
+| `preserveScroll` | Keeps the scroll position                                                         |
+| `only`           | Reloads only these props, such as `['contacts']`                                  |
+
+Leave an option `null` to keep the Inertia default. A non-`get` action already preserves the scroll; set
+`preserveScroll: false` to scroll to the top after it. An empty `only` list counts as not set. The options do not
+apply to the `http` transport, which sends a non-`get` action with `fetch()`.
+
+The resolved action carries the options that are set under `visit`, such as
+`visit: {replace: true, preserveScroll: true}`; other actions have no `visit` key. A `download` or `newTab` action
+makes no Inertia visit, so visit options on it throw an `InvalidArgumentException` when the table is built. Requires
+`tranquil-tools/laravel-table-builder` 1.14.
 
 ## Custom Rendering
 

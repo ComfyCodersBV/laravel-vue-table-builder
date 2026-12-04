@@ -170,7 +170,8 @@ $table
 `confirm: fn (Room $room) => "Delete {$room->name}?"`. `icon: 'pencil'` shows a registered icon before the label,
 and `iconOnly: true` (or `rowActionsIconOnly()` on the table, or `TableBuilder::defaultRowActionsIconOnly()` for the
 app) shows only the icon with the label as tooltip. `newTab: true` opens a `get` action in a new tab as a plain link,
-also for a page outside the Inertia app.
+also for a page outside the Inertia app. `replace`, `preserveState`, `preserveScroll` and `only` are passed to the
+Inertia visit of the action, for example to open a dialog through a query parameter without a new history entry.
 While an action runs, the row actions of the table are disabled and the clicked button shows a spinner, so a double
 click sends one request.
 

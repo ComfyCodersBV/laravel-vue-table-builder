@@ -198,6 +198,40 @@ describe('TableBuilder row actions', () => {
         expect(router.visit).toHaveBeenCalledWith('/lines/a/edit')
     })
 
+    it('passes the visit options of a get action to the router', async () => {
+        const table = tableData()
+
+        table.rowActions = [
+            [rowAction({key: 'call', label: 'Call', url: '/lines?call=a', visit: {replace: true, preserveState: true, preserveScroll: true, only: ['lines']}})],
+            [],
+            [],
+        ]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+
+        await wrapper.find('a[data-row-action="call"]').trigger('click')
+        await flush()
+
+        expect(router.visit).toHaveBeenCalledWith('/lines?call=a', {replace: true, preserveState: true, preserveScroll: true, only: ['lines']})
+    })
+
+    it('lets the visit options of a non-get action override its default scroll preservation', async () => {
+        const table = tableData()
+
+        table.rowActions = [
+            [rowAction({key: 'refresh', label: 'Refresh', url: '/lines/a/refresh', method: 'post', visit: {preserveScroll: false, only: ['lines']}})],
+            [],
+            [],
+        ]
+
+        const wrapper = mount(TableBuilder, {props: {table}})
+
+        await wrapper.find('button[data-row-action="refresh"]').trigger('click')
+        await flush()
+
+        expect(router.visit).toHaveBeenCalledWith('/lines/a/refresh', expect.objectContaining({method: 'post', preserveScroll: false, only: ['lines']}))
+    })
+
     it('asks for confirmation before running a delete action', async () => {
         const confirm = vi.fn(() => true)
         const wrapper = mount(TableBuilder, {props: {table: tableWithActions(), confirm}})
