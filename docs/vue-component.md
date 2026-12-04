@@ -144,7 +144,9 @@ On a coarse pointer the buttons, inputs, menu items and checkbox hit areas of th
 
 ### CSS Variables
 
-The package uses shadcn/ui-style CSS variables. Override in your `app.css`:
+The package uses shadcn/ui-style CSS variables and no fixed colours. The table and its empty state sit on `--card`,
+inputs and selects are transparent (`--background` in dark mode), and the bulk action bar on `--muted`, so a page
+background that differs from the card colour still shows the table as a card. Override in your `app.css`:
 
 ```css
 :root {
