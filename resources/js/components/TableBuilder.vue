@@ -1290,7 +1290,7 @@ useTablePolling({
                             <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
                                 <select
                                     v-if="filter.presets?.length"
-                                    class="w-full rounded-md border bg-transparent px-3 py-2 pointer-coarse:h-10 dark:bg-background"
+                                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
                                     :value="presetSelection(filter)"
                                     :data-filter-preset="filter.key"
                                     @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
@@ -1322,7 +1322,7 @@ useTablePolling({
 
                             <select
                                 v-else
-                                class="w-full rounded-md border bg-transparent px-3 py-2 pointer-coarse:h-10 dark:bg-background"
+                                class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
                                 :value="filter.value || ''"
                                 :data-testid="`table-filter-${filter.key}`"
                                 @change="(e) => handleFilterChange(filter.key, (e.target as HTMLSelectElement).value)">
@@ -1362,7 +1362,7 @@ useTablePolling({
 
                 <select
                     v-if="showsSortSelect"
-                    class="h-9 rounded-md border bg-transparent px-3 text-sm pointer-coarse:h-10 dark:bg-background"
+                    class="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
                     :aria-label="t('vue-table-builder::table.sort.label')"
                     :value="sortSelectValue"
                     data-table-sort
