@@ -1290,7 +1290,7 @@ useTablePolling({
                             <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
                                 <select
                                     v-if="filter.presets?.length"
-                                    class="w-full rounded-md border bg-white px-3 py-2 pointer-coarse:h-10 dark:bg-gray-800"
+                                    class="w-full rounded-md border bg-transparent px-3 py-2 pointer-coarse:h-10 dark:bg-background"
                                     :value="presetSelection(filter)"
                                     :data-filter-preset="filter.key"
                                     @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
@@ -1322,7 +1322,7 @@ useTablePolling({
 
                             <select
                                 v-else
-                                class="w-full rounded-md border bg-white px-3 py-2 pointer-coarse:h-10 dark:bg-gray-800"
+                                class="w-full rounded-md border bg-transparent px-3 py-2 pointer-coarse:h-10 dark:bg-background"
                                 :value="filter.value || ''"
                                 :data-testid="`table-filter-${filter.key}`"
                                 @change="(e) => handleFilterChange(filter.key, (e.target as HTMLSelectElement).value)">
@@ -1362,7 +1362,7 @@ useTablePolling({
 
                 <select
                     v-if="showsSortSelect"
-                    class="h-9 rounded-md border bg-white px-3 text-sm pointer-coarse:h-10 dark:bg-gray-800"
+                    class="h-9 rounded-md border bg-transparent px-3 text-sm pointer-coarse:h-10 dark:bg-background"
                     :aria-label="t('vue-table-builder::table.sort.label')"
                     :value="sortSelectValue"
                     data-table-sort
@@ -1426,7 +1426,7 @@ useTablePolling({
         <!-- Bulk Actions Bar -->
         <div v-if="showsBulkActionsBar"
              data-bulk-actions-bar
-             class="mb-4 flex items-center justify-between rounded-md border bg-gray-50 p-3 dark:bg-gray-800">
+             class="mb-4 flex items-center justify-between rounded-md border bg-muted p-3">
             <div class="flex items-center space-x-2">
           <span class="text-sm font-medium">
             {{
@@ -1477,7 +1477,7 @@ useTablePolling({
             <div v-if="pending && (!table.data || table.data.length === 0)" :class="['grid gap-3', tileGridClass]" data-testid="table-loading" aria-busy="true">
                 <div v-for="placeholder in 4" :key="placeholder" class="h-32 animate-pulse rounded-lg bg-muted" />
             </div>
-            <div v-else-if="!table.data || table.data.length === 0" class="rounded-md border p-6 text-center text-muted-foreground" data-testid="table-empty" data-empty-state>
+            <div v-else-if="!table.data || table.data.length === 0" class="rounded-md border bg-card p-6 text-center text-muted-foreground" data-testid="table-empty" data-empty-state>
                 <slot
                     name="empty"
                     :filtered="isFiltered"
@@ -1632,7 +1632,7 @@ useTablePolling({
             </div>
         </div>
 
-        <div v-else class="rounded-md border" :class="loading ? 'opacity-60 transition-opacity' : ''"
+        <div v-else class="rounded-md border bg-card text-card-foreground" :class="loading ? 'opacity-60 transition-opacity' : ''"
              :aria-busy="loading">
             <Table>
                 <TableHeader>

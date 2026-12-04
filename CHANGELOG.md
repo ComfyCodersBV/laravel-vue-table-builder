@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.26.2 - 2026-12-04
+* The table and its empty state get the `--card` background, so they stay visible on a page whose background differs from the card colour.
+* Filter selects and the per-page select follow the built-in input (transparent, `--background` in dark mode), and the bulk action bar uses `--muted`, instead of fixed white and gray colours.
+
 ## 1.26.1 - 2026-12-02
 * Without a `confirm` prop or a registered confirm handler, row and bulk actions ask in the component's own dialog instead of `window.confirm()`.
   The dialog shows the message, the action's `confirmText`, and its `confirmButton`/`cancelButton` (default "Apply"/"Cancel"). Closing it counts as cancel.
