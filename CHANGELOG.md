@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.27.0 - 2026-12-04
+* Buttons, including the pagination buttons, round their corners with the CSS variable `--button-radius`, falling back to `--radius-md`, so an application can give them its own shape, such as pill buttons.
+
 ## 1.26.2 - 2026-12-04
 * The table and its empty state get the `--card` background, so they stay visible on a page whose background differs from the card colour.
 * Filter selects and the per-page select follow the built-in input (transparent, `--background` in dark mode, input border and focus ring), and the bulk action bar uses `--muted`, instead of fixed white and gray colours.
