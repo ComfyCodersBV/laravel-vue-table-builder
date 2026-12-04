@@ -38,7 +38,7 @@ const emit = defineEmits<{
                 </span>
                 <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                        <Button variant="outline" size="sm" class="cursor-pointer pointer-coarse:h-10" :data-testid="`${testIdPrefix}per-page`">
+                        <Button variant="outline" size="sm" class="cursor-pointer rounded-md pointer-coarse:h-10" :data-testid="`${testIdPrefix}per-page`">
                             {{ pagination.per_page }}
                             <ChevronDown class="ml-1 h-3.5 w-3.5"/>
                         </Button>
