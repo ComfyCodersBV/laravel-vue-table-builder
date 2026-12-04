@@ -156,6 +156,20 @@ background that differs from the card colour still shows the table as a card. Ov
 }
 ```
 
+### Button shape
+
+Buttons, including the pagination buttons, round their corners with the CSS variable `--button-radius`, and fall
+back to the theme's `--radius-md` when it is not set. Set it in your stylesheet to match the buttons of your
+application, for example pill buttons:
+
+```css
+:root {
+    --button-radius: 9999px;
+}
+```
+
+`laravel-vue-form-builder` reads the same variable, so tables and forms stay alike.
+
 ### Row classes
 
 Style rows from the table class with `rowClass()`. The callback gets the original row (the model, not the formatted
