@@ -423,6 +423,13 @@ async function runRowAction(action: RowAction, event?: MouseEvent): Promise<void
 
     if (action.method === 'get') {
         finishRowAction()
+
+        if (action.visit) {
+            router.visit(action.url, {...action.visit})
+
+            return
+        }
+
         router.visit(action.url)
 
         return
@@ -458,6 +465,7 @@ async function runRowAction(action: RowAction, event?: MouseEvent): Promise<void
     router.visit(action.url, {
         method: action.method,
         preserveScroll: true,
+        ...action.visit,
         onStart: () => {
             started = true
         },

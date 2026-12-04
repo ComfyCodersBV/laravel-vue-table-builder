@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.28.0 - 2026-12-04
+* A row action with `visit` (sent by `tranquil-tools/laravel-table-builder` 1.14 from `->rowAction(..., replace: true, preserveState: true, preserveScroll: true, only: [...])`) passes those options to its Inertia visit.
+  A `get` action to the same page, such as one that opens a dialog through a query parameter, then replaces the history entry and keeps the scroll position and the table state. A non-`get` action can turn off its default `preserveScroll` with `preserveScroll: false`.
+  An action without `visit` visits as before.
+* The `RowActionVisit` type is exported.
+* The renderer supports schema version `1.11` and requires `tranquil-tools/laravel-table-builder` `^1.14`.
+
 ## 1.27.0 - 2026-12-04
 * Buttons, including the pagination buttons, round their corners with the CSS variable `--button-radius`, falling back to `--radius-md`, so an application can give them its own shape, such as pill buttons.
 

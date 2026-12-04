@@ -143,7 +143,7 @@ Import the TableBuilder component:
 - 🔗 Row links that work with the mouse anywhere on the row and with Tab and Enter through a hidden link in the first cell, also with a `post`, `put`, `patch` or `delete` method
 - 🔗 Cell links: a column `url` turns a cell into a link of its own, for example a count that opens a filtered overview
 - ↕️ Drag-reorderable rows, per-row classes, a `row-click` event and a `row-after` slot for nested rows
-- 🔘 Row actions defined in the Table class, hidden or disabled per row, with a confirm question (through your own dialog with `registerConfirmHandler()`) and an icon per row or as icon-only buttons, file downloads and links that open in a new tab with `newTab: true`; double clicks are guarded with a busy state
+- 🔘 Row actions defined in the Table class, hidden or disabled per row, with a confirm question (through your own dialog with `registerConfirmHandler()`) and an icon per row or as icon-only buttons, file downloads, links that open in a new tab with `newTab: true` and Inertia visit options such as `replace` and `preserveScroll`; double clicks are guarded with a busy state
 - 🧱 A grid layout that renders the rows as responsive tiles, with a list/grid switch kept in the url, or tiles on phones and rows from a breakpoint with `gridBelow()`
 - 📐 `hideBelow` hides a less important column, header included, below a breakpoint
 - 👆 Touch-sized buttons, menu items and checkbox hit areas on coarse pointers, compact with a mouse

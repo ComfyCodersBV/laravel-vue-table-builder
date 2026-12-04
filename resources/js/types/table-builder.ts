@@ -90,6 +90,13 @@ export type RowActionMethod = 'get' | 'post' | 'put' | 'patch' | 'delete'
 
 export type RowActionVariant = 'default' | 'success' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'
 
+export interface RowActionVisit {
+    replace?: boolean
+    preserveState?: boolean
+    preserveScroll?: boolean
+    only?: string[]
+}
+
 export interface RowAction {
     key: string
     label: string
@@ -101,6 +108,7 @@ export interface RowAction {
     disabledReason: string | null
     download?: boolean | string
     newTab?: boolean
+    visit?: RowActionVisit
     icon?: string
     iconOnly?: boolean
     rowKey?: string | number
