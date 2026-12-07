@@ -11,6 +11,7 @@ import type {
     Filter,
     SearchInput,
     BulkAction,
+    SelectionPreset,
     RowAction,
     EmptyState,
     ReorderConfig,
@@ -29,7 +30,7 @@ The top-level prop type for `<TableBuilder>`. Matches the array returned by `Tab
 
 ```ts
 interface TableData {
-    data: any[]                         // each row carries its raw row key as __key
+    data: any[]                         // each row carries its raw row key as __key, and __selectionPresets when it matches a preset
     columns: Column[]
     pagination?: PaginationData
     filters: Filter[]
@@ -39,6 +40,7 @@ interface TableData {
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean  // true shows the bulk actions bar without a selection
+    selectionPresets?: SelectionPreset[] // buttons on the bar that select the matching rows of the page
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'
@@ -220,6 +222,12 @@ interface BulkAction {
     requirePassword: boolean | string
     choices?: BulkActionChoice[]
     choicesLabel?: string
+    button?: boolean         // true shows the action as a button on the bar
+}
+
+interface SelectionPreset {
+    key: string              // listed in __selectionPresets of every row it matches
+    label: string
 }
 
 interface BulkActionChoice {

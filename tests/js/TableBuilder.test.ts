@@ -2183,3 +2183,168 @@ describe('TableBuilder bulk actions always visible', () => {
         expect(wrapper.find('[data-bulk-actions-bar]').exists()).toBe(false)
     })
 })
+
+describe('TableBuilder bulk action buttons and selection presets', () => {
+    const action = {url: '/bulk', confirm: false, confirmText: '', confirmButton: '', cancelButton: '', requirePassword: false}
+
+    beforeEach(() => {
+        vi.mocked(router.post).mockClear()
+    })
+
+    afterEach(() => {
+        delete (window as {matchMedia?: unknown}).matchMedia
+        document.body.innerHTML = ''
+    })
+
+    function presetTable(overrides: Record<string, unknown> = {}): TableData {
+        return {
+            ...tableData(),
+            data: [
+                {id: 'a', name: 'First', __selectionPresets: ['0']},
+                {id: 'b', name: 'Second'},
+                {id: 'c', name: 'Third', __selectionPresets: ['0']},
+            ],
+            bulkActionsAlwaysVisible: true,
+            bulkActions: [
+                {...action, key: '0', label: 'Archive', button: true},
+                {...action, key: '1', label: 'Delete', button: true},
+            ],
+            selectionPresets: [{key: '0', label: 'Select unread'}, {key: '1', label: 'Select flagged'}],
+            ...overrides,
+        } as unknown as TableData
+    }
+
+    function bar(wrapper: ReturnType<typeof mount>) {
+        return wrapper.find('[data-bulk-actions-bar]')
+    }
+
+    function barButton(wrapper: ReturnType<typeof mount>, text: string) {
+        return bar(wrapper).findAll('button').find((button) => button.text() === text)
+    }
+
+    function selectedRowCount(wrapper: ReturnType<typeof mount>): number {
+        return wrapper.findAll('tbody [role="checkbox"]').filter((checkbox) => checkbox.attributes('aria-checked') === 'true').length
+    }
+
+    function compactScreen(): void {
+        window.matchMedia = vi.fn((query: string) => ({
+            matches: query.includes('pointer: coarse'),
+            media: query,
+            onchange: null,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            addListener: () => {},
+            removeListener: () => {},
+            dispatchEvent: () => true,
+        })) as unknown as typeof window.matchMedia
+    }
+
+    it.each(['table', 'grid'])('shows the button actions on the bar, disabled until a row is selected, in the %s layout', async (layout) => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable({layout})}})
+
+        expect(barButton(wrapper, 'Archive')!.attributes('disabled')).toBeDefined()
+        expect(barButton(wrapper, 'Delete')!.attributes('disabled')).toBeDefined()
+
+        await wrapper.findAll('[data-tile-checkbox], tbody [role="checkbox"]')[0].trigger('click')
+        await flush()
+
+        expect(barButton(wrapper, 'Archive')!.attributes('disabled')).toBeUndefined()
+    })
+
+    it('runs a button action on the selected rows', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await barButton(wrapper, 'Delete')!.trigger('click')
+        await flush()
+
+        expect(router.post).toHaveBeenCalledWith('/bulk', {ids: ['a']}, expect.anything())
+    })
+
+    it('shows a clear selection button instead of the menu when every action is a button', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        expect(barButton(wrapper, 'title')).toBeUndefined()
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await bar(wrapper).find('[data-bulk-clear-selection]').trigger('click')
+        await flush()
+
+        expect(selectedRowCount(wrapper)).toBe(0)
+    })
+
+    it('keeps the actions without the flag in the menu', async () => {
+        const wrapper = mount(TableBuilder, {
+            props: {table: presetTable({bulkActions: [{...action, key: '0', label: 'Archive', button: true}, {...action, key: '1', label: 'Export'}]})},
+            attachTo: document.body,
+        })
+
+        expect(barButton(wrapper, 'Archive')).toBeDefined()
+        expect(barButton(wrapper, 'Export')).toBeUndefined()
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await barButton(wrapper, 'title')!.trigger('click')
+        await flush()
+
+        const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((item) => item.textContent?.trim())
+
+        expect(items).toEqual(['Export', 'clear_selection'])
+
+        wrapper.unmount()
+    })
+
+    it('folds the button actions into the menu on a touch screen', async () => {
+        compactScreen()
+
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}, attachTo: document.body})
+
+        expect(barButton(wrapper, 'Archive')).toBeUndefined()
+        expect(bar(wrapper).find('[data-bulk-clear-selection]').exists()).toBe(false)
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await barButton(wrapper, 'title')!.trigger('click')
+        await flush()
+
+        const items = Array.from(document.querySelectorAll('[role="menuitem"]')).map((item) => item.textContent?.trim())
+
+        expect(items).toEqual(['Archive', 'Delete', 'clear_selection'])
+
+        wrapper.unmount()
+    })
+
+    it('selects exactly the rows on this page that match a preset', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        await wrapper.findAll('tbody [role="checkbox"]')[1].trigger('click')
+        await flush()
+        await barButton(wrapper, 'Select unread')!.trigger('click')
+        await flush()
+
+        const checked = wrapper.findAll('tbody [role="checkbox"]').map((checkbox) => checkbox.attributes('aria-checked'))
+
+        expect(checked).toEqual(['true', 'false', 'true'])
+        expect(bar(wrapper).attributes('data-selected-count')).toBe('2')
+    })
+
+    it('disables a preset that matches no row on this page', () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        expect(barButton(wrapper, 'Select flagged')!.attributes('disabled')).toBeDefined()
+        expect(barButton(wrapper, 'Select unread')!.attributes('disabled')).toBeUndefined()
+    })
+
+    it('marks the bar with the number of selected rows', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        expect(bar(wrapper).attributes('data-selected-count')).toBe('0')
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+
+        expect(bar(wrapper).attributes('data-selected-count')).toBe('1')
+    })
+})

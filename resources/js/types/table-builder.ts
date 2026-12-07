@@ -73,6 +73,12 @@ export interface BulkAction {
     requirePassword: boolean | string
     choices?: BulkActionChoice[]
     choicesLabel?: string
+    button?: boolean
+}
+
+export interface SelectionPreset {
+    key: string
+    label: string
 }
 
 export interface BulkActionChoice {
@@ -161,6 +167,7 @@ export interface TableData {
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean
+    selectionPresets?: SelectionPreset[]
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'

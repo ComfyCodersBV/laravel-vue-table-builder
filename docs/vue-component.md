@@ -51,6 +51,8 @@ The component renders all of the following automatically based on what the PHP b
 | Pagination controls                 | `pagination` object is present            |
 | Per-page selector                   | `perPageOptions` has more than one option |
 | Bulk action toolbar                 | `bulkActions` array is non-empty and a row is selected, or `bulkActionsAlwaysVisible` is `true` |
+| Bulk action buttons on the toolbar  | a bulk action has `button: true`, from the `md` breakpoint up and not on a touch screen |
+| Selection preset buttons            | `selectionPresets` is non-empty and the toolbar is shown |
 | Row checkboxes                      | bulk actions present                      |
 | Clickable rows                      | `rowLinks` array is non-empty, or a `row-click` listener is bound |
 | Keyboard row link in the first cell | the row has a `rowLinks` entry and its first cell has no link of its own; a button for a modal or a non-get `rowLinkMethod` |
