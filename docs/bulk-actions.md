@@ -293,8 +293,8 @@ $table
 ```
 
 The bar is compact, with small buttons. On the left the selected count, with the presets and "Clear selection" on a line
-below it. On the right, aligned to the top, the actions. When space runs out they wrap onto a next row inside the bar,
-never past its edge.
+below it. On the right, aligned to the top, the actions. When space runs out they wrap onto a next row inside their own
+group, which stays next to the count while at least `16rem` is left there, never past the edge of the bar.
 
 The count reads "2 selected". `selectionNoun(singular, plural)` on the table names the rows, so it reads "1 message
 selected" or "2 messages selected". Requires `tranquil-tools/laravel-table-builder` 1.16.

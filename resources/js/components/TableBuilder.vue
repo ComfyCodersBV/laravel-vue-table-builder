@@ -1476,7 +1476,7 @@ useTablePolling({
              :data-selected-count="selectedCount"
              class="mb-4 flex min-w-0 flex-wrap items-start gap-2 rounded-md border bg-muted px-3 py-2">
             <div class="flex min-w-0 max-w-full flex-col gap-1" data-bulk-selection-group>
-                <span class="whitespace-nowrap text-sm font-medium" data-bulk-selected-count>
+                <span class="truncate text-sm font-medium" data-bulk-selected-count>
                     {{ selectedCountLabel() }}
                 </span>
                 <div v-if="selectionPresets.length > 0 || menuBulkActions.length === 0"
@@ -1499,7 +1499,7 @@ useTablePolling({
                 </div>
             </div>
             <div v-if="barBulkActions.length > 0 || menuBulkActions.length > 0"
-                 class="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2"
+                 :class="['flex max-w-full flex-1 basis-0 flex-wrap items-center justify-end gap-2', barBulkActions.length > 0 ? 'min-w-64' : 'min-w-fit']"
                  data-bulk-action-group>
                 <Button v-for="action in barBulkActions" :key="action.key"
                         variant="outline" size="sm" :class="BULK_BAR_BUTTON"
