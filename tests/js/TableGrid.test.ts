@@ -256,7 +256,7 @@ describe('TableBuilder grid', () => {
 
         await checkbox.trigger('click')
 
-        expect(wrapper.text()).toContain('selected_simple')
+        expect(wrapper.text()).toContain('selected_count')
         expect(wrapper.findAll('[data-testid="table-tile"]')[1].classes()).toContain('ring-2')
         expect(router.visit).not.toHaveBeenCalled()
     })

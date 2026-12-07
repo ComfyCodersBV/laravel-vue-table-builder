@@ -1173,7 +1173,7 @@ describe('TableBuilder bulk actions', () => {
     }
 
     function selectionBar(wrapper: ReturnType<typeof mount>) {
-        return wrapper.text().includes('selected_simple')
+        return wrapper.text().includes('selected_count')
     }
 
     function postedOptions(): any {
@@ -1247,7 +1247,7 @@ describe('TableBuilder bulk actions', () => {
 
         await selectAllResults(wrapper)
 
-        expect(wrapper.text()).toContain('selected_simple')
+        expect(wrapper.text()).toContain('selected_count')
 
         await runAction(wrapper)
 
@@ -1623,7 +1623,7 @@ describe('TableBuilder row keys and selection', () => {
         })})
 
         expect(checkedStates(wrapper)).toEqual(['unchecked', 'unchecked'])
-        expect(wrapper.text()).not.toContain('selected_simple')
+        expect(wrapper.text()).not.toContain('selected_count')
 
         wrapper.unmount()
     })
@@ -1644,7 +1644,7 @@ describe('TableBuilder row keys and selection', () => {
         })})
 
         expect(checkedStates(wrapper)).toEqual(['unchecked', 'unchecked'])
-        expect(wrapper.text()).not.toContain('selected_simple')
+        expect(wrapper.text()).not.toContain('selected_count')
 
         wrapper.unmount()
     })
@@ -2135,7 +2135,7 @@ describe('TableBuilder column links', () => {
 
 describe('TableBuilder bulk actions always visible', () => {
     beforeEach(() => {
-        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_simple: ':count :type selected'}, rows: 'rows'}}
+        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_count: ':count selected'}}}
     })
 
     afterEach(() => {
@@ -2158,7 +2158,7 @@ describe('TableBuilder bulk actions always visible', () => {
         const wrapper = mount(TableBuilder, {props: {table: bulkTable({bulkActionsAlwaysVisible: true, layout})}})
 
         expect(wrapper.find('[data-bulk-actions-bar]').exists()).toBe(true)
-        expect(wrapper.find('[data-bulk-actions-bar]').text()).toContain('0 rows selected')
+        expect(wrapper.find('[data-bulk-actions-bar]').text()).toContain('0 selected')
         expect(bulkButton(wrapper).attributes('disabled')).toBeDefined()
     })
 

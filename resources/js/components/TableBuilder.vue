@@ -1464,12 +1464,7 @@ useTablePolling({
              class="mb-4 flex min-w-0 flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2">
             <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2" data-bulk-selection-group>
                 <span class="mr-1 whitespace-nowrap text-sm font-medium">
-                    {{
-                        t('vue-table-builder::table.bulk_actions.selected_simple', {
-                            'count': selectedCount,
-                            'type': selectedCount === 1 ? t('vue-table-builder::table.row') : t('vue-table-builder::table.rows'),
-                        })
-                    }}
+                    {{ t('vue-table-builder::table.bulk_actions.selected_count', {'count': selectedCount}) }}
                 </span>
                 <Button v-for="preset in selectionPresets" :key="preset.key"
                         variant="ghost" size="sm" :class="BULK_BAR_BUTTON"
