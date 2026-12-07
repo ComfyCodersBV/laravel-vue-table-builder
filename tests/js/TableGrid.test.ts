@@ -256,7 +256,7 @@ describe('TableBuilder grid', () => {
 
         await checkbox.trigger('click')
 
-        expect(wrapper.text()).toContain('selected_simple')
+        expect(wrapper.text()).toContain('selected_count')
         expect(wrapper.findAll('[data-testid="table-tile"]')[1].classes()).toContain('ring-2')
         expect(router.visit).not.toHaveBeenCalled()
     })
@@ -422,5 +422,15 @@ describe('default row action icons', () => {
 
         expect(resolveRowActionIcon('pencil')).toBe(DEFAULT_ROW_ACTION_ICONS.pencil)
         expect(resolveRowActionIcon('trash-2')).toBe(DEFAULT_ROW_ACTION_ICONS['trash-2'])
+    })
+
+    it('registers the mail icons a message list needs', async () => {
+        const {registerDefaultRowActionIcons, resolveRowActionIcon} = await import('../../resources/js/lib/row-action-icons')
+
+        registerDefaultRowActionIcons()
+
+        for (const name of ['archive', 'trash', 'mail-open', 'mail', 'folder-input', 'shield-alert', 'shield-check', 'list-checks']) {
+            expect(resolveRowActionIcon(name), name).not.toBeNull()
+        }
     })
 })

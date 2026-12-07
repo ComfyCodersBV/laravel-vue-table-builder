@@ -194,7 +194,8 @@ $table->bulkAction('Archive', each: fn (Room $room) => $room->archive(), button:
 ```
 
 `button: true` shows an action as a button on the bar instead of in the menu; on a narrow or touch screen it folds
-back into the menu. `selectionPreset()` adds a button that selects the matching rows of the current page. See
+back into the menu. `selectionPreset()` adds a button that selects the matching rows of the current page. Both take
+`icon`, resolved like a row action icon. See
 [docs/bulk-actions.md](docs/bulk-actions.md#buttons-on-the-bar).
 
 ### Grid Layout

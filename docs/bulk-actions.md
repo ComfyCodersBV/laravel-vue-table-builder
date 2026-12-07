@@ -292,6 +292,17 @@ $table
     ->bulkAction('Export', each: fn ($message) => $message->export());
 ```
 
+The bar is compact, with small buttons. On the left the selected count, with the presets and "Clear selection" on a line
+below it. On the right, aligned to the top, the actions. When space runs out they wrap onto a next row inside the bar,
+never past its edge.
+
+The count reads "2 selected". `selectionNoun(singular, plural)` on the table names the rows, so it reads "1 message
+selected" or "2 messages selected". Requires `tranquil-tools/laravel-table-builder` 1.16.
+
+```php
+$table->selectionNoun(__('message'), __('messages'));
+```
+
 The buttons are disabled until a row is selected, like the menu. Actions without the flag stay in the menu, together
 with "Clear selection". When every action is a button there is no menu, and "Clear selection" is a small button of its
 own. Below the `md` breakpoint and on a touch screen (`pointer: coarse`) the buttons fold back into the menu, so the bar
@@ -322,6 +333,22 @@ action, since a table without bulk actions has no bar.
 The payload carries `selectionPresets`, a list of `key` and `label`, and every row that matches carries
 `__selectionPresets`, the keys of the presets it matches. A row that already has a `__selectionPresets` value throws a
 `LogicException`. Requires `tranquil-tools/laravel-table-builder` 1.15.
+
+## Icons
+
+A bulk action and a selection preset take `icon`, a name that resolves like a row action icon: through the
+`rowActionIcons` prop or `registerRowActionIcons()` (see [Row Actions](row-actions.md#icons)).
+
+```php
+$table
+    ->bulkAction('Archive', each: fn ($message) => $message->archive(), button: true, icon: 'archive')
+    ->bulkAction('Delete', each: fn ($message) => $message->delete(), button: true, icon: 'trash')
+    ->selectionPreset('Select all unread', fn (Message $message): bool => ! $message->is_seen, icon: 'list-checks');
+```
+
+The icon shows before the label on the button on the bar, and before the label of an action folded into the menu. An
+unknown name shows no icon. The payload carries `icon` on every bulk action and selection preset (`null` without one).
+Requires `tranquil-tools/laravel-table-builder` 1.16.
 
 ## Multiple Bulk Actions
 

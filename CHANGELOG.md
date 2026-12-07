@@ -2,6 +2,15 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.30.0 - 2026-12-07
+* `registerDefaultRowActionIcons()` also registers the Lucide icons `archive`, `trash`, `mail`, `mail-open`, `folder-input`, `shield-alert`, `shield-check` and `list-checks`, so a message list resolves its icons without registering them itself. `DEFAULT_ROW_ACTION_ICONS` holds the same map.
+* A bulk action or selection preset with `icon` (sent by `tranquil-tools/laravel-table-builder` 1.16) shows that icon on its button on the bulk actions bar, and a bulk action in the menu shows it before its label. The icon resolves like a row action icon, through the `rowActionIcons` prop or `registerRowActionIcons()`. An unknown name shows no icon.
+* The bulk actions bar is compact, with smaller buttons. On the left the selected count, with the presets and "Clear selection" on a line below it. On the right, aligned to the top, the actions. They wrap onto a next row inside the bar when space runs out, never past its edge. "Clear selection" carries an `X` icon, as a button and in the menu.
+* The count on the bulk actions bar reads "2 selected" ("2 geselecteerd"), without the word for row, from the new translation `bulk_actions.selected_count` of `tranquil-tools/laravel-table-builder` 1.16. A table with `selectionNoun` (sent by `tranquil-tools/laravel-table-builder` 1.16) counts with that noun through `selected_simple` instead, singular for one row: "1 message selected", "3 messages selected".
+* The `SelectionNoun` type is exported, and `TableData` has `selectionNoun`.
+* `BulkAction` and `SelectionPreset` have `icon`.
+* The renderer supports schema version `1.13` and requires `tranquil-tools/laravel-table-builder` `^1.16`.
+
 ## 1.29.0 - 2026-12-07
 * A bulk action with `button: true` (sent by `tranquil-tools/laravel-table-builder` 1.15) shows as a button on the bulk actions bar, disabled until a row is selected. Actions without the flag stay in the menu.
   When every action is a button there is no menu, and "Clear selection" is a small button of its own. Below the `md` breakpoint and on a touch screen the buttons fold back into the menu.

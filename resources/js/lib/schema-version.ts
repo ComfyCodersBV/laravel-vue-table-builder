@@ -1,4 +1,4 @@
-export const SUPPORTED_SCHEMA_VERSION = '1.12'
+export const SUPPORTED_SCHEMA_VERSION = '1.13'
 
 const majorOf = (version: string): string => version.split('.')[0]
 

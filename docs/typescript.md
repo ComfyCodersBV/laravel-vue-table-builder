@@ -40,6 +40,7 @@ interface TableData {
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean  // true shows the bulk actions bar without a selection
+    selectionNoun?: SelectionNoun | null // names the rows in the count of the bar
     selectionPresets?: SelectionPreset[] // buttons on the bar that select the matching rows of the page
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
@@ -223,11 +224,18 @@ interface BulkAction {
     choices?: BulkActionChoice[]
     choicesLabel?: string
     button?: boolean         // true shows the action as a button on the bar
+    icon?: string | null     // resolved like a row action icon
+}
+
+interface SelectionNoun {
+    singular: string         // "1 message selected"
+    plural: string           // "2 messages selected"
 }
 
 interface SelectionPreset {
     key: string              // listed in __selectionPresets of every row it matches
     label: string
+    icon?: string | null     // resolved like a row action icon
 }
 
 interface BulkActionChoice {

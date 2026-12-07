@@ -1173,7 +1173,7 @@ describe('TableBuilder bulk actions', () => {
     }
 
     function selectionBar(wrapper: ReturnType<typeof mount>) {
-        return wrapper.text().includes('selected_simple')
+        return wrapper.text().includes('selected_count')
     }
 
     function postedOptions(): any {
@@ -1247,7 +1247,7 @@ describe('TableBuilder bulk actions', () => {
 
         await selectAllResults(wrapper)
 
-        expect(wrapper.text()).toContain('selected_simple')
+        expect(wrapper.text()).toContain('selected_count')
 
         await runAction(wrapper)
 
@@ -1623,7 +1623,7 @@ describe('TableBuilder row keys and selection', () => {
         })})
 
         expect(checkedStates(wrapper)).toEqual(['unchecked', 'unchecked'])
-        expect(wrapper.text()).not.toContain('selected_simple')
+        expect(wrapper.text()).not.toContain('selected_count')
 
         wrapper.unmount()
     })
@@ -1644,7 +1644,7 @@ describe('TableBuilder row keys and selection', () => {
         })})
 
         expect(checkedStates(wrapper)).toEqual(['unchecked', 'unchecked'])
-        expect(wrapper.text()).not.toContain('selected_simple')
+        expect(wrapper.text()).not.toContain('selected_count')
 
         wrapper.unmount()
     })
@@ -2135,7 +2135,7 @@ describe('TableBuilder column links', () => {
 
 describe('TableBuilder bulk actions always visible', () => {
     beforeEach(() => {
-        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_simple: ':count :type selected'}, rows: 'rows'}}
+        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_count: ':count selected', selected_simple: ':count :type selected'}}}
     })
 
     afterEach(() => {
@@ -2158,8 +2158,20 @@ describe('TableBuilder bulk actions always visible', () => {
         const wrapper = mount(TableBuilder, {props: {table: bulkTable({bulkActionsAlwaysVisible: true, layout})}})
 
         expect(wrapper.find('[data-bulk-actions-bar]').exists()).toBe(true)
-        expect(wrapper.find('[data-bulk-actions-bar]').text()).toContain('0 rows selected')
+        expect(wrapper.find('[data-bulk-actions-bar]').text()).toContain('0 selected')
         expect(bulkButton(wrapper).attributes('disabled')).toBeDefined()
+    })
+
+    it('counts the selection with the noun of the table, singular for one row', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: bulkTable({bulkActionsAlwaysVisible: true, selectionNoun: {singular: 'message', plural: 'messages'}})}})
+        const count = () => wrapper.find('[data-bulk-selected-count]').text()
+
+        expect(count()).toBe('0 messages selected')
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+
+        expect(count()).toBe('1 message selected')
     })
 
     it('enables the button once a row is selected', async () => {
@@ -2266,6 +2278,7 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
         const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
 
         expect(barButton(wrapper, 'title')).toBeUndefined()
+        expect(bar(wrapper).find('[data-bulk-selection-group] [data-bulk-clear-selection]').exists()).toBe(true)
 
         await wrapper.find('tbody [role="checkbox"]').trigger('click')
         await flush()
@@ -2281,8 +2294,9 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
             attachTo: document.body,
         })
 
-        expect(barButton(wrapper, 'Archive')).toBeDefined()
+        expect(bar(wrapper).find('[data-bulk-action-group] [data-bulk-action-button]').text()).toBe('Archive')
         expect(barButton(wrapper, 'Export')).toBeUndefined()
+        expect(bar(wrapper).find('[data-bulk-clear-selection]').exists()).toBe(false)
 
         await wrapper.find('tbody [role="checkbox"]').trigger('click')
         await flush()
@@ -2335,6 +2349,52 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
 
         expect(barButton(wrapper, 'Select flagged')!.attributes('disabled')).toBeDefined()
         expect(barButton(wrapper, 'Select unread')!.attributes('disabled')).toBeUndefined()
+    })
+
+    function iconStub(name: string) {
+        return defineComponent({render: () => h('svg', {'data-icon': name})})
+    }
+
+    const icons = {archive: iconStub('archive'), 'list-checks': iconStub('list-checks')}
+
+    it.each(['table', 'grid'])('shows the icons of the button actions and presets on the bar in the %s layout', (layout) => {
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: presetTable({
+                    layout,
+                    bulkActions: [{...action, key: '0', label: 'Archive', button: true, icon: 'archive'}, {...action, key: '1', label: 'Delete', button: true}],
+                    selectionPresets: [{key: '0', label: 'Select unread', icon: 'list-checks'}],
+                }),
+                rowActionIcons: icons,
+            },
+        })
+
+        expect(barButton(wrapper, 'Archive')!.find('svg[data-icon="archive"]').exists()).toBe(true)
+        expect(barButton(wrapper, 'Delete')!.find('svg[data-icon]').exists()).toBe(false)
+        expect(barButton(wrapper, 'Select unread')!.find('svg[data-icon="list-checks"]').exists()).toBe(true)
+    })
+
+    it('shows the icon of an action folded into the menu', async () => {
+        compactScreen()
+
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: presetTable({bulkActions: [{...action, key: '0', label: 'Archive', button: true, icon: 'archive'}]}),
+                rowActionIcons: icons,
+            },
+            attachTo: document.body,
+        })
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await barButton(wrapper, 'title')!.trigger('click')
+        await flush()
+
+        const archive = Array.from(document.querySelectorAll('[role="menuitem"]')).find((item) => item.textContent?.trim() === 'Archive')
+
+        expect(archive?.querySelector('svg[data-icon="archive"]')).not.toBeNull()
+
+        wrapper.unmount()
     })
 
     it('marks the bar with the number of selected rows', async () => {

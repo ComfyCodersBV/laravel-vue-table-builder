@@ -211,7 +211,7 @@ describe('TableBuilder polling', () => {
         await wrapper.find('tbody [role="checkbox"]').trigger('click')
         vi.advanceTimersByTime(20_000)
 
-        expect(wrapper.text()).toContain('selected_simple')
+        expect(wrapper.text()).toContain('selected_count')
         expect(router.reload).not.toHaveBeenCalled()
 
         wrapper.unmount()
