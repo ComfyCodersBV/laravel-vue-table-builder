@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.30.1 - 2026-12-07
+* The actions on the bulk actions bar stay to the right of the selected count, aligned to the top, and wrap inside their own group when space runs out. The group only drops below the count when less than `16rem` is left next to it, so it follows the width of the table, not of the screen.
+
 ## 1.30.0 - 2026-12-07
 * `registerDefaultRowActionIcons()` also registers the Lucide icons `archive`, `trash`, `mail`, `mail-open`, `folder-input`, `shield-alert`, `shield-check` and `list-checks`, so a message list resolves its icons without registering them itself. `DEFAULT_ROW_ACTION_ICONS` holds the same map.
 * A bulk action or selection preset with `icon` (sent by `tranquil-tools/laravel-table-builder` 1.16) shows that icon on its button on the bulk actions bar, and a bulk action in the menu shows it before its label. The icon resolves like a row action icon, through the `rowActionIcons` prop or `registerRowActionIcons()`. An unknown name shows no icon.
