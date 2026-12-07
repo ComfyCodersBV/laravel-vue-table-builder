@@ -1474,26 +1474,29 @@ useTablePolling({
         <div v-if="showsBulkActionsBar"
              data-bulk-actions-bar
              :data-selected-count="selectedCount"
-             class="mb-4 flex min-w-0 flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2">
-            <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2" data-bulk-selection-group>
-                <span class="mr-1 whitespace-nowrap text-sm font-medium" data-bulk-selected-count>
+             class="mb-4 flex min-w-0 flex-wrap items-start gap-2 rounded-md border bg-muted px-3 py-2">
+            <div class="flex min-w-0 max-w-full flex-col gap-1" data-bulk-selection-group>
+                <span class="whitespace-nowrap text-sm font-medium" data-bulk-selected-count>
                     {{ selectedCountLabel() }}
                 </span>
-                <Button v-for="preset in selectionPresets" :key="preset.key"
-                        variant="ghost" size="sm" :class="BULK_BAR_BUTTON"
-                        data-selection-preset
-                        :disabled="selectionPresetKeys(preset).length === 0"
-                        @click="applySelectionPreset(preset)">
-                    <component :is="bulkIconOf(preset.icon)" v-if="bulkIconOf(preset.icon)" aria-hidden="true"/>
-                    {{ preset.label }}
-                </Button>
-                <Button v-if="menuBulkActions.length === 0" variant="ghost" size="sm" :class="BULK_BAR_BUTTON"
-                        data-bulk-clear-selection
-                        :disabled="selectedCount === 0"
-                        @click="resetRowSelection">
-                    <X aria-hidden="true"/>
-                    {{ t('vue-table-builder::table.bulk_actions.clear_selection') }}
-                </Button>
+                <div v-if="selectionPresets.length > 0 || menuBulkActions.length === 0"
+                     class="-ml-2 flex min-w-0 flex-wrap items-center gap-2">
+                    <Button v-for="preset in selectionPresets" :key="preset.key"
+                            variant="ghost" size="sm" :class="BULK_BAR_BUTTON"
+                            data-selection-preset
+                            :disabled="selectionPresetKeys(preset).length === 0"
+                            @click="applySelectionPreset(preset)">
+                        <component :is="bulkIconOf(preset.icon)" v-if="bulkIconOf(preset.icon)" aria-hidden="true"/>
+                        {{ preset.label }}
+                    </Button>
+                    <Button v-if="menuBulkActions.length === 0" variant="ghost" size="sm" :class="BULK_BAR_BUTTON"
+                            data-bulk-clear-selection
+                            :disabled="selectedCount === 0"
+                            @click="resetRowSelection">
+                        <X aria-hidden="true"/>
+                        {{ t('vue-table-builder::table.bulk_actions.clear_selection') }}
+                    </Button>
+                </div>
             </div>
             <div v-if="barBulkActions.length > 0 || menuBulkActions.length > 0"
                  class="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2"

@@ -292,8 +292,9 @@ $table
     ->bulkAction('Export', each: fn ($message) => $message->export());
 ```
 
-The bar is one compact row with small buttons: on the left the selected count, the presets and "Clear selection", on
-the right the actions. When space runs out the actions wrap onto a next row inside the bar, never past its edge.
+The bar is compact, with small buttons. On the left the selected count, with the presets and "Clear selection" on a line
+below it. On the right, aligned to the top, the actions. When space runs out they wrap onto a next row inside the bar,
+never past its edge.
 
 The count reads "2 selected". `selectionNoun(singular, plural)` on the table names the rows, so it reads "1 message
 selected" or "2 messages selected". Requires `tranquil-tools/laravel-table-builder` 1.16.
@@ -302,8 +303,7 @@ selected" or "2 messages selected". Requires `tranquil-tools/laravel-table-build
 $table->selectionNoun(__('message'), __('messages'));
 ```
 
-The buttons are disabled until a row is
-selected, like the menu. Actions without the flag stay in the menu, together
+The buttons are disabled until a row is selected, like the menu. Actions without the flag stay in the menu, together
 with "Clear selection". When every action is a button there is no menu, and "Clear selection" is a small button of its
 own. Below the `md` breakpoint and on a touch screen (`pointer: coarse`) the buttons fold back into the menu, so the bar
 does not overflow. Confirmations, choices and passwords work the same for a button as for a menu item.
