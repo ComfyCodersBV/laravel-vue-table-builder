@@ -302,6 +302,27 @@ The bar carries `data-selected-count` with the number of selected rows, so an ap
 The payload carries `button` on every bulk action (`false` by default). Requires `tranquil-tools/laravel-table-builder`
 1.15.
 
+## Selection Presets
+
+A selection preset is a button on the bar that selects every row on the current page that matches a condition, such as
+"Select all unread":
+
+```php
+$table
+    ->bulkAction('Archive', each: fn ($message) => $message->archive(), button: true)
+    ->selectionPreset('Select all unread', fn (Message $message): bool => ! $message->is_seen)
+    ->bulkActionsAlwaysVisible();
+```
+
+The callable gets the row, like `rowClass()`. A click replaces the selection with the matching rows of the current page
+only, never rows on other pages. A preset that matches no row on the page is disabled. The presets sit on the bar, so
+combine them with `bulkActionsAlwaysVisible()` to reach them with nothing selected, and they need at least one bulk
+action, since a table without bulk actions has no bar.
+
+The payload carries `selectionPresets`, a list of `key` and `label`, and every row that matches carries
+`__selectionPresets`, the keys of the presets it matches. A row that already has a `__selectionPresets` value throws a
+`LogicException`. Requires `tranquil-tools/laravel-table-builder` 1.15.
+
 ## Multiple Bulk Actions
 
 ```php

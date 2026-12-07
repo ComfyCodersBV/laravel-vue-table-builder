@@ -2184,7 +2184,7 @@ describe('TableBuilder bulk actions always visible', () => {
     })
 })
 
-describe('TableBuilder bulk action buttons', () => {
+describe('TableBuilder bulk action buttons and selection presets', () => {
     const action = {url: '/bulk', confirm: false, confirmText: '', confirmButton: '', cancelButton: '', requirePassword: false}
 
     beforeEach(() => {
@@ -2209,6 +2209,7 @@ describe('TableBuilder bulk action buttons', () => {
                 {...action, key: '0', label: 'Archive', button: true},
                 {...action, key: '1', label: 'Delete', button: true},
             ],
+            selectionPresets: [{key: '0', label: 'Select unread'}, {key: '1', label: 'Select flagged'}],
             ...overrides,
         } as unknown as TableData
     }
@@ -2313,6 +2314,27 @@ describe('TableBuilder bulk action buttons', () => {
         expect(items).toEqual(['Archive', 'Delete', 'clear_selection'])
 
         wrapper.unmount()
+    })
+
+    it('selects exactly the rows on this page that match a preset', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        await wrapper.findAll('tbody [role="checkbox"]')[1].trigger('click')
+        await flush()
+        await barButton(wrapper, 'Select unread')!.trigger('click')
+        await flush()
+
+        const checked = wrapper.findAll('tbody [role="checkbox"]').map((checkbox) => checkbox.attributes('aria-checked'))
+
+        expect(checked).toEqual(['true', 'false', 'true'])
+        expect(bar(wrapper).attributes('data-selected-count')).toBe('2')
+    })
+
+    it('disables a preset that matches no row on this page', () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
+
+        expect(barButton(wrapper, 'Select flagged')!.attributes('disabled')).toBeDefined()
+        expect(barButton(wrapper, 'Select unread')!.attributes('disabled')).toBeUndefined()
     })
 
     it('marks the bar with the number of selected rows', async () => {
