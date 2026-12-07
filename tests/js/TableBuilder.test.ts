@@ -2337,6 +2337,52 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
         expect(barButton(wrapper, 'Select unread')!.attributes('disabled')).toBeUndefined()
     })
 
+    function iconStub(name: string) {
+        return defineComponent({render: () => h('svg', {'data-icon': name})})
+    }
+
+    const icons = {archive: iconStub('archive'), 'list-checks': iconStub('list-checks')}
+
+    it.each(['table', 'grid'])('shows the icons of the button actions and presets on the bar in the %s layout', (layout) => {
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: presetTable({
+                    layout,
+                    bulkActions: [{...action, key: '0', label: 'Archive', button: true, icon: 'archive'}, {...action, key: '1', label: 'Delete', button: true}],
+                    selectionPresets: [{key: '0', label: 'Select unread', icon: 'list-checks'}],
+                }),
+                rowActionIcons: icons,
+            },
+        })
+
+        expect(barButton(wrapper, 'Archive')!.find('svg[data-icon="archive"]').exists()).toBe(true)
+        expect(barButton(wrapper, 'Delete')!.find('svg[data-icon]').exists()).toBe(false)
+        expect(barButton(wrapper, 'Select unread')!.find('svg[data-icon="list-checks"]').exists()).toBe(true)
+    })
+
+    it('shows the icon of an action folded into the menu', async () => {
+        compactScreen()
+
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: presetTable({bulkActions: [{...action, key: '0', label: 'Archive', button: true, icon: 'archive'}]}),
+                rowActionIcons: icons,
+            },
+            attachTo: document.body,
+        })
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+        await barButton(wrapper, 'title')!.trigger('click')
+        await flush()
+
+        const archive = Array.from(document.querySelectorAll('[role="menuitem"]')).find((item) => item.textContent?.trim() === 'Archive')
+
+        expect(archive?.querySelector('svg[data-icon="archive"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
     it('marks the bar with the number of selected rows', async () => {
         const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
 

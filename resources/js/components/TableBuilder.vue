@@ -21,7 +21,7 @@ import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
 import {cn} from '../lib/utils'
 import {assertSupportedSchemaVersion} from '../lib/schema-version'
-import type {RowActionIcons} from '../lib/row-action-icons'
+import {resolveRowActionIcon, type RowActionIcons} from '../lib/row-action-icons'
 import {DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle} from 'reka-ui'
 import {useTableTransport, xsrfHeaders, type TableAdapter, type TableFetcher, type TableHistory, type TableTransport} from '../composables/useTableTransport'
 import TablePagination from './TablePagination.vue'
@@ -1187,6 +1187,10 @@ function selectionPresetKeys(preset: SelectionPreset): RowKey[] {
         .filter((key): key is RowKey => key !== null)
 }
 
+function bulkIconOf(name: string | null | undefined) {
+    return resolveRowActionIcon(name, props.rowActionIcons)
+}
+
 function applySelectionPreset(preset: SelectionPreset): void {
     allResultsSelected.value = false
     lastClickedKey.value = null
@@ -1470,6 +1474,7 @@ useTablePolling({
                         data-selection-preset
                         :disabled="selectionPresetKeys(preset).length === 0"
                         @click="applySelectionPreset(preset)">
+                    <component :is="bulkIconOf(preset.icon)" v-if="bulkIconOf(preset.icon)" aria-hidden="true"/>
                     {{ preset.label }}
                 </Button>
             </div>
@@ -1479,6 +1484,7 @@ useTablePolling({
                         data-bulk-action-button
                         :disabled="selectedCount === 0"
                         @click="performBulkAction(action)">
+                    <component :is="bulkIconOf(action.icon)" v-if="bulkIconOf(action.icon)" aria-hidden="true"/>
                     {{ action.label }}
                 </Button>
                 <DropdownMenu v-if="menuBulkActions.length > 0">
@@ -1491,6 +1497,7 @@ useTablePolling({
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem v-for="action in menuBulkActions" :key="action.key"
                                           @click="() => performBulkAction(action)">
+                            <component :is="bulkIconOf(action.icon)" v-if="bulkIconOf(action.icon)" class="size-4" aria-hidden="true"/>
                             {{ action.label }}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator/>

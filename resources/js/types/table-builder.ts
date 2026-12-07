@@ -74,11 +74,13 @@ export interface BulkAction {
     choices?: BulkActionChoice[]
     choicesLabel?: string
     button?: boolean
+    icon?: string | null
 }
 
 export interface SelectionPreset {
     key: string
     label: string
+    icon?: string | null
 }
 
 export interface BulkActionChoice {

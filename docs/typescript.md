@@ -223,11 +223,13 @@ interface BulkAction {
     choices?: BulkActionChoice[]
     choicesLabel?: string
     button?: boolean         // true shows the action as a button on the bar
+    icon?: string | null     // resolved like a row action icon
 }
 
 interface SelectionPreset {
     key: string              // listed in __selectionPresets of every row it matches
     label: string
+    icon?: string | null     // resolved like a row action icon
 }
 
 interface BulkActionChoice {
