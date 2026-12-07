@@ -27,6 +27,7 @@ bulkAction(
     bool|string $requirePassword = false,
     array $choices = [],
     string $choicesLabel = '',
+    bool $button = false,
 ): self
 ```
 
@@ -45,6 +46,7 @@ bulkAction(
 | `requirePassword` | `bool\|string`   | `false` | Password field name to send along; `true` becomes `password` (see below) |
 | `choices`         | `array`          | `[]`    | Value => label options the user picks one from before posting (see below) |
 | `choicesLabel`    | `string`         | `''`    | Label of the select in the choice dialog; falls back to `label`          |
+| `button`          | `bool`           | `false` | Show the action as a button on the bar instead of in the menu (see below) |
 
 ## Callbacks
 
@@ -277,6 +279,28 @@ the option on. `bulkActionsAlwaysVisible(false)` turns it off again. The payload
 (`false` by default).
 
 Requires `tranquil-tools/laravel-table-builder` 1.6.
+
+## Buttons on the Bar
+
+By default every bulk action is an item in the "Bulk actions" menu of the bar. `button: true` shows the action as a
+button on the bar itself, so a frequent action takes one click:
+
+```php
+$table
+    ->bulkAction('Archive', each: fn ($message) => $message->archive(), button: true)
+    ->bulkAction('Delete', each: fn ($message) => $message->delete(), button: true)
+    ->bulkAction('Export', each: fn ($message) => $message->export());
+```
+
+The buttons are disabled until a row is selected, like the menu. Actions without the flag stay in the menu, together
+with "Clear selection". When every action is a button there is no menu, and "Clear selection" is a small button of its
+own. Below the `md` breakpoint and on a touch screen (`pointer: coarse`) the buttons fold back into the menu, so the bar
+does not overflow. Confirmations, choices and passwords work the same for a button as for a menu item.
+
+The bar carries `data-selected-count` with the number of selected rows, so an app can style it by selection.
+
+The payload carries `button` on every bulk action (`false` by default). Requires `tranquil-tools/laravel-table-builder`
+1.15.
 
 ## Multiple Bulk Actions
 

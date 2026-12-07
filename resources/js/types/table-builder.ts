@@ -73,6 +73,7 @@ export interface BulkAction {
     requirePassword: boolean | string
     choices?: BulkActionChoice[]
     choicesLabel?: string
+    button?: boolean
 }
 
 export interface BulkActionChoice {

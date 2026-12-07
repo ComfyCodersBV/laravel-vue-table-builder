@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.29.0 - 2026-12-07
+* A bulk action with `button: true` (sent by `tranquil-tools/laravel-table-builder` 1.15) shows as a button on the bulk actions bar, disabled until a row is selected. Actions without the flag stay in the menu.
+  When every action is a button there is no menu, and "Clear selection" is a small button of its own. Below the `md` breakpoint and on a touch screen the buttons fold back into the menu.
+* The bulk actions bar carries `data-selected-count` with the number of selected rows.
+* `BulkAction` has `button`.
+* The renderer supports schema version `1.12` and requires `tranquil-tools/laravel-table-builder` `^1.15`.
+
 ## 1.28.0 - 2026-12-04
 * A row action with `visit` (sent by `tranquil-tools/laravel-table-builder` 1.14 from `->rowAction(..., replace: true, preserveState: true, preserveScroll: true, only: [...])`) passes those options to its Inertia visit.
   A `get` action to the same page, such as one that opens a dialog through a query parameter, then replaces the history entry and keeps the scroll position and the table state. A non-`get` action can turn off its default `preserveScroll` with `preserveScroll: false`.

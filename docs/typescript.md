@@ -220,6 +220,7 @@ interface BulkAction {
     requirePassword: boolean | string
     choices?: BulkActionChoice[]
     choicesLabel?: string
+    button?: boolean         // true shows the action as a button on the bar
 }
 
 interface BulkActionChoice {

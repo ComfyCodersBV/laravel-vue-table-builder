@@ -187,6 +187,15 @@ $table->bulkAction('Archive', each: fn (Room $room) => $room->archive())
 The bulk actions bar shows once a row is selected. `bulkActionsAlwaysVisible()` keeps it visible with 0 selected and
 the menu disabled until a row is selected. See [docs/bulk-actions.md](docs/bulk-actions.md#keeping-the-bar-visible).
 
+```php
+$table->bulkAction('Archive', each: fn (Room $room) => $room->archive(), button: true)
+    ->bulkActionsAlwaysVisible();
+```
+
+`button: true` shows an action as a button on the bar instead of in the menu; on a narrow or touch screen it folds
+back into the menu. See
+[docs/bulk-actions.md](docs/bulk-actions.md#buttons-on-the-bar).
+
 ### Grid Layout
 
 ```php

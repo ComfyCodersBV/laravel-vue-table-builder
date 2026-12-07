@@ -1172,6 +1172,12 @@ const gridBelowQuery = computed(() => {
 
 const belowGridBreakpoint = useMediaQuery(gridBelowQuery)
 
+const bulkBarIsCompact = useMediaQuery(computed(() => `not all and (min-width: ${breakpointWidth('md')}), (pointer: coarse)`))
+
+const barBulkActions = computed(() => bulkBarIsCompact.value ? [] : bulkActions.value.filter((action) => action.button === true))
+
+const menuBulkActions = computed(() => bulkBarIsCompact.value ? bulkActions.value : bulkActions.value.filter((action) => action.button !== true))
+
 const automaticLayout = computed<TableLayout>(() => belowGridBreakpoint.value ? 'grid' : defaultLayout.value)
 
 const chosenLayout = ref<TableLayout | null>(initialChoice())
@@ -1431,22 +1437,29 @@ useTablePolling({
             {{ actionError }}
         </div>
 
-        <!-- Bulk Actions Bar -->
         <div v-if="showsBulkActionsBar"
              data-bulk-actions-bar
-             class="mb-4 flex items-center justify-between rounded-md border bg-muted p-3">
-            <div class="flex items-center space-x-2">
-          <span class="text-sm font-medium">
-            {{
-                  t('vue-table-builder::table.bulk_actions.selected_simple', {
-                      'count': selectedCount,
-                      'type': selectedCount === 1 ? t('vue-table-builder::table.row') : t('vue-table-builder::table.rows'),
-                  })
-              }}
-          </span>
+             :data-selected-count="selectedCount"
+             class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted p-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium">
+                    {{
+                        t('vue-table-builder::table.bulk_actions.selected_simple', {
+                            'count': selectedCount,
+                            'type': selectedCount === 1 ? t('vue-table-builder::table.row') : t('vue-table-builder::table.rows'),
+                        })
+                    }}
+                </span>
             </div>
-            <div class="flex items-center space-x-2">
-                <DropdownMenu>
+            <div class="flex flex-wrap items-center gap-2">
+                <Button v-for="action in barBulkActions" :key="action.key"
+                        variant="outline" size="sm" class="pointer-coarse:h-10"
+                        data-bulk-action-button
+                        :disabled="selectedCount === 0"
+                        @click="performBulkAction(action)">
+                    {{ action.label }}
+                </Button>
+                <DropdownMenu v-if="menuBulkActions.length > 0">
                     <DropdownMenuTrigger as-child :disabled="selectedCount === 0">
                         <Button variant="outline" size="sm" class="pointer-coarse:h-10" :disabled="selectedCount === 0">
                             {{ t('vue-table-builder::table.bulk_actions.title') }}
@@ -1454,16 +1467,22 @@ useTablePolling({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                        <DropdownMenuItem v-for="action in bulkActions" :key="action.label"
+                        <DropdownMenuItem v-for="action in menuBulkActions" :key="action.key"
                                           @click="() => performBulkAction(action)">
                             {{ action.label }}
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator v-if="bulkActions.length > 0"/>
+                        <DropdownMenuSeparator/>
                         <DropdownMenuItem @click="resetRowSelection">
                             {{ t('vue-table-builder::table.bulk_actions.clear_selection') }}
                         </DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                <Button v-else variant="ghost" size="sm" class="pointer-coarse:h-10"
+                        data-bulk-clear-selection
+                        :disabled="selectedCount === 0"
+                        @click="resetRowSelection">
+                    {{ t('vue-table-builder::table.bulk_actions.clear_selection') }}
+                </Button>
             </div>
         </div>
 
