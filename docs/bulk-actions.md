@@ -292,7 +292,9 @@ $table
     ->bulkAction('Export', each: fn ($message) => $message->export());
 ```
 
-The buttons are disabled until a row is selected, like the menu. Actions without the flag stay in the menu, together
+The bar is one compact row: the selected count, the presets and the actions sit side by side with small buttons, the
+actions on the right, and the row only wraps when it runs out of space. The buttons are disabled until a row is
+selected, like the menu. Actions without the flag stay in the menu, together
 with "Clear selection". When every action is a button there is no menu, and "Clear selection" is a small button of its
 own. Below the `md` breakpoint and on a touch screen (`pointer: coarse`) the buttons fold back into the menu, so the bar
 does not overflow. Confirmations, choices and passwords work the same for a button as for a menu item.
