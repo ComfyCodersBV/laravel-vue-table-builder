@@ -156,8 +156,9 @@ TableBuilder::defaultRowActionIcons([
 ]);
 ```
 
-`registerDefaultRowActionIcons()` registers the Lucide `Pencil` and `Trash2` components as `pencil` and `trash-2`;
-register any other name with `registerRowActionIcons()`. Both PHP defaults are off by default. A table overrides
+`registerDefaultRowActionIcons()` registers the Lucide `Pencil` and `Trash2` components as `pencil` and `trash-2`, and
+`archive`, `trash`, `mail`, `mail-open`, `folder-input`, `shield-alert`, `shield-check` and `list-checks` for a message
+list. Register any other name with `registerRowActionIcons()`. Both PHP defaults are off by default. A table overrides
 the global icon-only default with `rowActionsIconOnly(false)`. Requires `tranquil-tools/laravel-table-builder` 1.3.
 
 ## Authorization

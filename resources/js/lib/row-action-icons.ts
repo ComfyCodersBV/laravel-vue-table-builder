@@ -1,4 +1,4 @@
-import {Pencil, Trash2} from '@lucide/vue'
+import {Archive, FolderInput, ListChecks, Mail, MailOpen, Pencil, ShieldAlert, ShieldCheck, Trash, Trash2} from '@lucide/vue'
 import {markRaw, type Component} from 'vue'
 
 export type RowActionIcons = Record<string, Component>
@@ -20,7 +20,15 @@ export function resolveRowActionIcon(name: string | null | undefined, icons?: Ro
 }
 
 export const DEFAULT_ROW_ACTION_ICONS: RowActionIcons = {
+    archive: Archive,
+    'folder-input': FolderInput,
+    'list-checks': ListChecks,
+    mail: Mail,
+    'mail-open': MailOpen,
     pencil: Pencil,
+    'shield-alert': ShieldAlert,
+    'shield-check': ShieldCheck,
+    trash: Trash,
     'trash-2': Trash2,
 }
 

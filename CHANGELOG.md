@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.30.0 - 2026-12-07
+* `registerDefaultRowActionIcons()` also registers the Lucide icons `archive`, `trash`, `mail`, `mail-open`, `folder-input`, `shield-alert`, `shield-check` and `list-checks`, so a message list resolves its icons without registering them itself. `DEFAULT_ROW_ACTION_ICONS` holds the same map.
+
 ## 1.29.0 - 2026-12-07
 * A bulk action with `button: true` (sent by `tranquil-tools/laravel-table-builder` 1.15) shows as a button on the bulk actions bar, disabled until a row is selected. Actions without the flag stay in the menu.
   When every action is a button there is no menu, and "Clear selection" is a small button of its own. Below the `md` breakpoint and on a touch screen the buttons fold back into the menu.
