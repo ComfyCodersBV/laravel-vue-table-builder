@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.30.2 - 2026-12-07
+* Buttons, including the pagination buttons, fall back from `--radius-md` to `calc(var(--radius) - 2px)` and then `0.375rem`, so they keep their rounded corners in applications that do not define `--radius-md` as a CSS variable, such as Tailwind 3 or a Tailwind 4 theme from a JavaScript config.
+
 ## 1.30.1 - 2026-12-07
 * The actions on the bulk actions bar stay to the right of the selected count, aligned to the top, and wrap inside their own group when space runs out. The group only drops below the count when less than `16rem` is left next to it, so it follows the width of the table, not of the screen.
 
