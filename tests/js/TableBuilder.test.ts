@@ -2266,6 +2266,7 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
         const wrapper = mount(TableBuilder, {props: {table: presetTable()}})
 
         expect(barButton(wrapper, 'title')).toBeUndefined()
+        expect(bar(wrapper).find('[data-bulk-selection-group] [data-bulk-clear-selection]').exists()).toBe(true)
 
         await wrapper.find('tbody [role="checkbox"]').trigger('click')
         await flush()
@@ -2281,8 +2282,9 @@ describe('TableBuilder bulk action buttons and selection presets', () => {
             attachTo: document.body,
         })
 
-        expect(barButton(wrapper, 'Archive')).toBeDefined()
+        expect(bar(wrapper).find('[data-bulk-action-group] [data-bulk-action-button]').text()).toBe('Archive')
         expect(barButton(wrapper, 'Export')).toBeUndefined()
+        expect(bar(wrapper).find('[data-bulk-clear-selection]').exists()).toBe(false)
 
         await wrapper.find('tbody [role="checkbox"]').trigger('click')
         await flush()
