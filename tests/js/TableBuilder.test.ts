@@ -2135,7 +2135,7 @@ describe('TableBuilder column links', () => {
 
 describe('TableBuilder bulk actions always visible', () => {
     beforeEach(() => {
-        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_count: ':count selected'}}}
+        page.props = {vue_table_builder_table_translations: {bulk_actions: {selected_count: ':count selected', selected_simple: ':count :type selected'}}}
     })
 
     afterEach(() => {
@@ -2160,6 +2160,18 @@ describe('TableBuilder bulk actions always visible', () => {
         expect(wrapper.find('[data-bulk-actions-bar]').exists()).toBe(true)
         expect(wrapper.find('[data-bulk-actions-bar]').text()).toContain('0 selected')
         expect(bulkButton(wrapper).attributes('disabled')).toBeDefined()
+    })
+
+    it('counts the selection with the noun of the table, singular for one row', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: bulkTable({bulkActionsAlwaysVisible: true, selectionNoun: {singular: 'message', plural: 'messages'}})}})
+        const count = () => wrapper.find('[data-bulk-selected-count]').text()
+
+        expect(count()).toBe('0 messages selected')
+
+        await wrapper.find('tbody [role="checkbox"]').trigger('click')
+        await flush()
+
+        expect(count()).toBe('1 message selected')
     })
 
     it('enables the button once a row is selected', async () => {

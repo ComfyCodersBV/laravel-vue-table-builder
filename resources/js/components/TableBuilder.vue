@@ -1189,6 +1189,19 @@ function selectionPresetKeys(preset: SelectionPreset): RowKey[] {
 
 const BULK_BAR_BUTTON = 'h-7 px-2.5 text-xs has-[>svg]:px-2 pointer-coarse:h-10'
 
+function selectedCountLabel(): string {
+    const noun = table.value.selectionNoun
+
+    if (!noun) {
+        return t('vue-table-builder::table.bulk_actions.selected_count', {'count': selectedCount.value})
+    }
+
+    return t('vue-table-builder::table.bulk_actions.selected_simple', {
+        'count': selectedCount.value,
+        'type': selectedCount.value === 1 ? noun.singular : noun.plural,
+    })
+}
+
 function bulkIconOf(name: string | null | undefined) {
     return resolveRowActionIcon(name, props.rowActionIcons)
 }
@@ -1463,8 +1476,8 @@ useTablePolling({
              :data-selected-count="selectedCount"
              class="mb-4 flex min-w-0 flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2">
             <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2" data-bulk-selection-group>
-                <span class="mr-1 whitespace-nowrap text-sm font-medium">
-                    {{ t('vue-table-builder::table.bulk_actions.selected_count', {'count': selectedCount}) }}
+                <span class="mr-1 whitespace-nowrap text-sm font-medium" data-bulk-selected-count>
+                    {{ selectedCountLabel() }}
                 </span>
                 <Button v-for="preset in selectionPresets" :key="preset.key"
                         variant="ghost" size="sm" :class="BULK_BAR_BUTTON"

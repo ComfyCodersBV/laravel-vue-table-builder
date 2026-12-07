@@ -38,6 +38,7 @@ export type {
     RowActionVariant,
     RowActionVisit,
     SearchInput,
+    SelectionNoun,
     SelectionPreset,
     TableData,
     TableLayout,

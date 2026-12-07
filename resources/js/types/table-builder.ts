@@ -77,6 +77,11 @@ export interface BulkAction {
     icon?: string | null
 }
 
+export interface SelectionNoun {
+    singular: string
+    plural: string
+}
+
 export interface SelectionPreset {
     key: string
     label: string
@@ -169,6 +174,7 @@ export interface TableData {
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean
+    selectionNoun?: SelectionNoun | null
     selectionPresets?: SelectionPreset[]
     rowLinks: (string | null)[]
     rowLinkType: 'modal' | 'link' | 'href' | ''
