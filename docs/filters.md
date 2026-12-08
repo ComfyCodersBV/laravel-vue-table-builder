@@ -1,7 +1,7 @@
 # Filters
 
-Filters render above the table in a dropdown. A select filter renders as a dropdown, a text filter as
-an input, a date filter as a date input and a date range filter as two. The active value is applied to the query automatically.
+Filters render above the table in a dropdown. A select filter renders as a dropdown, a `multiple` select filter
+as a list of checkboxes, a text filter as an input, a date filter as a date input and a date range filter as two. The active value is applied to the query automatically.
 
 ## Select Filter
 
@@ -28,6 +28,7 @@ selectFilter(
     ?string $defaultValue = null,
     bool $noFilterOption = true,
     ?string $noFilterOptionLabel = null,
+    bool $multiple = false,
 ): self
 ```
 
@@ -41,6 +42,23 @@ selectFilter(
 | `defaultValue`        | `string\|null` | `null`        | Pre-selected value                                                 |
 | `noFilterOption`      | `bool`         | `true`        | Show a "show all" option at the top                                |
 | `noFilterOptionLabel` | `string\|null` | `'-'`         | Label for the "show all" option                                    |
+| `multiple`            | `bool`         | `false`       | Let the user pick several values, see below                        |
+
+### Several Values
+
+With `multiple: true` the filter renders as a button that opens a list with a checkbox per option instead of a dropdown.
+The "show all" option is left out of that list. The button shows the selected label, or the first one and how many
+more (`Open +2`), and the "show all" label when nothing is selected. Ticking or unticking an option applies the filter
+straight away, as one comma separated value in the order of the options, and keeps the list open:
+
+```php
+$table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_progress', multiple: true);
+// ?filter[status]=open,in_progress
+```
+
+Unticking the last option removes the filter from the query, so a `defaultValue` applies again. The list opens with
+Enter, Space or the right arrow key and every option is a `menuitemcheckbox`. Requires
+`tranquil-tools/laravel-table-builder` 1.17.
 
 ## Text Filter
 
@@ -100,13 +118,17 @@ callbackFilter(
     ?string $defaultValue = null,
     bool $noFilterOption = true,
     ?string $noFilterOptionLabel = null,
+    bool $multiple = false,
 ): self
 ```
 
 The `$callback` receives:
 
 1. `$query` - the Eloquent query builder
-2. `$value` - the selected option value
+2. `$value` - the selected option value, comma separated for a `multiple` filter
+3. `$values` - for a `multiple` filter only, the selected values that are among the options, as a list
+
+With `multiple: true` it renders like a [multiple select filter](#several-values).
 
 ## Date Filter
 

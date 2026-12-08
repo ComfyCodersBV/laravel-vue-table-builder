@@ -224,6 +224,12 @@ $table->reorderable('sort_order', url: route('rooms.reorder', $venue)); // your 
 
 See the reordering section of [docs/vue-component.md](docs/vue-component.md).
 
+### Multiple Select Filters
+
+```php
+$table->selectFilter('status', TicketStatus::options(), multiple: true);   // ?filter[status]=open,in_progress
+```
+
 ### Date Filters
 
 ```php

@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.31.0 - 2026-12-08
+* A select filter with `multiple` (sent by `tranquil-tools/laravel-table-builder` 1.17) renders as a button that opens a list with a checkbox per option, instead of a dropdown. The "show all" option is left out of the list.
+  The button shows the selected label, or the first one and how many more (`Open +2`), and the "show all" label when nothing is selected.
+* Ticking or unticking an option applies the filter straight away as one comma separated value in the order of the options, such as `filter[status]=open,in_progress`, with the `inertia` and the `http` transport. The list stays open. Unticking the last option removes the filter from the query, so the server default applies again.
+* Filters without `multiple` render as before.
+* `Filter` has `multiple`, and `presets` is documented on it.
+* The renderer supports schema version `1.14` and requires `tranquil-tools/laravel-table-builder` `^1.17`.
+
 ## 1.30.2 - 2026-12-07
 * Buttons, including the pagination buttons, fall back from `--radius-md` to `calc(var(--radius) - 2px)` and then `0.375rem`, so they keep their rounded corners in applications that do not define `--radius-md` as a CSS variable, such as Tailwind 3 or a Tailwind 4 theme from a JavaScript config.
 

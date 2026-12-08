@@ -80,6 +80,7 @@ in-memory query and refetch from `source` instead; the url is left alone. See [H
 | Click sortable column header  | `sort=column` or `sort=-column`     |
 | Toggle column visibility      | `columns[]=key` list                |
 | Change filter dropdown        | `filter[key]=value`                 |
+| Tick a multiple filter option | `filter[key]=a,b` (removed when none is ticked) |
 | Type in search input          | `filter[key]=term` (debounced)      |
 | Change page                   | `{name}_page=N` (or `page=N`)       |
 | Change per-page               | `{name}_perPage=N` (or `perPage=N`) |

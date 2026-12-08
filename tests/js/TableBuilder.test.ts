@@ -1050,6 +1050,115 @@ describe('TableBuilder date filters', () => {
 
         wrapper.unmount()
     })
+
+    function statusTable(value: string | null): TableData {
+        const table = tableData()
+        table.filters = [{
+            key: 'status',
+            label: 'Status',
+            options: {'': 'All', open: 'Open', in_progress: 'In progress', closed: 'Closed'},
+            optionList: [
+                {value: '', label: 'All'},
+                {value: 'open', label: 'Open'},
+                {value: 'in_progress', label: 'In progress'},
+                {value: 'closed', label: 'Closed'},
+            ],
+            value,
+            type: 'select',
+            multiple: true,
+        }]
+
+        return table
+    }
+
+    async function openStatusOptions(table: TableData) {
+        const wrapper = await openFilters(table)
+
+        document.querySelector<HTMLElement>('[data-filter-multiple="status"]')!.click()
+        await flush()
+
+        return wrapper
+    }
+
+    function statusOption(value: string): HTMLElement {
+        return document.querySelector<HTMLElement>(`[data-filter-options="status"] [data-filter-option="${value}"]`)!
+    }
+
+    it('offers a checkbox per option of a multiple select filter, without the empty option', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+
+        const options = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-options="status"] [role="menuitemcheckbox"]'))
+
+        expect(document.querySelector('select[data-testid="table-filter-status"]')).toBeNull()
+        expect(options.map((option) => option.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
+        expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true'])
+
+        wrapper.unmount()
+    })
+
+    it('summarises the selected labels in the trigger', async () => {
+        const summary = async (value: string | null): Promise<string> => {
+            const wrapper = await openFilters(statusTable(value))
+            const text = document.querySelector('[data-filter-multiple="status"]')!.textContent!.trim()
+
+            wrapper.unmount()
+
+            return text
+        }
+
+        expect(await summary(null)).toBe('All')
+        expect(await summary('closed')).toBe('Closed')
+        expect(await summary('closed,open,in_progress')).toBe('Open +2')
+    })
+
+    it('applies the selection comma separated in option order and keeps the menu open', async () => {
+        const wrapper = await openStatusOptions(statusTable('closed'))
+
+        statusOption('open').click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,closed')
+        expect(statusOption('open').getAttribute('aria-checked')).toBe('true')
+
+        statusOption('in_progress').click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,in_progress,closed')
+
+        wrapper.unmount()
+    })
+
+    it('removes the filter from the query when every option is unchecked', async () => {
+        const wrapper = await openStatusOptions(statusTable('open'))
+
+        statusOption('open').click()
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+
+        wrapper.unmount()
+    })
+
+    it('sends the selection as one comma separated filter over http', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const wrapper = mount(TableBuilder, {
+            props: {table: statusTable('open'), transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        await wrapper.find('[data-filter-toggle]').trigger('click')
+        await flush()
+        document.querySelector<HTMLElement>('[data-filter-multiple="status"]')!.click()
+        await flush()
+
+        statusOption('closed').click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).toEqual({status: 'open,closed'})
+
+        wrapper.unmount()
+    })
 })
 
 describe('TableBuilder totals', () => {

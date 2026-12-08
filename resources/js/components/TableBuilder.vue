@@ -9,6 +9,9 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import {Input} from './ui/input';
@@ -627,6 +630,64 @@ function endRowDrag(): void {
 function handleFilterChange(key: string, value: string) {
     filterDropdownOpen.value = false
     applyFilter(key, value)
+}
+
+const pendingMultipleFilterValues = ref<Record<string, string[]>>({})
+
+watch(() => table.value.filters, () => {
+    pendingMultipleFilterValues.value = {}
+})
+
+function multipleFilterOptions(filter: Filter): FilterOption[] {
+    return filterOptions(filter).filter((option) => option.value !== '')
+}
+
+function selectedFilterValues(filter: Filter): string[] {
+    const pending = pendingMultipleFilterValues.value[filter.key]
+
+    if (pending) {
+        return pending
+    }
+
+    return String(filter.value ?? '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter((value) => value !== '')
+}
+
+function multipleFilterSummary(filter: Filter): string {
+    const selected = new Set(selectedFilterValues(filter))
+    const labels = multipleFilterOptions(filter)
+        .filter((option) => selected.has(option.value))
+        .map((option) => option.label)
+
+    if (labels.length === 0) {
+        return filterOptions(filter).find((option) => option.value === '')?.label ?? filter.label
+    }
+
+    if (labels.length === 1) {
+        return labels[0]
+    }
+
+    return `${labels[0]} +${labels.length - 1}`
+}
+
+function toggleMultipleFilterValue(filter: Filter, value: string, checked: boolean): void {
+    const selected = new Set(selectedFilterValues(filter))
+
+    if (checked) {
+        selected.add(value)
+    } else {
+        selected.delete(value)
+    }
+
+    const next = multipleFilterOptions(filter)
+        .map((option) => option.value)
+        .filter((optionValue) => selected.has(optionValue))
+
+    pendingMultipleFilterValues.value = {...pendingMultipleFilterValues.value, [filter.key]: next}
+
+    applyFilter(filter.key, next.join(','))
 }
 
 const textFilterValues = ref<Record<string, string>>(
@@ -1367,6 +1428,29 @@ useTablePolling({
                                     />
                                 </template>
                             </div>
+
+                            <DropdownMenuSub v-else-if="filter.type === 'select' && filter.multiple">
+                                <DropdownMenuSubTrigger
+                                    class="w-full rounded-md border border-input px-3 py-2 shadow-xs dark:bg-background"
+                                    :aria-label="`${filter.label}: ${multipleFilterSummary(filter)}`"
+                                    :title="multipleFilterSummary(filter)"
+                                    :data-testid="`table-filter-${filter.key}`"
+                                    :data-filter-multiple="filter.key"
+                                    :data-selected-count="selectedFilterValues(filter).length">
+                                    <span class="truncate">{{ multipleFilterSummary(filter) }}</span>
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent :aria-label="filter.label" class="w-56" :data-filter-options="filter.key">
+                                    <DropdownMenuCheckboxItem
+                                        v-for="option in multipleFilterOptions(filter)"
+                                        :key="option.value"
+                                        :model-value="selectedFilterValues(filter).includes(option.value)"
+                                        :data-filter-option="option.value"
+                                        @select="(event: Event) => event.preventDefault()"
+                                        @update:model-value="(checked) => toggleMultipleFilterValue(filter, option.value, checked === true)">
+                                        {{ option.label }}
+                                    </DropdownMenuCheckboxItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
 
                             <select
                                 v-else
