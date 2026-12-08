@@ -9,6 +9,9 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import {Input} from './ui/input';
@@ -627,6 +630,97 @@ function endRowDrag(): void {
 function handleFilterChange(key: string, value: string) {
     filterDropdownOpen.value = false
     applyFilter(key, value)
+}
+
+interface PendingMultipleFilter {
+    values: string[]
+    requests: number
+}
+
+const pendingMultipleFilters = ref<Record<string, PendingMultipleFilter>>({})
+
+function splitFilterValue(value: unknown): string[] {
+    return String(value ?? '')
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part !== '')
+}
+
+function dropPendingMultipleFilter(key: string): void {
+    const {[key]: _dropped, ...rest} = pendingMultipleFilters.value
+
+    pendingMultipleFilters.value = rest
+}
+
+watch(() => table.value.filters, (filters) => {
+    (filters ?? []).forEach((filter) => {
+        const pending = pendingMultipleFilters.value[filter.key]
+
+        if (pending && splitFilterValue(filter.value).join(',') === pending.values.join(',')) {
+            dropPendingMultipleFilter(filter.key)
+        }
+    })
+})
+
+function multipleFilterOptions(filter: Filter): FilterOption[] {
+    return filterOptions(filter)
+        .map((option) => ({value: String(option.value), label: option.label}))
+        .filter((option) => option.value !== '')
+}
+
+function selectedFilterValues(filter: Filter): string[] {
+    return pendingMultipleFilters.value[filter.key]?.values ?? splitFilterValue(filter.value)
+}
+
+function multipleFilterSummary(filter: Filter): string {
+    const selected = new Set(selectedFilterValues(filter))
+    const labels = multipleFilterOptions(filter)
+        .filter((option) => selected.has(option.value))
+        .map((option) => option.label)
+
+    if (labels.length === 0) {
+        return filterOptions(filter).find((option) => String(option.value) === '')?.label ?? filter.label
+    }
+
+    if (labels.length === 1) {
+        return labels[0]
+    }
+
+    return `${labels[0]} +${labels.length - 1}`
+}
+
+function finishMultipleFilterRequest(key: string): void {
+    const pending = pendingMultipleFilters.value[key]
+
+    if (!pending) {
+        return
+    }
+
+    if (pending.requests <= 1) {
+        return dropPendingMultipleFilter(key)
+    }
+
+    pendingMultipleFilters.value = {...pendingMultipleFilters.value, [key]: {...pending, requests: pending.requests - 1}}
+}
+
+function toggleMultipleFilterValue(filter: Filter, value: string, checked: boolean): void {
+    const selected = new Set(selectedFilterValues(filter))
+
+    if (checked) {
+        selected.add(value)
+    } else {
+        selected.delete(value)
+    }
+
+    const next = multipleFilterOptions(filter)
+        .map((option) => option.value)
+        .filter((optionValue) => selected.has(optionValue))
+
+    const requests = (pendingMultipleFilters.value[filter.key]?.requests ?? 0) + 1
+
+    pendingMultipleFilters.value = {...pendingMultipleFilters.value, [filter.key]: {values: next, requests}}
+
+    applyFilter(filter.key, next.join(','), () => finishMultipleFilterRequest(filter.key))
 }
 
 const textFilterValues = ref<Record<string, string>>(
@@ -1367,6 +1461,28 @@ useTablePolling({
                                     />
                                 </template>
                             </div>
+
+                            <DropdownMenuSub v-else-if="filter.type === 'select' && filter.multiple">
+                                <DropdownMenuSubTrigger
+                                    class="w-full rounded-md border border-input px-3 py-2 shadow-xs dark:bg-background"
+                                    :aria-label="`${filter.label}: ${multipleFilterSummary(filter)}`"
+                                    :data-testid="`table-filter-${filter.key}`"
+                                    :data-filter-multiple="filter.key"
+                                    :data-selected-count="selectedFilterValues(filter).length">
+                                    <span class="truncate">{{ multipleFilterSummary(filter) }}</span>
+                                </DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent :aria-label="filter.label" class="w-56" :data-filter-options="filter.key">
+                                    <DropdownMenuCheckboxItem
+                                        v-for="option in multipleFilterOptions(filter)"
+                                        :key="option.value"
+                                        :model-value="selectedFilterValues(filter).includes(option.value)"
+                                        :data-filter-option="option.value"
+                                        @select="(event: Event) => event.preventDefault()"
+                                        @update:model-value="(checked) => toggleMultipleFilterValue(filter, option.value, checked === true)">
+                                        {{ option.label }}
+                                    </DropdownMenuCheckboxItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
 
                             <select
                                 v-else

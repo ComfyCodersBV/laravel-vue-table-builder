@@ -54,6 +54,7 @@ export interface Filter {
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'
     presets?: DateRangePreset[]
+    multiple?: boolean
 }
 
 export interface SearchInput {
