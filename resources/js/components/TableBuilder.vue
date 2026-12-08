@@ -1401,7 +1401,7 @@ useTablePolling({
                             <Funnel class="h-4 w-4" aria-hidden="true"/>
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" class="max-h-[var(--reka-dropdown-menu-content-available-height)] w-64 overflow-y-auto">
+                    <DropdownMenuContent align="start" class="max-h-[var(--reka-dropdown-menu-content-available-height)] w-64 overflow-auto">
                         <div v-for="(filter, index) in table.filters" :key="index" class="p-2">
                             <label class="mb-2 block text-sm font-medium capitalize">{{ filter.label }}</label>
 

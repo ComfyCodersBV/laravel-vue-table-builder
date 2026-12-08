@@ -1309,22 +1309,42 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
-    it('keeps letter keys away from the menu typeahead', async () => {
+    it('keeps letters inside the field and the list but lets shortcuts through', async () => {
         const wrapper = await openStatusOptions(statusTable(null))
         const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+        const reached: string[] = []
+        const listener = (event: KeyboardEvent) => reached.push(`${event.ctrlKey ? 'Ctrl+' : ''}${event.key}`)
+
+        window.addEventListener('keydown', listener)
 
         keydown(listbox, 'c')
-        await flush()
-
-        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
-        expect(document.activeElement).toBe(listbox)
-
-        statusTrigger().focus()
         keydown(statusTrigger(), 'c')
+        listbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true, cancelable: true}))
+        statusTrigger().dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true, cancelable: true}))
         await flush()
 
+        window.removeEventListener('keydown', listener)
+
+        expect(reached).toEqual(['Ctrl+k', 'Ctrl+k'])
         expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
-        expect(document.activeElement).toBe(statusTrigger())
+
+        wrapper.unmount()
+    })
+
+    it('closes only the list with Escape while it is open, and the panel with Escape on the closed field', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const panelToggle = document.querySelector('[data-filter-toggle]')!
+
+        keydown(document.querySelector('[data-filter-options="status"]')!, 'Escape')
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+        expect(panelToggle.getAttribute('aria-expanded')).toBe('true')
+
+        keydown(statusTrigger(), 'Escape')
+        await flush()
+
+        expect(panelToggle.getAttribute('aria-expanded')).toBe('false')
 
         wrapper.unmount()
     })

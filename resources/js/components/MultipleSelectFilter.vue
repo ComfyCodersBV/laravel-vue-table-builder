@@ -81,8 +81,22 @@ function moveTo(index: number): void {
     scrollToActive()
 }
 
+const containedKeys = ['Enter', ' ', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
+
+function keepsKeyInside(event: KeyboardEvent): boolean {
+    if (containedKeys.includes(event.key)) {
+        return true
+    }
+
+    if (['Escape', 'Tab'].includes(event.key)) {
+        return open.value
+    }
+
+    return event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey
+}
+
 function handleTriggerKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && !open.value) {
+    if (!keepsKeyInside(event)) {
         return
     }
 
@@ -118,6 +132,10 @@ const listKeys: Record<string, () => void> = {
 }
 
 function handleListKeydown(event: KeyboardEvent): void {
+    if (!keepsKeyInside(event)) {
+        return
+    }
+
     event.stopPropagation()
 
     if (event.key === 'Tab') {

@@ -7,7 +7,7 @@ All notable changes to `laravel-vue-table-builder` will be documented in this fi
 * A click on that field opens the list of checkboxes right below it, as wide as the field, instead of a menu to the side. The list stays open while ticking.
 * The field opens with Enter, Space or the down arrow key. In the list the arrow keys, Home and End move, Space or Enter ticks and Escape closes the list without closing the filter panel.
 * The field is a button with `aria-expanded` and `aria-haspopup="listbox"`, and the list a `listbox` with `aria-multiselectable` and an option per value. `aria-controls` points to the list only while it is open.
-* Keys pressed in the field or the list no longer reach the filter panel menu, so a letter does not move the focus. Tab closes the list and moves the focus on.
+* The keys the field and the list handle, and plain letters, no longer reach the filter panel menu. Other keys, such as shortcuts with Ctrl or Cmd, still reach the page. Tab closes the list and moves the focus on.
 * A click on the field while the list is open closes it, also in Safari and Firefox on macOS. On opening, the ticked option scrolls into view.
 * The filter panel is no higher than the space on screen and scrolls, so an open list is never cut off.
 * The internal `DropdownMenuSub`, `DropdownMenuSubTrigger` and `DropdownMenuSubContent` components added in 1.31.0 are removed. They were never exported from the package.
