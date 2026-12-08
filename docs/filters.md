@@ -56,9 +56,12 @@ $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_p
 // ?filter[status]=open,in_progress
 ```
 
-Unticking the last option removes the filter from the query, so a `defaultValue` applies again. The list opens with
-Enter, Space or the right arrow key and every option is a `menuitemcheckbox`. Requires
-`tranquil-tools/laravel-table-builder` 1.17.
+Unticking the last option removes the filter from the query, so a `defaultValue` applies again. Values in the current
+filter value that are not among the options are dropped on the next tick. The list opens on a click or tap and with
+Enter, Space or the right arrow key, and every option is a `menuitemcheckbox`.
+
+Option keys of a `multiple` filter cannot contain a comma: `tranquil-tools/laravel-table-builder` rejects them, since
+the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 1.17.
 
 ## Text Filter
 

@@ -187,7 +187,6 @@ interface Filter {
     optionList?: FilterOption[]   // the same options in the order you gave them; rendered in preference to options
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
-    presets?: DateRangePreset[]
     multiple?: boolean   // a select filter with checkboxes; its value is comma separated, such as 'open,in_progress'
 }
 ```

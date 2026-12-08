@@ -632,27 +632,44 @@ function handleFilterChange(key: string, value: string) {
     applyFilter(key, value)
 }
 
-const pendingMultipleFilterValues = ref<Record<string, string[]>>({})
+interface PendingMultipleFilter {
+    values: string[]
+    requests: number
+}
 
-watch(() => table.value.filters, () => {
-    pendingMultipleFilterValues.value = {}
+const pendingMultipleFilters = ref<Record<string, PendingMultipleFilter>>({})
+
+function splitFilterValue(value: unknown): string[] {
+    return String(value ?? '')
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part !== '')
+}
+
+function dropPendingMultipleFilter(key: string): void {
+    const {[key]: _dropped, ...rest} = pendingMultipleFilters.value
+
+    pendingMultipleFilters.value = rest
+}
+
+watch(() => table.value.filters, (filters) => {
+    (filters ?? []).forEach((filter) => {
+        const pending = pendingMultipleFilters.value[filter.key]
+
+        if (pending && splitFilterValue(filter.value).join(',') === pending.values.join(',')) {
+            dropPendingMultipleFilter(filter.key)
+        }
+    })
 })
 
 function multipleFilterOptions(filter: Filter): FilterOption[] {
-    return filterOptions(filter).filter((option) => option.value !== '')
+    return filterOptions(filter)
+        .map((option) => ({value: String(option.value), label: option.label}))
+        .filter((option) => option.value !== '')
 }
 
 function selectedFilterValues(filter: Filter): string[] {
-    const pending = pendingMultipleFilterValues.value[filter.key]
-
-    if (pending) {
-        return pending
-    }
-
-    return String(filter.value ?? '')
-        .split(',')
-        .map((value) => value.trim())
-        .filter((value) => value !== '')
+    return pendingMultipleFilters.value[filter.key]?.values ?? splitFilterValue(filter.value)
 }
 
 function multipleFilterSummary(filter: Filter): string {
@@ -662,7 +679,7 @@ function multipleFilterSummary(filter: Filter): string {
         .map((option) => option.label)
 
     if (labels.length === 0) {
-        return filterOptions(filter).find((option) => option.value === '')?.label ?? filter.label
+        return filterOptions(filter).find((option) => String(option.value) === '')?.label ?? filter.label
     }
 
     if (labels.length === 1) {
@@ -670,6 +687,20 @@ function multipleFilterSummary(filter: Filter): string {
     }
 
     return `${labels[0]} +${labels.length - 1}`
+}
+
+function finishMultipleFilterRequest(key: string): void {
+    const pending = pendingMultipleFilters.value[key]
+
+    if (!pending) {
+        return
+    }
+
+    if (pending.requests <= 1) {
+        return dropPendingMultipleFilter(key)
+    }
+
+    pendingMultipleFilters.value = {...pendingMultipleFilters.value, [key]: {...pending, requests: pending.requests - 1}}
 }
 
 function toggleMultipleFilterValue(filter: Filter, value: string, checked: boolean): void {
@@ -685,9 +716,11 @@ function toggleMultipleFilterValue(filter: Filter, value: string, checked: boole
         .map((option) => option.value)
         .filter((optionValue) => selected.has(optionValue))
 
-    pendingMultipleFilterValues.value = {...pendingMultipleFilterValues.value, [filter.key]: next}
+    const requests = (pendingMultipleFilters.value[filter.key]?.requests ?? 0) + 1
 
-    applyFilter(filter.key, next.join(','))
+    pendingMultipleFilters.value = {...pendingMultipleFilters.value, [filter.key]: {values: next, requests}}
+
+    applyFilter(filter.key, next.join(','), () => finishMultipleFilterRequest(filter.key))
 }
 
 const textFilterValues = ref<Record<string, string>>(
@@ -1433,7 +1466,6 @@ useTablePolling({
                                 <DropdownMenuSubTrigger
                                     class="w-full rounded-md border border-input px-3 py-2 shadow-xs dark:bg-background"
                                     :aria-label="`${filter.label}: ${multipleFilterSummary(filter)}`"
-                                    :title="multipleFilterSummary(filter)"
                                     :data-testid="`table-filter-${filter.key}`"
                                     :data-filter-multiple="filter.key"
                                     :data-selected-count="selectedFilterValues(filter).length">

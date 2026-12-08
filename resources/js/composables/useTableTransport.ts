@@ -199,12 +199,13 @@ export function useTableTransport(options: TableTransportOptions) {
         }
     }
 
-    function visit(params: URLSearchParams): void {
+    function visit(params: URLSearchParams, onFinish?: () => void): void {
         router.get(window.location.pathname + '?' + params.toString(), {}, {
             preserveState: true,
             preserveScroll: true,
             replace: options.history !== 'push',
             ...(options.only ? {only: options.only} : {}),
+            ...(onFinish ? {onFinish} : {}),
         })
     }
 
@@ -332,7 +333,7 @@ export function useTableTransport(options: TableTransportOptions) {
         visit(params)
     }
 
-    function applyFilter(key: string, value: string): void {
+    function applyFilter(key: string, value: string, onFinish?: () => void): void {
         if (isHttp.value) {
             if (value) {
                 query.value.filters[key] = value
@@ -342,7 +343,7 @@ export function useTableTransport(options: TableTransportOptions) {
 
             query.value.page = 1
 
-            return void load()
+            return void load().finally(() => onFinish?.())
         }
 
         const params = currentParams()
@@ -355,7 +356,7 @@ export function useTableTransport(options: TableTransportOptions) {
 
         params.delete(namespacedKey('page'))
 
-        visit(params)
+        visit(params, onFinish)
     }
 
     function applySearch(value: string): void {

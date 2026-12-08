@@ -164,6 +164,9 @@ const {table, loading, error, sortFor, applySort, applyFilter, applySearch, appl
 `history: 'push'` makes the `inertia` transport add a history entry per change; by default it replaces the current
 one. The `http` transport never touches the url.
 
+`applyFilter(key, value, onFinish)` takes an optional third argument that is called when the visit or the fetch is
+done, also when it failed or was cancelled.
+
 `applySortValue('-name')` sets a sort directly (`null` for the default order), as the sort select of the
 [grid layout](grid-layout.md) does; `currentSortValue()` returns the active one in the same form.
 

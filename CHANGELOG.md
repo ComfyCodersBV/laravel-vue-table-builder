@@ -3,11 +3,16 @@
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
 ## 1.31.0 - 2026-12-08
-* A select filter with `multiple` (sent by `tranquil-tools/laravel-table-builder` 1.17) renders as a button that opens a list with a checkbox per option, instead of a dropdown. The "show all" option is left out of the list.
-  The button shows the selected label, or the first one and how many more (`Open +2`), and the "show all" label when nothing is selected.
-* Ticking or unticking an option applies the filter straight away as one comma separated value in the order of the options, such as `filter[status]=open,in_progress`, with the `inertia` and the `http` transport. The list stays open. Unticking the last option removes the filter from the query, so the server default applies again.
+* A select filter with `multiple` (sent by `tranquil-tools/laravel-table-builder` 1.17) renders as a button that opens a list with a checkbox per option instead of a dropdown, without the "show all" option.
+* The button of a `multiple` filter shows the selected label, or the first one and how many more (`Open +2`), and the "show all" label when nothing is selected.
+* The list opens on a click or tap and with Enter, Space or the right arrow key, and every option is a `menuitemcheckbox`.
+* Ticking or unticking an option applies the filter straight away as one comma separated value in the order of the options, such as `filter[status]=open,in_progress`, with the `inertia` and the `http` transport, back on the first page, and keeps the list open.
+* Values in the current filter value that are not among the options are dropped on the next tick, and numeric option values are compared as strings.
+* Unticking the last option removes the filter from the query, so the server default applies again.
+* Quick ticks build on each other while earlier requests are still answering, and the list falls back to the value of the server when a request fails, is cancelled or does not reload the filters.
+* `applyFilter()` of `useTableTransport` takes an optional `onFinish` callback, called when the visit or the fetch is done, also when it failed or was cancelled.
 * Filters without `multiple` render as before.
-* `Filter` has `multiple`, and `presets` is documented on it.
+* `Filter` has `multiple`.
 * The renderer supports schema version `1.14` and requires `tranquil-tools/laravel-table-builder` `^1.17`.
 
 ## 1.30.2 - 2026-12-07

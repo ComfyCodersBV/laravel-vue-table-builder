@@ -1159,6 +1159,113 @@ describe('TableBuilder date filters', () => {
 
         wrapper.unmount()
     })
+
+    function finishVisit(call: number): void {
+        const options = vi.mocked(router.get).mock.calls[call][2] as {onFinish?: () => void}
+
+        options.onFinish?.()
+    }
+
+    it('starts a click from the latest selection while earlier visits are still answering', async () => {
+        const wrapper = await openStatusOptions(statusTable('closed'))
+
+        statusOption('open').click()
+        await flush()
+        statusOption('in_progress').click()
+        await flush()
+
+        await wrapper.setProps({table: statusTable('open,closed')})
+        finishVisit(0)
+        await flush()
+
+        expect(statusOption('in_progress').getAttribute('aria-checked')).toBe('true')
+
+        statusOption('closed').click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,in_progress')
+
+        wrapper.unmount()
+    })
+
+    it('falls back to the server value when a visit finishes without changing the filters', async () => {
+        const wrapper = await openStatusOptions(statusTable('closed'))
+
+        statusOption('open').click()
+        await flush()
+
+        expect(statusOption('open').getAttribute('aria-checked')).toBe('true')
+
+        finishVisit(0)
+        await flush()
+
+        expect(statusOption('open').getAttribute('aria-checked')).toBe('false')
+
+        wrapper.unmount()
+    })
+
+    it('drops values that are not among the options and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3')
+
+        const wrapper = await openStatusOptions(statusTable('open,unknown'))
+
+        statusOption('closed').click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,closed')
+        expect(visitedQuery().has('lines_page')).toBe(false)
+
+        wrapper.unmount()
+    })
+
+    it('compares numeric option values as strings', async () => {
+        const table = statusTable('0')
+        table.filters[0].optionList = [{value: 0, label: 'Low'}, {value: 1, label: 'High'}] as unknown as typeof table.filters[0]['optionList']
+        table.filters[0].options = {0: 'Low', 1: 'High'}
+
+        const wrapper = await openStatusOptions(table)
+
+        expect(statusOption('0').getAttribute('aria-checked')).toBe('true')
+
+        statusOption('1').click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('0,1')
+
+        wrapper.unmount()
+    })
+
+    it.each(['Enter', ' ', 'ArrowRight'])('opens the options with the %s key', async (key) => {
+        const wrapper = await openFilters(statusTable(null))
+        const trigger = document.querySelector<HTMLElement>('[data-filter-multiple="status"]')!
+
+        trigger.focus()
+        trigger.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+        expect(trigger.getAttribute('aria-label')).toBe('Status: All')
+
+        wrapper.unmount()
+    })
+
+    it('keeps a select filter without multiple as a native select', async () => {
+        const table = tableData()
+        table.filters = [{key: 'company', label: 'Company', options: {'': 'All', 1: 'Company A', 2: 'Company B'}, value: '1', type: 'select'}]
+
+        const wrapper = await openFilters(table)
+        const select = document.querySelector<HTMLSelectElement>('select[data-testid="table-filter-company"]')!
+
+        expect(document.querySelector('[data-filter-multiple]')).toBeNull()
+        expect(select.value).toBe('1')
+
+        select.value = '2'
+        select.dispatchEvent(new Event('change'))
+
+        expect(visitedQuery().get('lines_filter[company]')).toBe('2')
+
+        wrapper.unmount()
+    })
 })
 
 describe('TableBuilder totals', () => {
