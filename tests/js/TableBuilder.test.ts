@@ -1309,6 +1309,93 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    it('keeps letter keys away from the menu typeahead', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'c')
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+        expect(document.activeElement).toBe(listbox)
+
+        statusTrigger().focus()
+        keydown(statusTrigger(), 'c')
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+        expect(document.activeElement).toBe(statusTrigger())
+
+        wrapper.unmount()
+    })
+
+    it('jumps to the first and last option with Home and End', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'End')
+        await flush()
+
+        expect(listbox.getAttribute('aria-activedescendant')).toBe(statusOption('closed').id)
+
+        keydown(listbox, 'Home')
+        await flush()
+
+        expect(listbox.getAttribute('aria-activedescendant')).toBe(statusOption('open').id)
+
+        wrapper.unmount()
+    })
+
+    it('closes the list on Tab without stopping the focus from moving on', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        const notCancelled = listbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}))
+        await flush()
+
+        expect(notCancelled).toBe(true)
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('closes the list when the focus moves outside the field', async () => {
+        const table = statusTable(null)
+        table.filters.push({key: 'name', label: 'Name', options: {}, value: null, type: 'text'})
+
+        const wrapper = await openStatusOptions(table)
+
+        document.querySelector<HTMLElement>('[data-testid="table-filter-name"]')!.focus()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('closes the list on a click on the field while it is open, and only controls the list while open', async () => {
+        const wrapper = await openFilters(statusTable(null))
+
+        expect(statusTrigger().hasAttribute('aria-controls')).toBe(false)
+
+        statusTrigger().click()
+        await flush()
+
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        expect(statusTrigger().getAttribute('aria-controls')).toBe(listbox.id)
+        expect(statusTrigger().dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))).toBe(false)
+        expect(document.activeElement).toBe(listbox)
+
+        statusTrigger().click()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+        expect(document.activeElement).toBe(statusTrigger())
+
+        wrapper.unmount()
+    })
+
     it('keeps a select filter without multiple as a native select', async () => {
         const table = tableData()
         table.filters = [{key: 'company', label: 'Company', options: {'': 'All', 1: 'Company A', 2: 'Company B'}, value: '1', type: 'select'}]

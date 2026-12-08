@@ -40,6 +40,11 @@ async function openList(): Promise<void> {
     await nextTick()
 
     listbox.value?.focus()
+    scrollToActive()
+}
+
+function scrollToActive(): void {
+    document.getElementById(optionId(activeIndex.value))?.scrollIntoView?.({block: 'nearest'})
 }
 
 function closeList(focusTrigger: boolean): void {
@@ -73,16 +78,31 @@ function toggleOption(index: number): void {
 function moveTo(index: number): void {
     activeIndex.value = Math.min(Math.max(index, 0), props.options.length - 1)
 
-    document.getElementById(optionId(activeIndex.value))?.scrollIntoView?.({block: 'nearest'})
+    scrollToActive()
 }
 
 function handleTriggerKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && !open.value) {
+        return
+    }
+
+    event.stopPropagation()
+
+    if (event.key === 'Tab') {
+        return closeList(false)
+    }
+
+    if (event.key === 'Escape') {
+        event.preventDefault()
+
+        return closeList(true)
+    }
+
     if (!['Enter', ' ', 'ArrowDown'].includes(event.key)) {
         return
     }
 
     event.preventDefault()
-    event.stopPropagation()
 
     void openList()
 }
@@ -98,6 +118,12 @@ const listKeys: Record<string, () => void> = {
 }
 
 function handleListKeydown(event: KeyboardEvent): void {
+    event.stopPropagation()
+
+    if (event.key === 'Tab') {
+        return closeList(false)
+    }
+
     const handler = listKeys[event.key]
 
     if (!handler) {
@@ -105,7 +131,6 @@ function handleListKeydown(event: KeyboardEvent): void {
     }
 
     event.preventDefault()
-    event.stopPropagation()
 
     handler()
 }
@@ -129,11 +154,12 @@ function handleFocusout(event: FocusEvent): void {
             class="flex w-full items-center justify-between gap-2 rounded-md border border-input bg-transparent px-3 py-2 text-left shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
             aria-haspopup="listbox"
             :aria-expanded="open ? 'true' : 'false'"
-            :aria-controls="`${id}-listbox`"
+            :aria-controls="open ? `${id}-listbox` : undefined"
             :aria-label="`${label}: ${summary}`"
             :data-testid="`table-filter-${filterKey}`"
             :data-filter-multiple="filterKey"
             :data-selected-count="selected.length"
+            @mousedown.prevent
             @click="toggleList"
             @keydown="handleTriggerKeydown"
         >
