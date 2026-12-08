@@ -1087,11 +1087,11 @@ describe('TableBuilder date filters', () => {
     it('offers a checkbox per option of a multiple select filter, without the empty option', async () => {
         const wrapper = await openStatusOptions(statusTable('open,closed'))
 
-        const options = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-options="status"] [role="menuitemcheckbox"]'))
+        const options = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-options="status"] [role="option"]'))
 
         expect(document.querySelector('select[data-testid="table-filter-status"]')).toBeNull()
         expect(options.map((option) => option.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
-        expect(options.map((option) => option.getAttribute('aria-checked'))).toEqual(['true', 'false', 'true'])
+        expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'true'])
 
         wrapper.unmount()
     })
@@ -1108,7 +1108,7 @@ describe('TableBuilder date filters', () => {
 
         expect(await summary(null)).toBe('All')
         expect(await summary('closed')).toBe('Closed')
-        expect(await summary('closed,open,in_progress')).toBe('Open +2')
+        expect(await summary('closed,open,in_progress')).toBe('Open, In progress, Closed')
     })
 
     it('applies the selection comma separated in option order and keeps the menu open', async () => {
@@ -1118,7 +1118,8 @@ describe('TableBuilder date filters', () => {
         await flush()
 
         expect(visitedQuery().get('lines_filter[status]')).toBe('open,closed')
-        expect(statusOption('open').getAttribute('aria-checked')).toBe('true')
+        expect(statusOption('open').getAttribute('aria-selected')).toBe('true')
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
 
         statusOption('in_progress').click()
         await flush()
@@ -1178,7 +1179,7 @@ describe('TableBuilder date filters', () => {
         finishVisit(0)
         await flush()
 
-        expect(statusOption('in_progress').getAttribute('aria-checked')).toBe('true')
+        expect(statusOption('in_progress').getAttribute('aria-selected')).toBe('true')
 
         statusOption('closed').click()
         await flush()
@@ -1194,12 +1195,12 @@ describe('TableBuilder date filters', () => {
         statusOption('open').click()
         await flush()
 
-        expect(statusOption('open').getAttribute('aria-checked')).toBe('true')
+        expect(statusOption('open').getAttribute('aria-selected')).toBe('true')
 
         finishVisit(0)
         await flush()
 
-        expect(statusOption('open').getAttribute('aria-checked')).toBe('false')
+        expect(statusOption('open').getAttribute('aria-selected')).toBe('false')
 
         wrapper.unmount()
     })
@@ -1225,7 +1226,7 @@ describe('TableBuilder date filters', () => {
 
         const wrapper = await openStatusOptions(table)
 
-        expect(statusOption('0').getAttribute('aria-checked')).toBe('true')
+        expect(statusOption('0').getAttribute('aria-selected')).toBe('true')
 
         statusOption('1').click()
         await flush()
@@ -1235,16 +1236,182 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
-    it.each(['Enter', ' ', 'ArrowRight'])('opens the options with the %s key', async (key) => {
-        const wrapper = await openFilters(statusTable(null))
-        const trigger = document.querySelector<HTMLElement>('[data-filter-multiple="status"]')!
+    function statusTrigger(): HTMLElement {
+        return document.querySelector<HTMLElement>('[data-filter-multiple="status"]')!
+    }
 
-        trigger.focus()
-        trigger.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
+    function keydown(element: Element, key: string): void {
+        element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}))
+    }
+
+    it('renders the field like a select, with the list below it closed until clicked', async () => {
+        const wrapper = await openFilters(statusTable('open'))
+
+        expect(statusTrigger().tagName).toBe('BUTTON')
+        expect(statusTrigger().getAttribute('aria-haspopup')).toBe('listbox')
+        expect(statusTrigger().getAttribute('aria-expanded')).toBe('false')
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        statusTrigger().click()
+        await flush()
+
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        expect(statusTrigger().getAttribute('aria-expanded')).toBe('true')
+        expect(listbox.getAttribute('role')).toBe('listbox')
+        expect(listbox.getAttribute('aria-multiselectable')).toBe('true')
+        expect(statusTrigger().parentElement!.contains(listbox)).toBe(true)
+        expect(document.activeElement).toBe(listbox)
+
+        wrapper.unmount()
+    })
+
+    it.each(['Enter', ' ', 'ArrowDown'])('opens the options with the %s key', async (key) => {
+        const wrapper = await openFilters(statusTable(null))
+
+        statusTrigger().focus()
+        keydown(statusTrigger(), key)
         await flush()
 
         expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
-        expect(trigger.getAttribute('aria-label')).toBe('Status: All')
+        expect(statusTrigger().getAttribute('aria-label')).toBe('Status: All')
+
+        wrapper.unmount()
+    })
+
+    it('moves with the arrow keys, toggles with Space and closes with Escape', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'ArrowDown')
+        await flush()
+
+        expect(listbox.getAttribute('aria-activedescendant')).toBe(statusOption('in_progress').id)
+
+        keydown(listbox, ' ')
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+
+        keydown(listbox, 'ArrowUp')
+        keydown(listbox, ' ')
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,in_progress')
+
+        keydown(listbox, 'Escape')
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+        expect(document.activeElement).toBe(statusTrigger())
+        expect(document.querySelector('[data-filter-toggle]')!.getAttribute('aria-expanded')).toBe('true')
+
+        wrapper.unmount()
+    })
+
+    it('keeps letters inside the field and the list but lets shortcuts through', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+        const reached: string[] = []
+        const listener = (event: KeyboardEvent) => reached.push(`${event.ctrlKey ? 'Ctrl+' : ''}${event.key}`)
+
+        window.addEventListener('keydown', listener)
+
+        keydown(listbox, 'c')
+        keydown(statusTrigger(), 'c')
+        listbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true, cancelable: true}))
+        statusTrigger().dispatchEvent(new KeyboardEvent('keydown', {key: 'k', ctrlKey: true, bubbles: true, cancelable: true}))
+        await flush()
+
+        window.removeEventListener('keydown', listener)
+
+        expect(reached).toEqual(['Ctrl+k', 'Ctrl+k'])
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('closes only the list with Escape while it is open, and the panel with Escape on the closed field', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const panelToggle = document.querySelector('[data-filter-toggle]')!
+
+        keydown(document.querySelector('[data-filter-options="status"]')!, 'Escape')
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+        expect(panelToggle.getAttribute('aria-expanded')).toBe('true')
+
+        keydown(statusTrigger(), 'Escape')
+        await flush()
+
+        expect(panelToggle.getAttribute('aria-expanded')).toBe('false')
+
+        wrapper.unmount()
+    })
+
+    it('jumps to the first and last option with Home and End', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'End')
+        await flush()
+
+        expect(listbox.getAttribute('aria-activedescendant')).toBe(statusOption('closed').id)
+
+        keydown(listbox, 'Home')
+        await flush()
+
+        expect(listbox.getAttribute('aria-activedescendant')).toBe(statusOption('open').id)
+
+        wrapper.unmount()
+    })
+
+    it('closes the list on Tab without stopping the focus from moving on', async () => {
+        const wrapper = await openStatusOptions(statusTable(null))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        const notCancelled = listbox.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}))
+        await flush()
+
+        expect(notCancelled).toBe(true)
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('closes the list when the focus moves outside the field', async () => {
+        const table = statusTable(null)
+        table.filters.push({key: 'name', label: 'Name', options: {}, value: null, type: 'text'})
+
+        const wrapper = await openStatusOptions(table)
+
+        document.querySelector<HTMLElement>('[data-testid="table-filter-name"]')!.focus()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('closes the list on a click on the field while it is open, and only controls the list while open', async () => {
+        const wrapper = await openFilters(statusTable(null))
+
+        expect(statusTrigger().hasAttribute('aria-controls')).toBe(false)
+
+        statusTrigger().click()
+        await flush()
+
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        expect(statusTrigger().getAttribute('aria-controls')).toBe(listbox.id)
+        expect(statusTrigger().dispatchEvent(new MouseEvent('mousedown', {bubbles: true, cancelable: true}))).toBe(false)
+        expect(document.activeElement).toBe(listbox)
+
+        statusTrigger().click()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+        expect(document.activeElement).toBe(statusTrigger())
 
         wrapper.unmount()
     })
