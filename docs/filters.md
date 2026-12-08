@@ -46,10 +46,11 @@ selectFilter(
 
 ### Several Values
 
-With `multiple: true` the filter renders as a button that opens a list with a checkbox per option instead of a dropdown.
-The "show all" option is left out of that list. The button shows the selected label, or the first one and how many
-more (`Open +2`), and the "show all" label when nothing is selected. Ticking or unticking an option applies the filter
-straight away, as one comma separated value in the order of the options, and keeps the list open:
+With `multiple: true` the filter renders as a field that looks like the other select filters. A click opens a list
+right below it, as wide as the field, with a checkbox per option. The "show all" option is left out of that list. The
+field shows the selected labels separated by commas, cut off with an ellipsis when they do not fit, and the "show all"
+label when nothing is selected. Ticking or unticking an option applies the filter straight away, as one comma separated
+value in the order of the options, and keeps the list open:
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_progress', multiple: true);
@@ -58,7 +59,9 @@ $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_p
 
 Unticking the last option removes the filter from the query, so a `defaultValue` applies again. Values in the current
 filter value that are not among the options are dropped on the next tick. The list opens on a click or tap and with
-Enter, Space or the right arrow key, and every option is a `menuitemcheckbox`.
+Enter, Space or the down arrow key. The arrow keys, Home and End move through the options, Space or Enter ticks one and
+Escape closes the list without closing the filter panel. The field is a button with `aria-expanded`, the list a
+`listbox` with `aria-multiselectable`.
 
 Option keys of a `multiple` filter cannot contain a comma: `tranquil-tools/laravel-table-builder` rejects them, since
 the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 1.17.

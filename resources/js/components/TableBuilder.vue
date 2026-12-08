@@ -9,9 +9,6 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuSeparator,
-    DropdownMenuSub,
-    DropdownMenuSubContent,
-    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import {Input} from './ui/input';
@@ -30,6 +27,7 @@ import {useTableTransport, xsrfHeaders, type TableAdapter, type TableFetcher, ty
 import TablePagination from './TablePagination.vue'
 import RowActionButtons from './RowActionButtons.vue'
 import SelectAllMenu from './SelectAllMenu.vue'
+import MultipleSelectFilter from './MultipleSelectFilter.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -682,11 +680,7 @@ function multipleFilterSummary(filter: Filter): string {
         return filterOptions(filter).find((option) => String(option.value) === '')?.label ?? filter.label
     }
 
-    if (labels.length === 1) {
-        return labels[0]
-    }
-
-    return `${labels[0]} +${labels.length - 1}`
+    return labels.join(', ')
 }
 
 function finishMultipleFilterRequest(key: string): void {
@@ -1462,27 +1456,15 @@ useTablePolling({
                                 </template>
                             </div>
 
-                            <DropdownMenuSub v-else-if="filter.type === 'select' && filter.multiple">
-                                <DropdownMenuSubTrigger
-                                    class="w-full rounded-md border border-input px-3 py-2 shadow-xs dark:bg-background"
-                                    :aria-label="`${filter.label}: ${multipleFilterSummary(filter)}`"
-                                    :data-testid="`table-filter-${filter.key}`"
-                                    :data-filter-multiple="filter.key"
-                                    :data-selected-count="selectedFilterValues(filter).length">
-                                    <span class="truncate">{{ multipleFilterSummary(filter) }}</span>
-                                </DropdownMenuSubTrigger>
-                                <DropdownMenuSubContent :aria-label="filter.label" class="w-56" :data-filter-options="filter.key">
-                                    <DropdownMenuCheckboxItem
-                                        v-for="option in multipleFilterOptions(filter)"
-                                        :key="option.value"
-                                        :model-value="selectedFilterValues(filter).includes(option.value)"
-                                        :data-filter-option="option.value"
-                                        @select="(event: Event) => event.preventDefault()"
-                                        @update:model-value="(checked) => toggleMultipleFilterValue(filter, option.value, checked === true)">
-                                        {{ option.label }}
-                                    </DropdownMenuCheckboxItem>
-                                </DropdownMenuSubContent>
-                            </DropdownMenuSub>
+                            <MultipleSelectFilter
+                                v-else-if="filter.type === 'select' && filter.multiple"
+                                :filter-key="filter.key"
+                                :label="filter.label"
+                                :summary="multipleFilterSummary(filter)"
+                                :options="multipleFilterOptions(filter)"
+                                :selected="selectedFilterValues(filter)"
+                                @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
+                            />
 
                             <select
                                 v-else
