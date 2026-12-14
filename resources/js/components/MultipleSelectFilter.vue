@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {Check, ChevronDown} from '@lucide/vue'
 import {nextTick, ref, useId} from 'vue'
+import {useTranslations} from '../composables/useTranslations'
 import {cn} from '../lib/utils'
 import type {FilterOption} from '../types/table-builder'
 
@@ -14,7 +15,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     toggle: [value: string, checked: boolean]
+    only: [value: string]
+    clear: []
 }>()
+
+const {t} = useTranslations('vue_table_builder_table_translations')
 
 const id = useId()
 const open = ref(false)
@@ -73,6 +78,18 @@ function toggleOption(index: number): void {
     activeIndex.value = index
 
     emit('toggle', option.value, !isSelected(option))
+}
+
+function selectOnly(index: number): void {
+    const option = props.options[index]
+
+    if (!option) {
+        return
+    }
+
+    activeIndex.value = index
+
+    emit('only', option.value)
 }
 
 function moveTo(index: number): void {
@@ -185,40 +202,65 @@ function handleFocusout(event: FocusEvent): void {
             <ChevronDown class="h-4 w-4 shrink-0 opacity-50" aria-hidden="true"/>
         </button>
 
-        <ul
-            v-if="open"
-            :id="`${id}-listbox`"
-            ref="listbox"
-            role="listbox"
-            aria-multiselectable="true"
-            tabindex="-1"
-            class="mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-input bg-popover p-1 text-popover-foreground shadow-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-            :aria-label="label"
-            :aria-activedescendant="options.length ? optionId(activeIndex) : undefined"
-            :data-filter-options="filterKey"
-            @keydown="handleListKeydown"
-        >
-            <li
-                v-for="(option, index) in options"
-                :id="optionId(index)"
-                :key="option.value"
-                role="option"
-                :aria-selected="isSelected(option) ? 'true' : 'false'"
-                :data-filter-option="option.value"
-                :data-active="index === activeIndex ? 'true' : undefined"
-                class="flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 pointer-coarse:py-2.5 text-sm data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
-                @mousedown.prevent
-                @mousemove="activeIndex = index"
-                @click="toggleOption(index)"
+        <div v-if="open" class="mt-1 w-full rounded-md border border-input bg-popover text-popover-foreground shadow-md">
+            <ul
+                :id="`${id}-listbox`"
+                ref="listbox"
+                role="listbox"
+                aria-multiselectable="true"
+                tabindex="-1"
+                class="max-h-60 w-full overflow-y-auto rounded-md p-1 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                :aria-label="label"
+                :aria-activedescendant="options.length ? optionId(activeIndex) : undefined"
+                :data-filter-options="filterKey"
+                @keydown="handleListKeydown"
             >
-                <span
-                    :class="cn('flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs', isSelected(option) && 'border-primary bg-primary text-primary-foreground')"
-                    aria-hidden="true"
+                <li
+                    v-for="(option, index) in options"
+                    :id="optionId(index)"
+                    :key="option.value"
+                    role="option"
+                    :aria-selected="isSelected(option) ? 'true' : 'false'"
+                    :data-filter-option="option.value"
+                    :data-active="index === activeIndex ? 'true' : undefined"
+                    class="group flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 pointer-coarse:py-2.5 text-sm data-[active=true]:bg-accent data-[active=true]:text-accent-foreground"
+                    @mousedown.prevent
+                    @mousemove="activeIndex = index"
+                    @click="toggleOption(index)"
                 >
-                    <Check v-if="isSelected(option)" class="size-3.5"/>
-                </span>
-                {{ option.label }}
-            </li>
-        </ul>
+                    <span
+                        :class="cn('flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs', isSelected(option) && 'border-primary bg-primary text-primary-foreground')"
+                        aria-hidden="true"
+                    >
+                        <Check v-if="isSelected(option)" class="size-3.5"/>
+                    </span>
+                    <span class="flex-1 truncate" data-filter-option-label>{{ option.label }}</span>
+                    <button
+                        type="button"
+                        tabindex="-1"
+                        class="shrink-0 rounded-sm px-1 text-xs text-muted-foreground opacity-0 hover:text-foreground hover:underline group-hover:opacity-100 group-data-[active=true]:opacity-100 pointer-coarse:opacity-100"
+                        :aria-label="t('vue-table-builder::table.filters.only_option', {label: option.label})"
+                        :data-filter-only="option.value"
+                        @mousedown.prevent
+                        @click.stop="selectOnly(index)"
+                    >
+                        {{ t('vue-table-builder::table.filters.only') }}
+                    </button>
+                </li>
+            </ul>
+            <div class="flex justify-end border-t border-input p-1">
+                <button
+                    type="button"
+                    tabindex="-1"
+                    class="rounded-sm px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-50"
+                    :disabled="selected.length === 0"
+                    :data-filter-clear="filterKey"
+                    @mousedown.prevent
+                    @click="emit('clear')"
+                >
+                    {{ t('vue-table-builder::table.filters.clear_all') }}
+                </button>
+            </div>
+        </div>
     </div>
 </template>

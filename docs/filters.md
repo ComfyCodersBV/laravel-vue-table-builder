@@ -65,6 +65,10 @@ Enter, Space or the down arrow key. The arrow keys, Home and End move through th
 Escape closes the list without closing the filter panel, and Tab closes it and moves the focus on. The field is a button
 with `aria-expanded`, the list a `listbox` with `aria-multiselectable`.
 
+Each option has an "Only" action, shown on hover and on the active option, and always on touch screens, that selects
+just that option. "Clear all" under the list removes every value; it is disabled while nothing is selected. Both
+apply straight away and keep the list open.
+
 Option keys of a `multiple` filter cannot contain a comma: `tranquil-tools/laravel-table-builder` rejects them, since
 the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 1.17.
 

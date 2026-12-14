@@ -1515,6 +1515,8 @@ useTablePolling({
                                 :options="multipleFilterOptions(filter)"
                                 :selected="selectedFilterValues(filter)"
                                 @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
+                                @only="(value: string) => setMultipleFilterValues(filter, [value])"
+                                @clear="setMultipleFilterValues(filter, [])"
                             />
 
                             <select

@@ -5,6 +5,7 @@ All notable changes to `laravel-vue-table-builder` will be documented in this fi
 ## 1.32.0 - 2026-12-14
 * The presets of a `multiple` select filter, from `selectFilter(..., multiple: true, presets: [...])` in `tranquil-tools/laravel-table-builder` 1.18, render as a row of pill buttons above the table toolbar. A click sets the filter to exactly the values of the preset through the same query string or HTTP request as ticking options, so the page resets and the url is replaced. The pill whose values equal the current selection, in any order, is highlighted and has `aria-pressed="true"`.
 * When more than one filter of a table has presets, each pill starts with the label of its filter, such as "Status: Action needed".
+* Each option in the list of a `multiple` select filter has an "Only" action that selects just that option, shown on hover, on the active option and always on touch screens. "Clear all" under the list removes every value and is disabled while nothing is selected. Both keep the list open.
 * New type `SelectFilterPreset` (`label` and `values`). `Filter.presets` is `DateRangePreset[] | SelectFilterPreset[]`.
 * The renderer supports schema `1.15` and requires `tranquil-tools/laravel-table-builder` `^1.18`, which carries the presets and the translations `filters.presets`, `filters.only`, `filters.only_option` and `filters.clear_all`.
 

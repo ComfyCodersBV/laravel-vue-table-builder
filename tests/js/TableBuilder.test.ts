@@ -1090,7 +1090,7 @@ describe('TableBuilder date filters', () => {
         const options = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-options="status"] [role="option"]'))
 
         expect(document.querySelector('select[data-testid="table-filter-status"]')).toBeNull()
-        expect(options.map((option) => option.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
+        expect(options.map((option) => option.querySelector('[data-filter-option-label]')?.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
         expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'true'])
 
         wrapper.unmount()
@@ -1412,6 +1412,33 @@ describe('TableBuilder date filters', () => {
 
         expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
         expect(document.activeElement).toBe(statusTrigger())
+
+        wrapper.unmount()
+    })
+
+    it('selects just one option with its only action, keeping the list open', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+
+        statusOption('in_progress').querySelector<HTMLElement>('[data-filter-only]')!.click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+        expect(statusOption('in_progress').getAttribute('aria-selected')).toBe('true')
+        expect(statusOption('open').getAttribute('aria-selected')).toBe('false')
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('clears every value with clear all, which is disabled without a selection', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+        const clear = () => document.querySelector<HTMLButtonElement>('[data-filter-clear="status"]')!
+
+        clear().click()
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+        expect(clear().disabled).toBe(true)
 
         wrapper.unmount()
     })
