@@ -3,6 +3,12 @@
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
 ## 1.32.0 - 2026-12-14
+* A filter with `pinned: true`, from `pinned` on the filter builders of `tranquil-tools/laravel-table-builder` 1.19, renders in the toolbar after the filter button and before the search, with its label and the same control as in the filter dropdown, such as a select, the list of checkboxes of a `multiple` filter with its "Only" and "Clear all" actions, a text input or date inputs. It applies its value through the same query string or HTTP request.
+* A pinned filter is left out of the filter dropdown. When every filter is pinned, the filter button is hidden.
+* The list of a `multiple` select filter floats over the page when the filter is pinned, instead of pushing the toolbar down. On narrow screens a pinned filter takes a line of its own. A pinned text filter shows no placeholder next to its label, and a pinned date range filter puts its preset select and date inputs on one row that wraps when needed.
+* `Filter` has `pinned?: boolean`. The renderer supports schema `1.16` and requires `tranquil-tools/laravel-table-builder` `^1.19`.
+
+## 1.31.2 - 2026-12-14
 * The presets of a `multiple` select filter, from `selectFilter(..., multiple: true, presets: [...])` in `tranquil-tools/laravel-table-builder` 1.18, render as a row of pill buttons above the table toolbar. A click sets the filter to exactly the values of the preset through the same query string or HTTP request as ticking options, so the page resets and the url is replaced. The pill whose values equal the current selection, in any order, is highlighted and has `aria-pressed="true"`; a click on it changes nothing. The pills are disabled while the table loads.
 * When more than one filter of a table has presets, each pill starts with the label of its filter, such as "Status: Action needed".
 * Each option in the list of a `multiple` select filter has an "Only" action that selects just that option, shown on hover, on the active option and always on touch screens. "Clear all" under the list removes every value and is disabled while nothing is selected. Both keep the list open. In the list, `o` selects only the active option and Delete or Backspace clears every value; the "Only" buttons themselves are `aria-hidden`.

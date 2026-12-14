@@ -46,7 +46,8 @@ The component renders all of the following automatically based on what the PHP b
 |-------------------------------------|-------------------------------------------|
 | Column headers with sort indicators | columns exist                             |
 | Column visibility dropdown          | any column has `can_be_hidden: true` and `columnToggle` is not `false` |
-| Filter dropdowns                    | filters array is non-empty                |
+| Filter dropdowns                    | a filter is not pinned                    |
+| Filters in the toolbar              | a filter has `pinned: true`               |
 | Search inputs                       | searchInputs map is non-empty             |
 | Pagination controls                 | `pagination` object is present            |
 | Per-page selector                   | `perPageOptions` has more than one option |

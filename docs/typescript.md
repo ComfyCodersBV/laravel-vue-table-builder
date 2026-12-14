@@ -195,6 +195,7 @@ interface Filter {
     type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
     multiple?: boolean   // a select filter with checkboxes; its value is comma separated, such as 'open,in_progress'
     presets?: DateRangePreset[] | SelectFilterPreset[]   // DateRangePreset on a date_range filter, SelectFilterPreset on a multiple select filter
+    pinned?: boolean   // rendered in the toolbar instead of the filter dropdown
 }
 ```
 
