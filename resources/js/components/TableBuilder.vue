@@ -15,7 +15,7 @@ import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
-import type {Breakpoint, BulkAction, Column, ConfirmDetails, EmptyState, Filter, FilterOption, RowAction, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
+import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
@@ -28,6 +28,7 @@ import TablePagination from './TablePagination.vue'
 import RowActionButtons from './RowActionButtons.vue'
 import SelectAllMenu from './SelectAllMenu.vue'
 import MultipleSelectFilter from './MultipleSelectFilter.vue'
+import FilterPresets from './FilterPresets.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -706,6 +707,12 @@ function toggleMultipleFilterValue(filter: Filter, value: string, checked: boole
         selected.delete(value)
     }
 
+    setMultipleFilterValues(filter, [...selected])
+}
+
+function setMultipleFilterValues(filter: Filter, values: string[]): void {
+    const selected = new Set(values)
+
     const next = multipleFilterOptions(filter)
         .map((option) => option.value)
         .filter((optionValue) => selected.has(optionValue))
@@ -715,6 +722,44 @@ function toggleMultipleFilterValue(filter: Filter, value: string, checked: boole
     pendingMultipleFilters.value = {...pendingMultipleFilters.value, [filter.key]: {values: next, requests}}
 
     applyFilter(filter.key, next.join(','), () => finishMultipleFilterRequest(filter.key))
+}
+
+function dateRangePresets(filter: Filter): DateRangePreset[] {
+    return filter.type === 'date_range' ? (filter.presets ?? []) as DateRangePreset[] : []
+}
+
+function selectFilterPresets(filter: Filter): SelectFilterPreset[] {
+    return filter.type === 'select' && filter.multiple ? (filter.presets ?? []) as SelectFilterPreset[] : []
+}
+
+function hasSameValues(selected: string[], values: string[]): boolean {
+    const wanted = new Set(values.map(String))
+    const chosen = new Set(selected)
+
+    return wanted.size === chosen.size && [...wanted].every((value) => chosen.has(value))
+}
+
+const filterPresetPills = computed<FilterPresetPill[]>(() => {
+    const filters = (table.value.filters ?? []).filter((filter) => selectFilterPresets(filter).length > 0)
+    const prefixed = filters.length > 1
+
+    return filters.flatMap((filter) => selectFilterPresets(filter).map((preset, index) => ({
+        id: `${filter.key}-${index}`,
+        filterKey: filter.key,
+        label: prefixed ? `${filter.label}: ${preset.label}` : preset.label,
+        values: preset.values.map(String),
+        active: hasSameValues(selectedFilterValues(filter), preset.values),
+    })))
+})
+
+function applyFilterPreset(preset: FilterPresetPill): void {
+    const filter = (table.value.filters ?? []).find((candidate) => candidate.key === preset.filterKey)
+
+    if (!filter || preset.active) {
+        return
+    }
+
+    setMultipleFilterValues(filter, preset.values)
 }
 
 const textFilterValues = ref<Record<string, string>>(
@@ -755,7 +800,7 @@ const customDateRanges = ref<Set<string>>(new Set())
 function presetSelection(filter: Filter): string {
     const value = filter.value ?? ''
 
-    if ((filter.presets ?? []).some((preset) => preset.key === value)) {
+    if (dateRangePresets(filter).some((preset) => preset.key === value)) {
         return value
     }
 
@@ -769,7 +814,7 @@ function presetSelection(filter: Filter): string {
 }
 
 function showsDateRangeInputs(filter: Filter): boolean {
-    return !(filter.presets ?? []).length || presetSelection(filter) === 'custom'
+    return !dateRangePresets(filter).length || presetSelection(filter) === 'custom'
 }
 
 function handlePresetChange(filter: Filter, value: string) {
@@ -797,7 +842,7 @@ function handleDateRangeInput(filter: Filter, part: 'from' | 'to', value: string
         return
     }
 
-    applyFilter(filter.key, (filter.presets ?? []).length ? '..' : '')
+    applyFilter(filter.key, dateRangePresets(filter).length ? '..' : '')
 }
 
 function handleTextFilterInput(key: string, value: string) {
@@ -1386,6 +1431,13 @@ useTablePolling({
 
 <template>
     <div>
+        <FilterPresets
+            v-if="filterPresetPills.length"
+            :label="t('vue-table-builder::table.filters.presets')"
+            :presets="filterPresetPills"
+            :disabled="loading"
+            @apply="applyFilterPreset"
+        />
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">
             <div v-if="searchAbove" class="relative basis-full" data-table-search-wrapper>
                 <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
@@ -1425,13 +1477,13 @@ useTablePolling({
 
                             <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
                                 <select
-                                    v-if="filter.presets?.length"
+                                    v-if="dateRangePresets(filter).length"
                                     class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
                                     :value="presetSelection(filter)"
                                     :data-filter-preset="filter.key"
                                     @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
                                     <option value="..">{{ t('vue-table-builder::table.filters.any') }}</option>
-                                    <option v-for="preset in filter.presets" :key="preset.key" :value="preset.key">
+                                    <option v-for="preset in dateRangePresets(filter)" :key="preset.key" :value="preset.key">
                                         {{ preset.label }}
                                     </option>
                                     <option value="custom">{{ t('vue-table-builder::table.filters.custom') }}</option>
@@ -1464,6 +1516,8 @@ useTablePolling({
                                 :options="multipleFilterOptions(filter)"
                                 :selected="selectedFilterValues(filter)"
                                 @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
+                                @only="(value: string) => setMultipleFilterValues(filter, [value])"
+                                @clear="setMultipleFilterValues(filter, [])"
                             />
 
                             <select

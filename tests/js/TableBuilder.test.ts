@@ -1090,7 +1090,7 @@ describe('TableBuilder date filters', () => {
         const options = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-options="status"] [role="option"]'))
 
         expect(document.querySelector('select[data-testid="table-filter-status"]')).toBeNull()
-        expect(options.map((option) => option.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
+        expect(options.map((option) => option.querySelector('[data-filter-option-label]')?.textContent?.trim())).toEqual(['Open', 'In progress', 'Closed'])
         expect(options.map((option) => option.getAttribute('aria-selected'))).toEqual(['true', 'false', 'true'])
 
         wrapper.unmount()
@@ -1412,6 +1412,137 @@ describe('TableBuilder date filters', () => {
 
         expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
         expect(document.activeElement).toBe(statusTrigger())
+
+        wrapper.unmount()
+    })
+
+    it('selects just one option with its only action, keeping the list open', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+
+        statusOption('in_progress').querySelector<HTMLElement>('[data-filter-only]')!.click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+        expect(statusOption('in_progress').getAttribute('aria-selected')).toBe('true')
+        expect(statusOption('open').getAttribute('aria-selected')).toBe('false')
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('clears every value with clear all, which is disabled without a selection', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+        const clear = () => document.querySelector<HTMLButtonElement>('[data-filter-clear="status"]')!
+
+        clear().click()
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+        expect(clear().disabled).toBe(true)
+
+        wrapper.unmount()
+    })
+
+    it('selects only the active option with o and clears every value with Delete or Backspace', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'ArrowDown')
+        keydown(listbox, 'o')
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+
+        keydown(listbox, 'Delete')
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+
+        await wrapper.setProps({table: statusTable('open')})
+        keydown(listbox, 'Backspace')
+        await flush()
+
+        expect(vi.mocked(router.get)).toHaveBeenCalledTimes(3)
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
+    function presetStatusTable(value: string | null): TableData {
+        const table = statusTable(value)
+        table.filters[0].presets = [
+            {label: 'Active', values: ['in_progress', 'open']},
+            {label: 'Done', values: ['closed']},
+        ]
+
+        return table
+    }
+
+    function presetPills(): HTMLElement[] {
+        return Array.from(document.querySelectorAll<HTMLElement>('[data-filter-preset-pill]'))
+    }
+
+    it('highlights the preset whose values equal the selection in any order', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,in_progress')}, attachTo: document.body})
+        await flush()
+
+        expect(presetPills().map((pill) => pill.textContent?.trim())).toEqual(['Active', 'Done'])
+        expect(presetPills().map((pill) => pill.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+
+        await wrapper.setProps({table: presetStatusTable('open,in_progress,closed')})
+
+        expect(presetPills().map((pill) => pill.getAttribute('aria-pressed'))).toEqual(['false', 'false'])
+
+        wrapper.unmount()
+    })
+
+    it('sets the filter to exactly the values of a clicked preset and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3&lines_filter[status]=open')
+
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open')}, attachTo: document.body})
+        await flush()
+
+        presetPills()[0].click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,in_progress')
+        expect(visitedQuery().has('lines_page')).toBe(false)
+        expect(vi.mocked(router.get).mock.calls.at(-1)![2]).toMatchObject({replace: true})
+        expect(presetPills()[0].getAttribute('aria-pressed')).toBe('true')
+
+        wrapper.unmount()
+    })
+
+    it('applies a preset over http', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const wrapper = mount(TableBuilder, {
+            props: {table: presetStatusTable(null), transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        presetPills()[1].click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).toEqual({status: 'closed'})
+
+        wrapper.unmount()
+    })
+
+    it('prefixes the presets with the filter label when several filters have presets', async () => {
+        const table = presetStatusTable(null)
+        table.filters.push({
+            ...table.filters[0],
+            key: 'priority',
+            label: 'Priority',
+            presets: [{label: 'Active', values: ['open']}],
+        })
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        expect(presetPills().map((pill) => pill.textContent?.trim())).toEqual(['Status: Active', 'Status: Done', 'Priority: Active'])
 
         wrapper.unmount()
     })
@@ -2199,6 +2330,33 @@ describe('TableBuilder loading state', () => {
         expect(wrapper.find('[data-testid="table-loading"]').exists()).toBe(false)
 
         resolve(rows)
+    })
+    it('disables the filter preset pills while a request is running', async () => {
+        let resolve: (value: unknown) => void = () => {}
+        const table = {...tableData(), data: []}
+        table.filters = [{
+            key: 'status',
+            label: 'Status',
+            options: {open: 'Open', closed: 'Closed'},
+            value: null,
+            type: 'select',
+            multiple: true,
+            presets: [{label: 'Done', values: ['closed']}],
+        }]
+        const fetcher = vi.fn(() => new Promise((done) => {
+            resolve = done
+        }))
+
+        const wrapper = mount(TableBuilder, {props: {table, transport: 'http', source: '/items', fetcher}})
+
+        await new Promise((done) => setTimeout(done))
+
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(true)
+
+        resolve({data: [], pagination: null})
+        await new Promise((done) => setTimeout(done))
+
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(false)
     })
 })
 

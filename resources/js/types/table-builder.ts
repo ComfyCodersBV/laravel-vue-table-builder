@@ -41,6 +41,19 @@ export interface DateRangePreset {
     label: string
 }
 
+export interface SelectFilterPreset {
+    label: string
+    values: string[]
+}
+
+export interface FilterPresetPill {
+    id: string
+    filterKey: string
+    label: string
+    values: string[]
+    active: boolean
+}
+
 export interface FilterOption {
     value: string
     label: string
@@ -53,7 +66,7 @@ export interface Filter {
     optionList?: FilterOption[]
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'
-    presets?: DateRangePreset[]
+    presets?: DateRangePreset[] | SelectFilterPreset[]
     multiple?: boolean
 }
 

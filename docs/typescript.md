@@ -19,6 +19,7 @@ import type {
     Totals,
     ExportConfig,
     DateRangePreset,
+    SelectFilterPreset,
     FilterOption,
     TableLayout,
 } from '@/types/table-builder'
@@ -106,6 +107,11 @@ interface DateRangePreset {
     label: string
 }
 
+interface SelectFilterPreset {
+    label: string
+    values: string[]   // option values as strings, the filter is set to exactly these
+}
+
 interface EmptyState {
     title?: string | null
     description?: string | null
@@ -188,6 +194,7 @@ interface Filter {
     value?: string | null
     type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
     multiple?: boolean   // a select filter with checkboxes; its value is comma separated, such as 'open,in_progress'
+    presets?: DateRangePreset[] | SelectFilterPreset[]   // DateRangePreset on a date_range filter, SelectFilterPreset on a multiple select filter
 }
 ```
 
