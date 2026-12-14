@@ -62,8 +62,9 @@ $table->selectFilter('status', TicketStatus::options(), defaultValue: 'open,in_p
 Unticking the last option removes the filter from the query, so a `defaultValue` applies again. Values in the current
 filter value that are not among the options are dropped on the next tick. The list opens on a click or tap and with
 Enter, Space or the down arrow key. The arrow keys, Home and End move through the options, Space or Enter ticks one and
-Escape closes the list without closing the filter panel, and Tab closes it and moves the focus on. The field is a button
-with `aria-expanded`, the list a `listbox` with `aria-multiselectable`.
+Escape closes the list without closing the filter panel, and Tab closes it and moves the focus on. `o` selects only the
+active option and Delete or Backspace clears every value. The field is a button with `aria-expanded`, the list a
+`listbox` with `aria-multiselectable`.
 
 Each option has an "Only" action, shown on hover and on the active option, and always on touch screens, that selects
 just that option. "Clear all" under the list removes every value; it is disabled while nothing is selected. Both

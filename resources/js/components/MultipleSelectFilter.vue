@@ -98,7 +98,7 @@ function moveTo(index: number): void {
     scrollToActive()
 }
 
-const containedKeys = ['Enter', ' ', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
+const containedKeys = ['Enter', ' ', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Delete', 'Backspace']
 
 function keepsKeyInside(event: KeyboardEvent): boolean {
     if (containedKeys.includes(event.key)) {
@@ -146,6 +146,9 @@ const listKeys: Record<string, () => void> = {
     ' ': () => toggleOption(activeIndex.value),
     Enter: () => toggleOption(activeIndex.value),
     Escape: () => closeList(true),
+    o: () => selectOnly(activeIndex.value),
+    Delete: () => emit('clear'),
+    Backspace: () => emit('clear'),
 }
 
 function handleListKeydown(event: KeyboardEvent): void {
@@ -238,6 +241,7 @@ function handleFocusout(event: FocusEvent): void {
                     <button
                         type="button"
                         tabindex="-1"
+                        aria-hidden="true"
                         class="shrink-0 rounded-sm px-1 text-xs text-muted-foreground opacity-0 hover:text-foreground hover:underline group-hover:opacity-100 group-data-[active=true]:opacity-100 pointer-coarse:opacity-100"
                         :aria-label="t('vue-table-builder::table.filters.only_option', {label: option.label})"
                         :data-filter-only="option.value"

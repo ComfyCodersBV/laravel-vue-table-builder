@@ -1443,6 +1443,32 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    it('selects only the active option with o and clears every value with Delete or Backspace', async () => {
+        const wrapper = await openStatusOptions(statusTable('open,closed'))
+        const listbox = document.querySelector<HTMLElement>('[data-filter-options="status"]')!
+
+        keydown(listbox, 'ArrowDown')
+        keydown(listbox, 'o')
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+
+        keydown(listbox, 'Delete')
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+
+        await wrapper.setProps({table: statusTable('open')})
+        keydown(listbox, 'Backspace')
+        await flush()
+
+        expect(vi.mocked(router.get)).toHaveBeenCalledTimes(3)
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
     function presetStatusTable(value: string | null): TableData {
         const table = statusTable(value)
         table.filters[0].presets = [
