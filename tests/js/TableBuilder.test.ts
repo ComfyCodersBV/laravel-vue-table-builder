@@ -1566,6 +1566,91 @@ describe('TableBuilder date filters', () => {
     })
 })
 
+describe('TableBuilder pinned filters', () => {
+    beforeEach(() => {
+        vi.mocked(router.get).mockClear()
+        window.history.replaceState({}, '', '/lines')
+    })
+
+    function visitedQuery(): URLSearchParams {
+        const url = vi.mocked(router.get).mock.calls.at(-1)![0] as string
+
+        return new URLSearchParams(url.split('?')[1])
+    }
+
+    function pinnedTable(pinAll: boolean): TableData {
+        const table = tableData()
+        table.filters = [
+            {
+                key: 'company',
+                label: 'Company',
+                options: {'': 'All', 1: 'Company A', 2: 'Company B'},
+                value: null,
+                type: 'select',
+                pinned: true,
+            },
+            {
+                key: 'status',
+                label: 'Status',
+                options: {open: 'Open', closed: 'Closed'},
+                optionList: [{value: 'open', label: 'Open'}, {value: 'closed', label: 'Closed'}],
+                value: 'open',
+                type: 'select',
+                multiple: true,
+                pinned: pinAll,
+            },
+        ]
+
+        return table
+    }
+
+    it('renders a pinned filter in the toolbar and leaves it out of the filter dropdown', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: pinnedTable(false)}, attachTo: document.body})
+        await flush()
+
+        expect(document.querySelector('[data-pinned-filter="company"] select[data-testid="table-filter-company"]')).not.toBeNull()
+
+        await wrapper.find('[data-filter-toggle]').trigger('click')
+        await flush()
+
+        expect(document.querySelectorAll('select[data-testid="table-filter-company"]')).toHaveLength(1)
+        expect(document.querySelector('[data-pinned-filter="status"]')).toBeNull()
+        expect(document.querySelector('[role="menu"] [data-filter-multiple="status"]')).not.toBeNull()
+
+        wrapper.unmount()
+    })
+
+    it('hides the filter dropdown when every filter is pinned', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: pinnedTable(true)}, attachTo: document.body})
+        await flush()
+
+        expect(document.querySelector('[data-filter-toggle]')).toBeNull()
+        expect(document.querySelector('[data-pinned-filter="status"] [data-filter-multiple="status"]')!.textContent!.trim()).toBe('Open')
+
+        wrapper.unmount()
+    })
+
+    it('applies a pinned filter through the same query string', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: pinnedTable(true)}, attachTo: document.body})
+        await flush()
+
+        const select = document.querySelector<HTMLSelectElement>('[data-pinned-filter="company"] select')!
+        select.value = '2'
+        select.dispatchEvent(new Event('change'))
+
+        expect(visitedQuery().get('lines_filter[company]')).toBe('2')
+
+        document.querySelector<HTMLElement>('[data-pinned-filter="status"] [data-filter-multiple="status"]')!.click()
+        await flush()
+        document.querySelector<HTMLElement>('[data-filter-options="status"] [data-filter-option="closed"]')!.click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,closed')
+
+        wrapper.unmount()
+    })
+})
+
 describe('TableBuilder totals', () => {
     function tableWithTotals(): TableData {
         const table = tableData()

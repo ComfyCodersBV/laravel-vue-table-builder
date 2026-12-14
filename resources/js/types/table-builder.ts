@@ -68,6 +68,7 @@ export interface Filter {
     type: 'select' | 'text' | 'date' | 'date_range'
     presets?: DateRangePreset[] | SelectFilterPreset[]
     multiple?: boolean
+    pinned?: boolean
 }
 
 export interface SearchInput {

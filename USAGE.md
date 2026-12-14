@@ -234,6 +234,12 @@ $table->selectFilter('status', TicketStatus::options(), multiple: true, presets:
 ]);
 ```
 
+### Pinned Filters
+
+```php
+$table->selectFilter('status', TicketStatus::options(), multiple: true, pinned: true);   // in the toolbar, not in the filter dropdown
+```
+
 ### Date Filters
 
 ```php

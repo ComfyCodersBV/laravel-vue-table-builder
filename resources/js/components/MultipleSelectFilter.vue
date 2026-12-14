@@ -11,6 +11,7 @@ const props = defineProps<{
     summary: string
     options: FilterOption[]
     selected: string[]
+    floating?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -185,7 +186,7 @@ function handleFocusout(event: FocusEvent): void {
 </script>
 
 <template>
-    <div ref="wrapper" @focusout="handleFocusout">
+    <div ref="wrapper" :class="floating ? 'relative' : undefined" @focusout="handleFocusout">
         <button
             ref="trigger"
             type="button"
@@ -205,7 +206,10 @@ function handleFocusout(event: FocusEvent): void {
             <ChevronDown class="h-4 w-4 shrink-0 opacity-50" aria-hidden="true"/>
         </button>
 
-        <div v-if="open" class="mt-1 w-full rounded-md border border-input bg-popover text-popover-foreground shadow-md">
+        <div
+            v-if="open"
+            :class="cn('mt-1 w-full rounded-md border border-input bg-popover text-popover-foreground shadow-md', floating && 'absolute left-0 z-50 min-w-48')"
+        >
             <ul
                 :id="`${id}-listbox`"
                 ref="listbox"

@@ -32,7 +32,7 @@ import FilterPresets from './FilterPresets.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
-const [DefineFilterControl, ReuseFilterControl] = createReusableTemplate<{filter: Filter}>()
+const [DefineFilterControl, ReuseFilterControl] = createReusableTemplate<{filter: Filter, inline: boolean}>()
 
 const props = withDefaults(defineProps<{
     table: TableData
@@ -725,6 +725,10 @@ function setMultipleFilterValues(filter: Filter, values: string[]): void {
 
     applyFilter(filter.key, next.join(','), () => finishMultipleFilterRequest(filter.key))
 }
+
+const dropdownFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => !filter.pinned))
+
+const pinnedFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => filter.pinned))
 
 function dateRangePresets(filter: Filter): DateRangePreset[] {
     return filter.type === 'date_range' ? (filter.presets ?? []) as DateRangePreset[] : []
@@ -1433,7 +1437,7 @@ useTablePolling({
 
 <template>
     <div>
-        <DefineFilterControl v-slot="{filter}">
+        <DefineFilterControl v-slot="{filter, inline}">
             <Input
                 v-if="filter.type === 'text'"
                 class="w-full pointer-coarse:h-10"
@@ -1495,6 +1499,7 @@ useTablePolling({
                 @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
                 @only="(value: string) => setMultipleFilterValues(filter, [value])"
                 @clear="setMultipleFilterValues(filter, [])"
+                :floating="inline"
             />
 
             <select
@@ -1522,9 +1527,9 @@ useTablePolling({
                 <Input ref="searchInput" v-model="searchValue" data-testid="table-search" :placeholder="table.searchInputs?.global?.label"
                        class="pl-8 pointer-coarse:h-10"/>
             </div>
-            <div class="flex flex-1 items-center gap-2">
+            <div class="flex flex-1 flex-wrap items-center gap-2">
                 <!-- Filter dropdown -->
-                <DropdownMenu v-if="table.filters && Object.keys(table.filters).length > 0"
+                <DropdownMenu v-if="dropdownFilters.length > 0"
                               v-model:open="filterDropdownOpen">
                     <DropdownMenuTrigger as-child>
                         <Button variant="outline" class="pointer-coarse:h-10" :aria-label="t('vue-table-builder::table.filters.toggle')" data-filter-toggle data-testid="table-filter">
@@ -1532,13 +1537,24 @@ useTablePolling({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" class="max-h-[var(--reka-dropdown-menu-content-available-height)] w-64 overflow-auto">
-                        <div v-for="(filter, index) in table.filters" :key="index" class="p-2">
+                        <div v-for="filter in dropdownFilters" :key="filter.key" class="p-2">
                             <label class="mb-2 block text-sm font-medium capitalize">{{ filter.label }}</label>
 
-                            <ReuseFilterControl :filter="filter"/>
+                            <ReuseFilterControl :filter="filter" :inline="false"/>
                         </div>
                     </DropdownMenuContent>
                 </DropdownMenu>
+                <div
+                    v-for="filter in pinnedFilters"
+                    :key="filter.key"
+                    class="flex w-full items-center gap-2 sm:w-auto"
+                    :data-pinned-filter="filter.key"
+                >
+                    <span class="shrink-0 text-sm font-medium capitalize">{{ filter.label }}</span>
+                    <div class="min-w-0 flex-1 sm:w-52 sm:flex-none">
+                        <ReuseFilterControl :filter="filter" :inline="true"/>
+                    </div>
+                </div>
                 <!-- Search Input -->
                 <div v-if="table.searchInputs?.global && !searchAbove" class="relative flex-1" data-table-search-wrapper>
                     <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
