@@ -78,7 +78,8 @@ the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 
 A `multiple` filter takes `presets`, an ordered map of label to option values. Each preset renders as a pill in a row
 above the table toolbar. A click sets the filter to exactly those values, through the same query string or HTTP
 request as ticking options, so the page resets and the url is replaced. The pill whose values equal the current
-selection, in any order, is highlighted. When more than one filter of the table has presets, each pill starts with the
+selection, in any order, is highlighted, and a click on it changes nothing. The pills are disabled while the table
+loads. When more than one filter of the table has presets, each pill starts with the
 label of its filter, such as "Status: Action needed".
 
 ```php

@@ -1435,6 +1435,7 @@ useTablePolling({
             v-if="filterPresetPills.length"
             :label="t('vue-table-builder::table.filters.presets')"
             :presets="filterPresetPills"
+            :disabled="loading"
             @apply="applyFilterPreset"
         />
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">

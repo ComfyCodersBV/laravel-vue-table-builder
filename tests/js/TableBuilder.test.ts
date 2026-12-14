@@ -2331,6 +2331,33 @@ describe('TableBuilder loading state', () => {
 
         resolve(rows)
     })
+    it('disables the filter preset pills while a request is running', async () => {
+        let resolve: (value: unknown) => void = () => {}
+        const table = {...tableData(), data: []}
+        table.filters = [{
+            key: 'status',
+            label: 'Status',
+            options: {open: 'Open', closed: 'Closed'},
+            value: null,
+            type: 'select',
+            multiple: true,
+            presets: [{label: 'Done', values: ['closed']}],
+        }]
+        const fetcher = vi.fn(() => new Promise((done) => {
+            resolve = done
+        }))
+
+        const wrapper = mount(TableBuilder, {props: {table, transport: 'http', source: '/items', fetcher}})
+
+        await new Promise((done) => setTimeout(done))
+
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(true)
+
+        resolve({data: [], pagination: null})
+        await new Promise((done) => setTimeout(done))
+
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(false)
+    })
 })
 
 describe('TableBuilder row links', () => {
