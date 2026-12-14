@@ -16,7 +16,7 @@ import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
 import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
-import {useDebounceFn, useMediaQuery} from '@vueuse/core'
+import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
 import {cn} from '../lib/utils'
@@ -31,6 +31,8 @@ import MultipleSelectFilter from './MultipleSelectFilter.vue'
 import FilterPresets from './FilterPresets.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
+
+const [DefineFilterControl, ReuseFilterControl] = createReusableTemplate<{filter: Filter}>()
 
 const props = withDefaults(defineProps<{
     table: TableData
@@ -1431,6 +1433,82 @@ useTablePolling({
 
 <template>
     <div>
+        <DefineFilterControl v-slot="{filter}">
+            <Input
+                v-if="filter.type === 'text'"
+                class="w-full pointer-coarse:h-10"
+                :model-value="textFilterValues[filter.key] ?? ''"
+                :placeholder="filter.label"
+                :data-testid="`table-filter-${filter.key}`"
+                @update:model-value="(value: string | number) => handleTextFilterInput(filter.key, String(value))"
+            />
+
+            <Input
+                v-else-if="filter.type === 'date'"
+                type="date"
+                class="w-full pointer-coarse:h-10"
+                :model-value="filter.value ?? ''"
+                :data-filter-key="filter.key"
+                @change="(e: Event) => handleFilterChange(filter.key, (e.target as HTMLInputElement).value)"
+            />
+
+            <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
+                <select
+                    v-if="dateRangePresets(filter).length"
+                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
+                    :value="presetSelection(filter)"
+                    :data-filter-preset="filter.key"
+                    @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
+                    <option value="..">{{ t('vue-table-builder::table.filters.any') }}</option>
+                    <option v-for="preset in dateRangePresets(filter)" :key="preset.key" :value="preset.key">
+                        {{ preset.label }}
+                    </option>
+                    <option value="custom">{{ t('vue-table-builder::table.filters.custom') }}</option>
+                </select>
+                <template v-if="showsDateRangeInputs(filter)">
+                    <Input
+                        type="date"
+                        class="w-full pointer-coarse:h-10"
+                        :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.from')}`"
+                        :model-value="dateRangeValues[filter.key]?.from ?? ''"
+                        :data-filter-key="`${filter.key}.from`"
+                        @change="(e: Event) => handleDateRangeInput(filter, 'from', (e.target as HTMLInputElement).value)"
+                    />
+                    <Input
+                        type="date"
+                        class="w-full pointer-coarse:h-10"
+                        :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.to')}`"
+                        :model-value="dateRangeValues[filter.key]?.to ?? ''"
+                        :data-filter-key="`${filter.key}.to`"
+                        @change="(e: Event) => handleDateRangeInput(filter, 'to', (e.target as HTMLInputElement).value)"
+                    />
+                </template>
+            </div>
+
+            <MultipleSelectFilter
+                v-else-if="filter.type === 'select' && filter.multiple"
+                :filter-key="filter.key"
+                :label="filter.label"
+                :summary="multipleFilterSummary(filter)"
+                :options="multipleFilterOptions(filter)"
+                :selected="selectedFilterValues(filter)"
+                @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
+                @only="(value: string) => setMultipleFilterValues(filter, [value])"
+                @clear="setMultipleFilterValues(filter, [])"
+            />
+
+            <select
+                v-else
+                class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
+                :value="filter.value || ''"
+                :data-testid="`table-filter-${filter.key}`"
+                @change="(e) => handleFilterChange(filter.key, (e.target as HTMLSelectElement).value)">
+                <option v-for="option in filterOptions(filter)" :key="option.value"
+                        :value="option.value">
+                    {{ option.label }}
+                </option>
+            </select>
+        </DefineFilterControl>
         <FilterPresets
             v-if="filterPresetPills.length"
             :label="t('vue-table-builder::table.filters.presets')"
@@ -1457,80 +1535,7 @@ useTablePolling({
                         <div v-for="(filter, index) in table.filters" :key="index" class="p-2">
                             <label class="mb-2 block text-sm font-medium capitalize">{{ filter.label }}</label>
 
-                            <Input
-                                v-if="filter.type === 'text'"
-                                class="w-full pointer-coarse:h-10"
-                                :model-value="textFilterValues[filter.key] ?? ''"
-                                :placeholder="filter.label"
-                                :data-testid="`table-filter-${filter.key}`"
-                                @update:model-value="(value: string | number) => handleTextFilterInput(filter.key, String(value))"
-                            />
-
-                            <Input
-                                v-else-if="filter.type === 'date'"
-                                type="date"
-                                class="w-full pointer-coarse:h-10"
-                                :model-value="filter.value ?? ''"
-                                :data-filter-key="filter.key"
-                                @change="(e: Event) => handleFilterChange(filter.key, (e.target as HTMLInputElement).value)"
-                            />
-
-                            <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
-                                <select
-                                    v-if="dateRangePresets(filter).length"
-                                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
-                                    :value="presetSelection(filter)"
-                                    :data-filter-preset="filter.key"
-                                    @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
-                                    <option value="..">{{ t('vue-table-builder::table.filters.any') }}</option>
-                                    <option v-for="preset in dateRangePresets(filter)" :key="preset.key" :value="preset.key">
-                                        {{ preset.label }}
-                                    </option>
-                                    <option value="custom">{{ t('vue-table-builder::table.filters.custom') }}</option>
-                                </select>
-                                <template v-if="showsDateRangeInputs(filter)">
-                                    <Input
-                                        type="date"
-                                        class="w-full pointer-coarse:h-10"
-                                        :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.from')}`"
-                                        :model-value="dateRangeValues[filter.key]?.from ?? ''"
-                                        :data-filter-key="`${filter.key}.from`"
-                                        @change="(e: Event) => handleDateRangeInput(filter, 'from', (e.target as HTMLInputElement).value)"
-                                    />
-                                    <Input
-                                        type="date"
-                                        class="w-full pointer-coarse:h-10"
-                                        :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.to')}`"
-                                        :model-value="dateRangeValues[filter.key]?.to ?? ''"
-                                        :data-filter-key="`${filter.key}.to`"
-                                        @change="(e: Event) => handleDateRangeInput(filter, 'to', (e.target as HTMLInputElement).value)"
-                                    />
-                                </template>
-                            </div>
-
-                            <MultipleSelectFilter
-                                v-else-if="filter.type === 'select' && filter.multiple"
-                                :filter-key="filter.key"
-                                :label="filter.label"
-                                :summary="multipleFilterSummary(filter)"
-                                :options="multipleFilterOptions(filter)"
-                                :selected="selectedFilterValues(filter)"
-                                @toggle="(value: string, checked: boolean) => toggleMultipleFilterValue(filter, value, checked)"
-                                @only="(value: string) => setMultipleFilterValues(filter, [value])"
-                                @clear="setMultipleFilterValues(filter, [])"
-                            />
-
-                            <select
-                                v-else
-                                class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
-                                :value="filter.value || ''"
-                                :data-testid="`table-filter-${filter.key}`"
-                                @change="(e) => handleFilterChange(filter.key, (e.target as HTMLSelectElement).value)">
-                                <option v-for="option in filterOptions(filter)" :key="option.value"
-                                        :value="option.value">
-                                    {{ option.label }}
-                                </option>
-                            </select>
+                            <ReuseFilterControl :filter="filter"/>
                         </div>
                     </DropdownMenuContent>
                 </DropdownMenu>
