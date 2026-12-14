@@ -1649,6 +1649,47 @@ describe('TableBuilder pinned filters', () => {
 
         wrapper.unmount()
     })
+    it('renders the inputs of a pinned date range filter in the toolbar, not in the dropdown', async () => {
+        const table = pinnedTable(false)
+        table.filters.push({
+            key: 'period',
+            label: 'Period',
+            options: {},
+            value: '2026-10-01..2026-10-31',
+            type: 'date_range',
+            pinned: true,
+        })
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        expect(document.querySelector<HTMLInputElement>('[data-pinned-filter="period"] [data-filter-key="period.from"]')!.value).toBe('2026-10-01')
+        expect(document.querySelector<HTMLInputElement>('[data-pinned-filter="period"] [data-filter-key="period.to"]')!.value).toBe('2026-10-31')
+
+        await wrapper.find('[data-filter-toggle]').trigger('click')
+        await flush()
+
+        expect(document.querySelectorAll('[data-filter-key="period.from"]')).toHaveLength(1)
+
+        wrapper.unmount()
+    })
+
+    it('closes the floating list of a pinned multiple select filter when the focus moves outside it', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: pinnedTable(true)}, attachTo: document.body})
+        await flush()
+
+        document.querySelector<HTMLElement>('[data-pinned-filter="status"] [data-filter-multiple="status"]')!.click()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).not.toBeNull()
+
+        document.querySelector<HTMLElement>('[data-pinned-filter="company"] select')!.focus()
+        await flush()
+
+        expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
 })
 
 describe('TableBuilder totals', () => {

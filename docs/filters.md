@@ -381,7 +381,8 @@ $table
 Every filter builder takes `pinned: true`: `selectFilter()`, `callbackFilter()`, `textFilter()`, `dateFilter()` and
 `dateRangeFilter()`. A pinned filter renders in the toolbar, after the filter button and before the search, with its
 label and the same control it has in the filter dropdown: a select, the list of checkboxes of a `multiple` filter with
-its "Only" and "Clear all" actions, a text input or date inputs. It is left out of the dropdown, and when every filter
+its "Only" and "Clear all" actions, a text input or date inputs. A pinned text filter shows no placeholder next to its
+label, and a pinned date range filter puts its preset select and date inputs on one row that wraps when needed. It is left out of the dropdown, and when every filter
 is pinned the filter button is hidden. A pinned filter applies its value the same way, through the query string or the
 HTTP transport. On narrow screens the pinned filters wrap onto their own line at full width.
 

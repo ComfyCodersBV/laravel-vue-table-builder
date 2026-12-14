@@ -5,7 +5,7 @@ All notable changes to `laravel-vue-table-builder` will be documented in this fi
 ## 1.32.0 - 2026-12-14
 * A filter with `pinned: true`, from `pinned` on the filter builders of `tranquil-tools/laravel-table-builder` 1.19, renders in the toolbar after the filter button and before the search, with its label and the same control as in the filter dropdown, such as a select, the list of checkboxes of a `multiple` filter with its "Only" and "Clear all" actions, a text input or date inputs. It applies its value through the same query string or HTTP request.
 * A pinned filter is left out of the filter dropdown. When every filter is pinned, the filter button is hidden.
-* The list of a `multiple` select filter floats over the page when the filter is pinned, instead of pushing the toolbar down. On narrow screens a pinned filter takes a line of its own.
+* The list of a `multiple` select filter floats over the page when the filter is pinned, instead of pushing the toolbar down. On narrow screens a pinned filter takes a line of its own. A pinned text filter shows no placeholder next to its label, and a pinned date range filter puts its preset select and date inputs on one row that wraps when needed.
 * `Filter` has `pinned?: boolean`. The renderer supports schema `1.16` and requires `tranquil-tools/laravel-table-builder` `^1.19`.
 
 ## 1.31.2 - 2026-12-14

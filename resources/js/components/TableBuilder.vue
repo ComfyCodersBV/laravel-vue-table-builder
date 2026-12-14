@@ -1442,7 +1442,8 @@ useTablePolling({
                 v-if="filter.type === 'text'"
                 class="w-full pointer-coarse:h-10"
                 :model-value="textFilterValues[filter.key] ?? ''"
-                :placeholder="filter.label"
+                :placeholder="inline ? undefined : filter.label"
+                :aria-label="filter.label"
                 :data-testid="`table-filter-${filter.key}`"
                 @update:model-value="(value: string | number) => handleTextFilterInput(filter.key, String(value))"
             />
@@ -1456,10 +1457,15 @@ useTablePolling({
                 @change="(e: Event) => handleFilterChange(filter.key, (e.target as HTMLInputElement).value)"
             />
 
-            <div v-else-if="filter.type === 'date_range'" class="flex flex-col gap-2">
+            <div
+                v-else-if="filter.type === 'date_range'"
+                :class="inline ? 'flex flex-wrap items-center gap-2' : 'flex flex-col gap-2'"
+                :data-filter-range="filter.key"
+            >
                 <select
                     v-if="dateRangePresets(filter).length"
-                    class="w-full rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
+                    :class="inline ? 'w-auto' : 'w-full'"
+                    class="rounded-md border border-input bg-transparent px-3 py-2 shadow-xs outline-none pointer-coarse:h-10 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-background"
                     :value="presetSelection(filter)"
                     :data-filter-preset="filter.key"
                     @change="(e) => handlePresetChange(filter, (e.target as HTMLSelectElement).value)">
@@ -1472,7 +1478,7 @@ useTablePolling({
                 <template v-if="showsDateRangeInputs(filter)">
                     <Input
                         type="date"
-                        class="w-full pointer-coarse:h-10"
+                        :class="cn('pointer-coarse:h-10', inline ? 'w-36' : 'w-full')"
                         :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.from')}`"
                         :model-value="dateRangeValues[filter.key]?.from ?? ''"
                         :data-filter-key="`${filter.key}.from`"
@@ -1480,7 +1486,7 @@ useTablePolling({
                     />
                     <Input
                         type="date"
-                        class="w-full pointer-coarse:h-10"
+                        :class="cn('pointer-coarse:h-10', inline ? 'w-36' : 'w-full')"
                         :aria-label="`${filter.label} ${t('vue-table-builder::table.filters.to')}`"
                         :model-value="dateRangeValues[filter.key]?.to ?? ''"
                         :data-filter-key="`${filter.key}.to`"
@@ -1551,7 +1557,7 @@ useTablePolling({
                     :data-pinned-filter="filter.key"
                 >
                     <span class="shrink-0 text-sm font-medium capitalize">{{ filter.label }}</span>
-                    <div class="min-w-0 flex-1 sm:w-52 sm:flex-none">
+                    <div :class="cn('min-w-0 flex-1 sm:flex-none', filter.type === 'date_range' ? 'sm:w-auto' : 'sm:w-52')">
                         <ReuseFilterControl :filter="filter" :inline="true"/>
                     </div>
                 </div>
