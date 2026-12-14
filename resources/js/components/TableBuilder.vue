@@ -1543,7 +1543,7 @@ useTablePolling({
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" class="max-h-[var(--reka-dropdown-menu-content-available-height)] w-64 overflow-auto">
-                        <div v-for="filter in dropdownFilters" :key="filter.key" class="p-2">
+                        <div v-for="(filter, index) in dropdownFilters" :key="`${filter.key}-${index}`" class="p-2">
                             <label class="mb-2 block text-sm font-medium capitalize">{{ filter.label }}</label>
 
                             <ReuseFilterControl :filter="filter" :inline="false"/>
@@ -1551,8 +1551,8 @@ useTablePolling({
                     </DropdownMenuContent>
                 </DropdownMenu>
                 <div
-                    v-for="filter in pinnedFilters"
-                    :key="filter.key"
+                    v-for="(filter, index) in pinnedFilters"
+                    :key="`${filter.key}-${index}`"
                     class="flex w-full items-center gap-2 sm:w-auto"
                     :data-pinned-filter="filter.key"
                 >
