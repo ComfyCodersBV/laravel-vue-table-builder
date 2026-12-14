@@ -39,6 +39,7 @@ export type {
     RowActionVisit,
     SearchInput,
     SelectionNoun,
+    SelectFilterPreset,
     SelectionPreset,
     TableData,
     TableLayout,

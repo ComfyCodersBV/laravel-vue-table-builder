@@ -81,6 +81,7 @@ in-memory query and refetch from `source` instead; the url is left alone. See [H
 | Toggle column visibility      | `columns[]=key` list                |
 | Change filter dropdown        | `filter[key]=value`                 |
 | Tick a multiple filter option | `filter[key]=a,b` (removed when none is ticked) |
+| Click a filter preset pill    | `filter[key]=a,b`, the values of the preset |
 | Type in search input          | `filter[key]=term` (debounced)      |
 | Change page                   | `{name}_page=N` (or `page=N`)       |
 | Change per-page               | `{name}_perPage=N` (or `perPage=N`) |

@@ -29,6 +29,7 @@ selectFilter(
     bool $noFilterOption = true,
     ?string $noFilterOptionLabel = null,
     bool $multiple = false,
+    array $presets = [],
 ): self
 ```
 
@@ -43,6 +44,7 @@ selectFilter(
 | `noFilterOption`      | `bool`         | `true`        | Show a "show all" option at the top                                |
 | `noFilterOptionLabel` | `string\|null` | `'-'`         | Label for the "show all" option                                    |
 | `multiple`            | `bool`         | `false`       | Let the user pick several values, see below                        |
+| `presets`             | `array`        | `[]`          | Quick choices of a `multiple` filter, see [Presets](#presets)      |
 
 ### Several Values
 
@@ -65,6 +67,26 @@ with `aria-expanded`, the list a `listbox` with `aria-multiselectable`.
 
 Option keys of a `multiple` filter cannot contain a comma: `tranquil-tools/laravel-table-builder` rejects them, since
 the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 1.17.
+
+### Presets
+
+A `multiple` filter takes `presets`, an ordered map of label to option values. Each preset renders as a pill in a row
+above the table toolbar. A click sets the filter to exactly those values, through the same query string or HTTP
+request as ticking options, so the page resets and the url is replaced. The pill whose values equal the current
+selection, in any order, is highlighted. When more than one filter of the table has presets, each pill starts with the
+label of its filter, such as "Status: Action needed".
+
+```php
+$table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
+    'Action needed' => [7, 5, 6],
+    'All open' => [1, 2, 3],
+]);
+```
+
+A preset needs a label and at least one value, and every value must be one of the option keys.
+`tranquil-tools/laravel-table-builder` throws an `InvalidArgumentException` for anything else, and for presets on a
+filter without `multiple: true`, so a typo fails where the table is defined. Duplicate values are dropped. Requires
+`tranquil-tools/laravel-table-builder` 1.18.
 
 ## Text Filter
 
@@ -125,6 +147,7 @@ callbackFilter(
     bool $noFilterOption = true,
     ?string $noFilterOptionLabel = null,
     bool $multiple = false,
+    array $presets = [],
 ): self
 ```
 
@@ -134,7 +157,7 @@ The `$callback` receives:
 2. `$value` - the selected option value, comma separated for a `multiple` filter
 3. `$values` - for a `multiple` filter only, the selected values that are among the options, as a list
 
-With `multiple: true` it renders like a [multiple select filter](#several-values).
+With `multiple: true` it renders like a [multiple select filter](#several-values) and takes [presets](#presets) too.
 
 ## Date Filter
 

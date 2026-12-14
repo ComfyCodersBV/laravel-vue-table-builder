@@ -1416,6 +1416,84 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    function presetStatusTable(value: string | null): TableData {
+        const table = statusTable(value)
+        table.filters[0].presets = [
+            {label: 'Active', values: ['in_progress', 'open']},
+            {label: 'Done', values: ['closed']},
+        ]
+
+        return table
+    }
+
+    function presetPills(): HTMLElement[] {
+        return Array.from(document.querySelectorAll<HTMLElement>('[data-filter-preset-pill]'))
+    }
+
+    it('highlights the preset whose values equal the selection in any order', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,in_progress')}, attachTo: document.body})
+        await flush()
+
+        expect(presetPills().map((pill) => pill.textContent?.trim())).toEqual(['Active', 'Done'])
+        expect(presetPills().map((pill) => pill.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+
+        await wrapper.setProps({table: presetStatusTable('open,in_progress,closed')})
+
+        expect(presetPills().map((pill) => pill.getAttribute('aria-pressed'))).toEqual(['false', 'false'])
+
+        wrapper.unmount()
+    })
+
+    it('sets the filter to exactly the values of a clicked preset and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3&lines_filter[status]=open')
+
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open')}, attachTo: document.body})
+        await flush()
+
+        presetPills()[0].click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('open,in_progress')
+        expect(visitedQuery().has('lines_page')).toBe(false)
+        expect(vi.mocked(router.get).mock.calls.at(-1)![2]).toMatchObject({replace: true})
+        expect(presetPills()[0].getAttribute('aria-pressed')).toBe('true')
+
+        wrapper.unmount()
+    })
+
+    it('applies a preset over http', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const wrapper = mount(TableBuilder, {
+            props: {table: presetStatusTable(null), transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        presetPills()[1].click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).toEqual({status: 'closed'})
+
+        wrapper.unmount()
+    })
+
+    it('prefixes the presets with the filter label when several filters have presets', async () => {
+        const table = presetStatusTable(null)
+        table.filters.push({
+            ...table.filters[0],
+            key: 'priority',
+            label: 'Priority',
+            presets: [{label: 'Active', values: ['open']}],
+        })
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        expect(presetPills().map((pill) => pill.textContent?.trim())).toEqual(['Status: Active', 'Status: Done', 'Priority: Active'])
+
+        wrapper.unmount()
+    })
+
     it('keeps a select filter without multiple as a native select', async () => {
         const table = tableData()
         table.filters = [{key: 'company', label: 'Company', options: {'': 'All', 1: 'Company A', 2: 'Company B'}, value: '1', type: 'select'}]

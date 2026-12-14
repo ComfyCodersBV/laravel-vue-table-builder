@@ -228,6 +228,10 @@ See the reordering section of [docs/vue-component.md](docs/vue-component.md).
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true);   // ?filter[status]=open,in_progress
+$table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
+    'Action needed' => [7, 5, 6],   // a pill above the toolbar that sets exactly these values
+    'All open' => [1, 2, 3],
+]);
 ```
 
 ### Date Filters
