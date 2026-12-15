@@ -46,7 +46,8 @@ The component renders all of the following automatically based on what the PHP b
 |-------------------------------------|-------------------------------------------|
 | Column headers with sort indicators | columns exist                             |
 | Column visibility dropdown          | any column has `can_be_hidden: true` and `columnToggle` is not `false` |
-| Filter dropdowns                    | a filter is not pinned                    |
+| Filter dropdowns                    | a filter is not pinned and not a toggle   |
+| Segmented groups in the toolbar     | a filter has `toggle: true`, or a `multiple` select filter has presets |
 | Filters in the toolbar              | a filter has `pinned: true`               |
 | Search inputs                       | searchInputs map is non-empty             |
 | Pagination controls                 | `pagination` object is present            |
@@ -83,8 +84,8 @@ in-memory query and refetch from `source` instead; the url is left alone. See [H
 | Change filter dropdown        | `filter[key]=value`                 |
 | Tick a multiple filter option | `filter[key]=a,b` (removed when none is ticked) |
 | Only, or clear all, in a multiple filter | `filter[key]=a`, or removed |
-| Click a filter preset pill    | `filter[key]=a,b`, the values of the preset |
-| Choose in an "Only …" select  | `filter[key]=a`, just that value |
+| Click a filter preset segment | `filter[key]=a,b`, the values of the preset |
+| Click a toggle filter segment | `filter[key]=a`, the value of the segment |
 | Type in search input          | `filter[key]=term` (debounced)      |
 | Change page                   | `{name}_page=N` (or `page=N`)       |
 | Change per-page               | `{name}_perPage=N` (or `perPage=N`) |

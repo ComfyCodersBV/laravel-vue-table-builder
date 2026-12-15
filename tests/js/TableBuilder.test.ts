@@ -3,7 +3,6 @@ import {router} from '@inertiajs/vue3'
 import {mount} from '@vue/test-utils'
 import {defineComponent, h} from 'vue'
 import TableBuilder from '../../resources/js/components/TableBuilder.vue'
-import {Select} from '../../resources/js/components/ui/select'
 import {registerConfirmHandler} from '../../resources/js/lib/confirm-handler'
 import {registerRowActionIcons} from '../../resources/js/lib/row-action-icons'
 import type {Column, RowAction, TableData} from '../../resources/js/types/table-builder'
@@ -1481,8 +1480,22 @@ describe('TableBuilder date filters', () => {
     }
 
     function presetPills(): HTMLElement[] {
-        return Array.from(document.querySelectorAll<HTMLElement>('[data-filter-preset-pill]'))
+        return Array.from(document.querySelectorAll<HTMLElement>('[data-filter-segments="presets"] [data-filter-segment]'))
     }
+
+    it('renders the presets as a segmented group in the toolbar, before the filter button', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable(null)}, attachTo: document.body})
+        await flush()
+
+        const group = document.querySelector<HTMLElement>('[data-filter-segments="presets"]')!
+
+        expect(group.getAttribute('role')).toBe('group')
+        expect(group.closest('[data-search-placement]')).not.toBeNull()
+        expect(group.compareDocumentPosition(document.querySelector('[data-filter-toggle]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(document.querySelector('[data-filter-only-select]')).toBeNull()
+
+        wrapper.unmount()
+    })
 
     it('highlights the preset whose values equal the selection in any order', async () => {
         const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,in_progress')}, attachTo: document.body})
@@ -1527,58 +1540,6 @@ describe('TableBuilder date filters', () => {
         await flush()
 
         expect(fetcher.mock.calls.at(-1)![0].filters).toEqual({status: 'closed'})
-
-        wrapper.unmount()
-    })
-
-    function onlySelect(): HTMLElement | null {
-        return document.querySelector<HTMLElement>('[data-filter-only-select="status"]')
-    }
-
-    it('offers an only select next to the presets of a multiple filter only', async () => {
-        const withPresets = mount(TableBuilder, {props: {table: presetStatusTable(null)}, attachTo: document.body})
-        await flush()
-
-        expect(onlySelect()).not.toBeNull()
-        expect(onlySelect()!.closest('[data-filter-presets]')).not.toBeNull()
-
-        withPresets.unmount()
-
-        const withoutPresets = mount(TableBuilder, {props: {table: statusTable(null)}, attachTo: document.body})
-        await flush()
-
-        expect(onlySelect()).toBeNull()
-
-        withoutPresets.unmount()
-    })
-
-    it('shows the placeholder unless exactly one value is selected', async () => {
-        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,closed')}, attachTo: document.body})
-        await flush()
-
-        expect(onlySelect()!.textContent!.trim()).toBe('only_option…')
-        expect(onlySelect()!.hasAttribute('data-active')).toBe(false)
-
-        await wrapper.setProps({table: presetStatusTable('closed')})
-        await flush()
-
-        expect(onlySelect()!.textContent!.trim()).toBe('Closed')
-        expect(onlySelect()!.getAttribute('data-active')).toBe('true')
-
-        wrapper.unmount()
-    })
-
-    it('sets the filter to the one chosen value and resets the page', async () => {
-        window.history.replaceState({}, '', '/lines?lines_page=3&lines_filter[status]=open,closed')
-
-        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,closed')}, attachTo: document.body})
-        await flush()
-
-        wrapper.findComponent(Select).vm.$emit('update:modelValue', 'in_progress')
-        await flush()
-
-        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
-        expect(visitedQuery().has('lines_page')).toBe(false)
 
         wrapper.unmount()
     })
@@ -1740,6 +1701,139 @@ describe('TableBuilder pinned filters', () => {
         await flush()
 
         expect(document.querySelector('[data-filter-options="status"]')).toBeNull()
+
+        wrapper.unmount()
+    })
+})
+
+describe('TableBuilder toggle filters', () => {
+    beforeEach(() => {
+        vi.mocked(router.get).mockClear()
+        window.history.replaceState({}, '', '/lines')
+    })
+
+    function visitedQuery(): URLSearchParams {
+        const url = vi.mocked(router.get).mock.calls.at(-1)![0] as string
+
+        return new URLSearchParams(url.split('?')[1])
+    }
+
+    function toggleTable(scope: string, period: string = 'month'): TableData {
+        const table = tableData()
+        table.filters = [
+            {
+                key: 'company',
+                label: 'Company',
+                options: {'': 'All', 1: 'Company A'},
+                value: null,
+                type: 'select',
+            },
+            {
+                key: 'scope',
+                label: 'Scope',
+                options: {mine: 'Mine', all: 'Everyone'},
+                value: scope,
+                type: 'select',
+                toggle: true,
+            },
+            {
+                key: 'period',
+                label: 'Period',
+                options: {week: 'Week', month: 'Month'},
+                value: period,
+                type: 'select',
+                toggle: true,
+            },
+        ]
+
+        return table
+    }
+
+    function segments(key: string): HTMLButtonElement[] {
+        return Array.from(document.querySelectorAll<HTMLButtonElement>(`[data-filter-segments="${key}"] [data-filter-segment]`))
+    }
+
+    it('renders one segmented group per toggle filter, in order, before the filter button', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: toggleTable('mine')}, attachTo: document.body})
+        await flush()
+
+        const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-filter-segments]'))
+
+        expect(groups.map((group) => group.getAttribute('data-filter-segments'))).toEqual(['scope', 'period'])
+        expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual(['Scope', 'Period'])
+        expect(groups.every((group) => group.getAttribute('role') === 'group')).toBe(true)
+        expect(groups[1].compareDocumentPosition(document.querySelector('[data-filter-toggle]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+        expect(segments('scope').map((segment) => segment.textContent?.trim())).toEqual(['Mine', 'Everyone'])
+        expect(segments('scope').map((segment) => segment.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+        expect(segments('period').map((segment) => segment.getAttribute('aria-pressed'))).toEqual(['false', 'true'])
+
+        wrapper.unmount()
+    })
+
+    it('leaves toggle filters out of the filter dropdown and hides the button when only toggles remain', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: toggleTable('mine')}, attachTo: document.body})
+        await flush()
+
+        await wrapper.find('[data-filter-toggle]').trigger('click')
+        await flush()
+
+        expect(document.querySelector('[role="menu"] [data-testid="table-filter-company"]')).not.toBeNull()
+        expect(document.querySelector('[role="menu"] [data-testid="table-filter-scope"]')).toBeNull()
+
+        wrapper.unmount()
+
+        const table = toggleTable('mine')
+        table.filters = table.filters.filter((filter) => filter.toggle)
+
+        const onlyToggles = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        expect(document.querySelector('[data-filter-toggle]')).toBeNull()
+        expect(segments('scope')).toHaveLength(2)
+
+        onlyToggles.unmount()
+    })
+
+    it('applies a clicked segment through the query string and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3')
+
+        const wrapper = mount(TableBuilder, {props: {table: toggleTable('mine')}, attachTo: document.body})
+        await flush()
+
+        segments('scope')[1].click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[scope]')).toBe('all')
+        expect(visitedQuery().has('lines_page')).toBe(false)
+        expect(vi.mocked(router.get).mock.calls.at(-1)![2]).toMatchObject({replace: true})
+
+        wrapper.unmount()
+    })
+
+    it('does nothing on a click on the active segment', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: toggleTable('mine')}, attachTo: document.body})
+        await flush()
+
+        segments('scope')[0].click()
+        await flush()
+
+        expect(vi.mocked(router.get)).not.toHaveBeenCalled()
+
+        wrapper.unmount()
+    })
+
+    it('applies a toggle over http', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const wrapper = mount(TableBuilder, {
+            props: {table: toggleTable('mine'), transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        segments('period')[0].click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).toMatchObject({period: 'week'})
 
         wrapper.unmount()
     })
@@ -2510,18 +2604,28 @@ describe('TableBuilder loading state', () => {
 
         resolve(rows)
     })
-    it('disables the filter preset pills and the only select while a request is running', async () => {
+    it('disables the preset and toggle segments while a request is running', async () => {
         let resolve: (value: unknown) => void = () => {}
         const table = {...tableData(), data: []}
-        table.filters = [{
-            key: 'status',
-            label: 'Status',
-            options: {open: 'Open', closed: 'Closed'},
-            value: null,
-            type: 'select',
-            multiple: true,
-            presets: [{label: 'Done', values: ['closed']}],
-        }]
+        table.filters = [
+            {
+                key: 'status',
+                label: 'Status',
+                options: {open: 'Open', closed: 'Closed'},
+                value: null,
+                type: 'select',
+                multiple: true,
+                presets: [{label: 'Done', values: ['closed']}],
+            },
+            {
+                key: 'scope',
+                label: 'Scope',
+                options: {mine: 'Mine', all: 'All'},
+                value: 'mine',
+                type: 'select',
+                toggle: true,
+            },
+        ]
         const fetcher = vi.fn(() => new Promise((done) => {
             resolve = done
         }))
@@ -2530,14 +2634,15 @@ describe('TableBuilder loading state', () => {
 
         await new Promise((done) => setTimeout(done))
 
-        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(true)
-        expect(wrapper.find<HTMLButtonElement>('[data-filter-only-select]').element.disabled).toBe(true)
+        const segments = (): HTMLButtonElement[] => wrapper.findAll<HTMLButtonElement>('[data-filter-segment]').map((segment) => segment.element)
+
+        expect(segments()).toHaveLength(3)
+        expect(segments().every((segment) => segment.disabled)).toBe(true)
 
         resolve({data: [], pagination: null})
         await new Promise((done) => setTimeout(done))
 
-        expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(false)
-        expect(wrapper.find<HTMLButtonElement>('[data-filter-only-select]').element.disabled).toBe(false)
+        expect(segments().every((segment) => !segment.disabled)).toBe(true)
     })
 })
 

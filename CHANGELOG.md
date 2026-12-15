@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.33.0 - 2026-12-15
+* A filter with `toggle: true`, from `toggleFilter()` in `tranquil-tools/laravel-table-builder` 1.20, renders as a segmented group at the start of the toolbar, before the filter button: a light grey track with a button per option, the active one white with a light shadow and bold. The group has `role="group"` and the filter label as `aria-label`, each button `aria-pressed`. A toggle filter is never in the filter dropdown.
+* A click on a segment applies its value through the same query string or HTTP request as other filters, so the page resets and the url is replaced. A click on the active segment changes nothing. The segments are disabled while the table loads. Several toggle filters each get their own group, in the order they are defined.
+* The presets of a `multiple` select filter move from the row above the toolbar into the toolbar, as a segmented group in the same style, with the same highlight rule, `aria-pressed` and filter label prefix. The row above the toolbar is gone.
+* The "Only <filter label>…" select added in 1.32.0 is removed. The "Only" action per option in the list of the filter stays. The internal `ui/select` components and the internal type `FilterOnlySelect` are removed, as nothing else uses them.
+* On narrow screens the toolbar wraps and each segmented group takes a line of its own.
+* `Filter` has `toggle?: boolean`. New internal type `FilterSegment`. The renderer supports schema `1.17` and requires `tranquil-tools/laravel-table-builder` `^1.20`.
+
 ## 1.32.0 - 2026-12-15
 * Next to the preset pills, every `multiple` select filter with presets gets a select "Only <filter label>…" with the options of the filter. Choosing an option sets the filter to just that value, replacing the selection, through the same query string or HTTP request, so the page resets and the url is replaced.
 * While exactly one value of that filter is selected, the select shows it with a blue border, like an active pill. Otherwise it shows its placeholder, built from the existing `filters.only_option` translation, so no new release of `tranquil-tools/laravel-table-builder` is needed.

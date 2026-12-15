@@ -75,18 +75,14 @@ the comma separates the values. Requires `tranquil-tools/laravel-table-builder` 
 
 ### Presets
 
-A `multiple` filter takes `presets`, an ordered map of label to option values. Each preset renders as a pill in a row
-above the table toolbar. A click sets the filter to exactly those values, through the same query string or HTTP
-request as ticking options, so the page resets and the url is replaced. The pill whose values equal the current
-selection, in any order, is highlighted, and a click on it changes nothing. The pills are disabled while the table
-loads. When more than one filter of the table has presets, each pill starts with the
-label of its filter, such as "Status: Action needed".
-
-Next to the pills, each filter with presets gets a select "Only Status…" with the options of the filter. Choosing an
-option sets the filter to just that value, replacing the selection, through the same query string or HTTP request, so
-the page resets too. While exactly one value is selected the select shows it with a blue border; otherwise it shows
-its placeholder, built from the `filters.only_option` translation. It is disabled while the table loads and works with
-the keyboard like any select. The full filter stays in the filter dropdown.
+A `multiple` filter takes `presets`, an ordered map of label to option values. The presets render as a segmented group
+at the start of the table toolbar, before the filter button, in the same style as a [toggle filter](#toggle-filters). A
+click on a segment sets the filter to exactly those values, through the same query string or HTTP request as ticking
+options, so the page resets and the url is replaced. The segment whose values equal the current selection, in any
+order, is active, with `aria-pressed="true"`, and a click on it changes nothing. When the selection matches no preset,
+no segment is active. The segments are disabled while the table loads. When more than one filter of the table has
+presets, each segment starts with the label of its filter, such as "Status: Action needed". To pick a single value,
+use the "Only" action in the list of the filter, which stays in the filter dropdown.
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
@@ -399,6 +395,26 @@ $table
 ```
 
 Requires `tranquil-tools/laravel-table-builder` 1.19.
+
+## Toggle Filters
+
+`toggleFilter()` offers a choice between a few options of which exactly one is always active, such as "Mine" and
+"Everyone". It renders as a segmented group at the start of the toolbar, before the filter button: a light grey track
+with a button per option, the active one white and bold. The group has `role="group"` and the filter label as its
+`aria-label`, and each button has `aria-pressed`. A toggle filter is never in the filter dropdown.
+
+```php
+$table->toggleFilter('scope', ['mine' => 'Mine', 'all' => 'Everyone'], function (Builder $query, string $value) {
+    $query->when($value === 'mine', fn (Builder $query) => $query->whereBelongsTo(auth()->user()));
+}, defaultValue: 'mine');
+```
+
+A click on another option applies it through the same query string or HTTP request as other filters, so the page
+resets and the url is replaced. A click on the active option changes nothing. The buttons are disabled while the table
+loads. Several toggle filters each get their own group, in the order they are defined. On narrow screens the toolbar
+wraps and each group takes a line of its own.
+
+Requires `tranquil-tools/laravel-table-builder` 1.20.
 
 ## Checking Filter State
 

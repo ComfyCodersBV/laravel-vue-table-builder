@@ -46,19 +46,15 @@ export interface SelectFilterPreset {
     values: string[]
 }
 
-export interface FilterPresetPill {
+export interface FilterSegment {
     id: string
-    filterKey: string
     label: string
-    values: string[]
     active: boolean
 }
 
-export interface FilterOnlySelect {
+export interface FilterPresetPill extends FilterSegment {
     filterKey: string
-    placeholder: string
-    options: FilterOption[]
-    value?: string
+    values: string[]
 }
 
 export interface FilterOption {
@@ -76,6 +72,7 @@ export interface Filter {
     presets?: DateRangePreset[] | SelectFilterPreset[]
     multiple?: boolean
     pinned?: boolean
+    toggle?: boolean
 }
 
 export interface SearchInput {

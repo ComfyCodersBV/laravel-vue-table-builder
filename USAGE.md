@@ -229,7 +229,7 @@ See the reordering section of [docs/vue-component.md](docs/vue-component.md).
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true);   // ?filter[status]=open,in_progress
 $table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
-    'Action needed' => [7, 5, 6],   // a pill above the toolbar that sets exactly these values
+    'Action needed' => [7, 5, 6],   // a segment in the toolbar that sets exactly these values
     'All open' => [1, 2, 3],
 ]);
 ```
@@ -238,6 +238,12 @@ $table->selectFilter('status', TicketStatus::options(), multiple: true, presets:
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true, pinned: true);   // in the toolbar, not in the filter dropdown
+```
+
+### Toggle Filters
+
+```php
+$table->toggleFilter('scope', ['mine' => 'Mine', 'all' => 'Everyone'], $callback, defaultValue: 'mine');   // a segmented group at the start of the toolbar
 ```
 
 ### Date Filters

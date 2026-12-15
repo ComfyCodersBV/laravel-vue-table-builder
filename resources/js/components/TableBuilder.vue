@@ -15,7 +15,7 @@ import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
-import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOnlySelect, FilterOption, FilterPresetPill, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
+import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
@@ -28,7 +28,7 @@ import TablePagination from './TablePagination.vue'
 import RowActionButtons from './RowActionButtons.vue'
 import SelectAllMenu from './SelectAllMenu.vue'
 import MultipleSelectFilter from './MultipleSelectFilter.vue'
-import FilterPresets from './FilterPresets.vue'
+import FilterSegments from './FilterSegments.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -726,9 +726,9 @@ function setMultipleFilterValues(filter: Filter, values: string[]): void {
     applyFilter(filter.key, next.join(','), () => finishMultipleFilterRequest(filter.key))
 }
 
-const dropdownFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => !filter.pinned))
+const dropdownFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => !filter.pinned && !filter.toggle))
 
-const pinnedFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => filter.pinned))
+const pinnedFilters = computed<Filter[]>(() => Object.values(table.value.filters ?? {}).filter((filter) => filter.pinned && !filter.toggle))
 
 function dateRangePresets(filter: Filter): DateRangePreset[] {
     return filter.type === 'date_range' ? (filter.presets ?? []) as DateRangePreset[] : []
@@ -758,28 +758,24 @@ const filterPresetPills = computed<FilterPresetPill[]>(() => {
     })))
 })
 
-const filterOnlySelects = computed<FilterOnlySelect[]>(() => (table.value.filters ?? [])
-    .filter((filter) => selectFilterPresets(filter).length > 0)
-    .map((filter) => {
-        const options = multipleFilterOptions(filter)
-        const selected = selectedFilterValues(filter).filter((value) => options.some((option) => option.value === value))
+const toggleFilters = computed<Filter[]>(() => (table.value.filters ?? []).filter((filter) => filter.toggle))
 
-        return {
-            filterKey: filter.key,
-            placeholder: `${t('vue-table-builder::table.filters.only_option', {label: filter.label})}…`,
-            options,
-            value: selected.length === 1 ? selected[0] : undefined,
-        }
+function toggleSegments(filter: Filter): FilterSegment[] {
+    const value = String(filter.value ?? '')
+
+    return multipleFilterOptions(filter).map((option) => ({
+        id: option.value,
+        label: option.label,
+        active: option.value === value,
     }))
+}
 
-function applyOnlyValue(filterKey: string, value: string): void {
-    const filter = (table.value.filters ?? []).find((candidate) => candidate.key === filterKey)
-
-    if (!filter || value === '') {
+function applyToggleValue(filter: Filter, segment: FilterSegment): void {
+    if (segment.active) {
         return
     }
 
-    setMultipleFilterValues(filter, [value])
+    applyFilter(filter.key, segment.id)
 }
 
 function applyFilterPreset(preset: FilterPresetPill): void {
@@ -1544,15 +1540,6 @@ useTablePolling({
                 </option>
             </select>
         </DefineFilterControl>
-        <FilterPresets
-            v-if="filterPresetPills.length"
-            :label="t('vue-table-builder::table.filters.presets')"
-            :presets="filterPresetPills"
-            :only-selects="filterOnlySelects"
-            :disabled="loading"
-            @apply="applyFilterPreset"
-            @only="applyOnlyValue"
-        />
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">
             <div v-if="searchAbove" class="relative basis-full" data-table-search-wrapper>
                 <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
@@ -1560,6 +1547,23 @@ useTablePolling({
                        class="pl-8 pointer-coarse:h-10"/>
             </div>
             <div class="flex flex-1 flex-wrap items-center gap-2">
+                <FilterSegments
+                    v-for="(filter, index) in toggleFilters"
+                    :key="`${filter.key}-${index}`"
+                    :label="filter.label"
+                    :name="filter.key"
+                    :segments="toggleSegments(filter)"
+                    :disabled="loading"
+                    @select="(segment: FilterSegment) => applyToggleValue(filter, segment)"
+                />
+                <FilterSegments
+                    v-if="filterPresetPills.length"
+                    :label="t('vue-table-builder::table.filters.presets')"
+                    name="presets"
+                    :segments="filterPresetPills"
+                    :disabled="loading"
+                    @select="applyFilterPreset"
+                />
                 <!-- Filter dropdown -->
                 <DropdownMenu v-if="dropdownFilters.length > 0"
                               v-model:open="filterDropdownOpen">
