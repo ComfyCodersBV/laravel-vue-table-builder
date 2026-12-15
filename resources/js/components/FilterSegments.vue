@@ -26,7 +26,7 @@ const emit = defineEmits<{
             :key="segment.id"
             type="button"
             :class="cn(
-                'h-full flex-1 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 sm:flex-none',
+                'h-full flex-1 whitespace-nowrap rounded-[6px] px-3 text-sm transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 sm:flex-none',
                 segment.active
                     ? 'bg-white font-semibold text-foreground shadow-sm dark:bg-slate-950'
                     : 'text-muted-foreground hover:text-foreground',

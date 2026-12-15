@@ -758,6 +758,19 @@ describe('TableBuilder empty state', () => {
         expect(wrapper.find('[data-empty-state]').text()).toBe('No lines match')
     })
 
+    it('does not count the always active value of a toggle filter as filtered', () => {
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: emptyTable({
+                    filters: [{key: 'scope', label: 'Scope', options: {mine: 'Mine', all: 'Everyone'}, value: 'mine', type: 'select', toggle: true}],
+                    emptyState: {title: 'No lines yet', filteredTitle: 'No lines match'},
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-empty-state]').text()).toBe('No lines yet')
+    })
+
     it('lets the prop override the server texts', () => {
         const wrapper = mount(TableBuilder, {
             props: {table: emptyTable({emptyState: {title: 'Server'}}), emptyState: {title: 'Prop'}},

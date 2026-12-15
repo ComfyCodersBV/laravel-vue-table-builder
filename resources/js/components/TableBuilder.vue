@@ -487,7 +487,7 @@ async function runRowAction(action: RowAction, event?: MouseEvent): Promise<void
 }
 
 const isFiltered = computed(() =>
-    (table.value.filters ?? []).some((filter) => Boolean(filter.value) && filter.value !== '..')
+    (table.value.filters ?? []).some((filter) => !filter.toggle && Boolean(filter.value) && filter.value !== '..')
     || Object.values(table.value.searchInputs ?? {}).some((searchInput) => Boolean(searchInput?.value))
 )
 

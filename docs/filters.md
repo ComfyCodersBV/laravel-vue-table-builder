@@ -401,7 +401,8 @@ Requires `tranquil-tools/laravel-table-builder` 1.19.
 `toggleFilter()` offers a choice between a few options of which exactly one is always active, such as "Mine" and
 "Everyone". It renders as a segmented group at the start of the toolbar, before the filter button: a light grey track
 with a button per option, the active one white and bold. The group has `role="group"` and the filter label as its
-`aria-label`, and each button has `aria-pressed`. A toggle filter is never in the filter dropdown.
+`aria-label`, and each button has `aria-pressed`. A toggle filter is never in the filter dropdown, and its value does
+not count as an active filter for the [empty state](empty-state.md).
 
 ```php
 $table->toggleFilter('scope', ['mine' => 'Mine', 'all' => 'Everyone'], function (Builder $query, string $value) {

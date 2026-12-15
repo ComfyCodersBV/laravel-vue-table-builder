@@ -13,7 +13,8 @@ $table->emptyState(
 ```
 
 The filtered texts are shown while a search or a filter has a value, which includes a filter with a
-default value. Without them the table falls back to `title` and `description`.
+default value, but not a toggle filter, whose value is always set. Without them the table falls back to `title` and
+`description`.
 
 ## From Vue
 
