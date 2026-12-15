@@ -82,6 +82,12 @@ selection, in any order, is highlighted, and a click on it changes nothing. The 
 loads. When more than one filter of the table has presets, each pill starts with the
 label of its filter, such as "Status: Action needed".
 
+Next to the pills, each filter with presets gets a select "Only Status…" with the options of the filter. Choosing an
+option sets the filter to just that value, replacing the selection, through the same query string or HTTP request, so
+the page resets too. While exactly one value is selected the select shows it with a blue border; otherwise it shows
+its placeholder, built from the `filters.only_option` translation. It is disabled while the table loads and works with
+the keyboard like any select. The full filter stays in the filter dropdown.
+
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [
     'Action needed' => [7, 5, 6],

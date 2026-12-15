@@ -54,6 +54,13 @@ export interface FilterPresetPill {
     active: boolean
 }
 
+export interface FilterOnlySelect {
+    filterKey: string
+    placeholder: string
+    options: FilterOption[]
+    value?: string
+}
+
 export interface FilterOption {
     value: string
     label: string

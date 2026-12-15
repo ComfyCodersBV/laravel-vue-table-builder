@@ -3,6 +3,7 @@ import {router} from '@inertiajs/vue3'
 import {mount} from '@vue/test-utils'
 import {defineComponent, h} from 'vue'
 import TableBuilder from '../../resources/js/components/TableBuilder.vue'
+import {Select} from '../../resources/js/components/ui/select'
 import {registerConfirmHandler} from '../../resources/js/lib/confirm-handler'
 import {registerRowActionIcons} from '../../resources/js/lib/row-action-icons'
 import type {Column, RowAction, TableData} from '../../resources/js/types/table-builder'
@@ -1530,6 +1531,58 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    function onlySelect(): HTMLElement | null {
+        return document.querySelector<HTMLElement>('[data-filter-only-select="status"]')
+    }
+
+    it('offers an only select next to the presets of a multiple filter only', async () => {
+        const withPresets = mount(TableBuilder, {props: {table: presetStatusTable(null)}, attachTo: document.body})
+        await flush()
+
+        expect(onlySelect()).not.toBeNull()
+        expect(onlySelect()!.closest('[data-filter-presets]')).not.toBeNull()
+
+        withPresets.unmount()
+
+        const withoutPresets = mount(TableBuilder, {props: {table: statusTable(null)}, attachTo: document.body})
+        await flush()
+
+        expect(onlySelect()).toBeNull()
+
+        withoutPresets.unmount()
+    })
+
+    it('shows the placeholder unless exactly one value is selected', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,closed')}, attachTo: document.body})
+        await flush()
+
+        expect(onlySelect()!.textContent!.trim()).toBe('only_option…')
+        expect(onlySelect()!.hasAttribute('data-active')).toBe(false)
+
+        await wrapper.setProps({table: presetStatusTable('closed')})
+        await flush()
+
+        expect(onlySelect()!.textContent!.trim()).toBe('Closed')
+        expect(onlySelect()!.getAttribute('data-active')).toBe('true')
+
+        wrapper.unmount()
+    })
+
+    it('sets the filter to the one chosen value and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3&lines_filter[status]=open,closed')
+
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,closed')}, attachTo: document.body})
+        await flush()
+
+        wrapper.findComponent(Select).vm.$emit('update:modelValue', 'in_progress')
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[status]')).toBe('in_progress')
+        expect(visitedQuery().has('lines_page')).toBe(false)
+
+        wrapper.unmount()
+    })
+
     it('prefixes the presets with the filter label when several filters have presets', async () => {
         const table = presetStatusTable(null)
         table.filters.push({
@@ -2457,7 +2510,7 @@ describe('TableBuilder loading state', () => {
 
         resolve(rows)
     })
-    it('disables the filter preset pills while a request is running', async () => {
+    it('disables the filter preset pills and the only select while a request is running', async () => {
         let resolve: (value: unknown) => void = () => {}
         const table = {...tableData(), data: []}
         table.filters = [{
@@ -2478,11 +2531,13 @@ describe('TableBuilder loading state', () => {
         await new Promise((done) => setTimeout(done))
 
         expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(true)
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-only-select]').element.disabled).toBe(true)
 
         resolve({data: [], pagination: null})
         await new Promise((done) => setTimeout(done))
 
         expect(wrapper.find<HTMLButtonElement>('[data-filter-preset-pill]').element.disabled).toBe(false)
+        expect(wrapper.find<HTMLButtonElement>('[data-filter-only-select]').element.disabled).toBe(false)
     })
 })
 

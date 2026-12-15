@@ -15,7 +15,7 @@ import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
-import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
+import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOnlySelect, FilterOption, FilterPresetPill, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
@@ -757,6 +757,30 @@ const filterPresetPills = computed<FilterPresetPill[]>(() => {
         active: hasSameValues(selectedFilterValues(filter), preset.values),
     })))
 })
+
+const filterOnlySelects = computed<FilterOnlySelect[]>(() => (table.value.filters ?? [])
+    .filter((filter) => selectFilterPresets(filter).length > 0)
+    .map((filter) => {
+        const options = multipleFilterOptions(filter)
+        const selected = selectedFilterValues(filter).filter((value) => options.some((option) => option.value === value))
+
+        return {
+            filterKey: filter.key,
+            placeholder: `${t('vue-table-builder::table.filters.only_option', {label: filter.label})}…`,
+            options,
+            value: selected.length === 1 ? selected[0] : undefined,
+        }
+    }))
+
+function applyOnlyValue(filterKey: string, value: string): void {
+    const filter = (table.value.filters ?? []).find((candidate) => candidate.key === filterKey)
+
+    if (!filter || value === '') {
+        return
+    }
+
+    setMultipleFilterValues(filter, [value])
+}
 
 function applyFilterPreset(preset: FilterPresetPill): void {
     const filter = (table.value.filters ?? []).find((candidate) => candidate.key === preset.filterKey)
@@ -1524,8 +1548,10 @@ useTablePolling({
             v-if="filterPresetPills.length"
             :label="t('vue-table-builder::table.filters.presets')"
             :presets="filterPresetPills"
+            :only-selects="filterOnlySelects"
             :disabled="loading"
             @apply="applyFilterPreset"
+            @only="applyOnlyValue"
         />
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">
             <div v-if="searchAbove" class="relative basis-full" data-table-search-wrapper>
