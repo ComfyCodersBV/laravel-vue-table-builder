@@ -415,7 +415,11 @@ resets and the url is replaced. A click on the active option changes nothing. Th
 loads. Several toggle filters each get their own group, in the order they are defined. On narrow screens the toolbar
 wraps and each group takes a line of its own.
 
-Requires `tranquil-tools/laravel-table-builder` 1.20.
+When the payload carries `defaultValue`, choosing the default option removes the filter from the query string instead
+of setting it, so the url stays clean. Over HTTP the filter is sent as absent. The default option stays highlighted.
+Without `defaultValue` the chosen value is always set.
+
+Requires `tranquil-tools/laravel-table-builder` 1.20.1.
 
 ## Checking Filter State
 

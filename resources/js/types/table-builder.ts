@@ -73,6 +73,7 @@ export interface Filter {
     multiple?: boolean
     pinned?: boolean
     toggle?: boolean
+    defaultValue?: string
 }
 
 export interface SearchInput {

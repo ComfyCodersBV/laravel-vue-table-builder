@@ -197,6 +197,7 @@ interface Filter {
     presets?: DateRangePreset[] | SelectFilterPreset[]   // DateRangePreset on a date_range filter, SelectFilterPreset on a multiple select filter
     pinned?: boolean   // rendered in the toolbar instead of the filter dropdown
     toggle?: boolean   // a select filter rendered as a segmented group at the start of the toolbar, one option always active
+    defaultValue?: string   // on a toggle filter: choosing this option removes the filter from the query string
 }
 ```
 

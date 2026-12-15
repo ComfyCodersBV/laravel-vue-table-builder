@@ -1,6 +1,6 @@
 import {computed, ref, watch, type Ref} from 'vue'
 import {router} from '@inertiajs/vue3'
-import type {Column, PaginationData, RowAction, TableData, Totals} from '../types/table-builder'
+import type {Column, Filter, PaginationData, RowAction, TableData, Totals} from '../types/table-builder'
 
 export type TableTransport = 'inertia' | 'http'
 
@@ -36,12 +36,16 @@ export interface TableTransportOptions {
     history?: TableHistory
 }
 
+function isDefaultToggleValue(filter: Filter): boolean {
+    return Boolean(filter.toggle) && filter.defaultValue !== undefined && String(filter.value) === filter.defaultValue
+}
+
 function readInitialQuery(table: TableData): TableQuery {
     return {
         sort: table.defaultSort || null,
         filters: Object.fromEntries(
             (table.filters ?? [])
-                .filter((filter) => filter.value)
+                .filter((filter) => filter.value && !isDefaultToggleValue(filter))
                 .map((filter) => [filter.key, String(filter.value)])
         ),
         search: table.searchInputs?.global?.value ?? '',
@@ -147,7 +151,7 @@ export function useTableTransport(options: TableTransportOptions) {
             totals: fetched.value?.totals ?? null,
             filters: (base.filters ?? []).map((filter) => ({
                 ...filter,
-                value: query.value.filters[filter.key] ?? null,
+                value: query.value.filters[filter.key] ?? (filter.toggle ? filter.defaultValue ?? null : null),
             })),
             searchInputs: {
                 ...base.searchInputs,

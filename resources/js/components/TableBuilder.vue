@@ -775,7 +775,7 @@ function applyToggleValue(filter: Filter, segment: FilterSegment): void {
         return
     }
 
-    applyFilter(filter.key, segment.id)
+    applyFilter(filter.key, segment.id === filter.defaultValue ? '' : segment.id)
 }
 
 function applyFilterPreset(preset: FilterPresetPill): void {

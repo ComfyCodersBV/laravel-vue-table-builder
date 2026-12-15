@@ -1823,6 +1823,60 @@ describe('TableBuilder toggle filters', () => {
         wrapper.unmount()
     })
 
+    it('drops the filter from the query string when the default segment is chosen', async () => {
+        window.history.replaceState({}, '', '/lines?lines_filter%5Bscope%5D=all&lines_page=3')
+
+        const table = toggleTable('all')
+        table.filters[1].defaultValue = 'mine'
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        segments('scope')[0].click()
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[scope]')).toBe(false)
+        expect(visitedQuery().has('lines_page')).toBe(false)
+        expect(vi.mocked(router.get).mock.calls.at(-1)![2]).toMatchObject({replace: true})
+
+        wrapper.unmount()
+    })
+
+    it('still sets a non default segment in the query string when a default value is known', async () => {
+        const table = toggleTable('mine')
+        table.filters[1].defaultValue = 'mine'
+
+        const wrapper = mount(TableBuilder, {props: {table}, attachTo: document.body})
+        await flush()
+
+        segments('scope')[1].click()
+        await flush()
+
+        expect(visitedQuery().get('lines_filter[scope]')).toBe('all')
+
+        wrapper.unmount()
+    })
+
+    it('sends the default segment as absent over http and keeps it highlighted', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const table = toggleTable('all')
+        table.filters[1].defaultValue = 'mine'
+
+        const wrapper = mount(TableBuilder, {
+            props: {table, transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        segments('scope')[0].click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).not.toHaveProperty('scope')
+        expect(segments('scope').map((segment) => segment.getAttribute('aria-pressed'))).toEqual(['true', 'false'])
+
+        wrapper.unmount()
+    })
+
     it('does nothing on a click on the active segment', async () => {
         const wrapper = mount(TableBuilder, {props: {table: toggleTable('mine')}, attachTo: document.body})
         await flush()
