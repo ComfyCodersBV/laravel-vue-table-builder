@@ -1,16 +1,29 @@
 <script setup lang="ts">
 import {cn} from '../lib/utils'
-import type {FilterPresetPill} from '../types/table-builder'
+import type {FilterOnlySelect, FilterPresetPill} from '../types/table-builder'
+import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from './ui/select'
 
-defineProps<{
+withDefaults(defineProps<{
     label: string
     presets: FilterPresetPill[]
+    onlySelects?: FilterOnlySelect[]
     disabled?: boolean
-}>()
+}>(), {
+    onlySelects: () => [],
+})
 
 const emit = defineEmits<{
     apply: [preset: FilterPresetPill]
+    only: [filterKey: string, value: string]
 }>()
+
+function chooseOnly(filterKey: string, value: unknown): void {
+    if (typeof value !== 'string' || value === '') {
+        return
+    }
+
+    emit('only', filterKey, value)
+}
 </script>
 
 <template>
@@ -33,5 +46,32 @@ const emit = defineEmits<{
         >
             {{ preset.label }}
         </button>
+
+        <Select
+            v-for="select in onlySelects"
+            :key="select.filterKey"
+            :model-value="select.value"
+            :disabled="disabled"
+            @update:model-value="(value: unknown) => chooseOnly(select.filterKey, value)"
+        >
+            <SelectTrigger
+                :class="cn('w-52', select.value && 'border-blue-600 dark:border-blue-500')"
+                :aria-label="select.placeholder"
+                :data-filter-only-select="select.filterKey"
+                :data-active="select.value ? 'true' : undefined"
+            >
+                <SelectValue :placeholder="select.placeholder"/>
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem
+                    v-for="option in select.options"
+                    :key="option.value"
+                    :value="option.value"
+                    :data-filter-only-option="option.value"
+                >
+                    {{ option.label }}
+                </SelectItem>
+            </SelectContent>
+        </Select>
     </div>
 </template>

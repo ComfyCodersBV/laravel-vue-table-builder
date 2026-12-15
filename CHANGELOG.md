@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.32.0 - 2026-12-15
+* Next to the preset pills, every `multiple` select filter with presets gets a select "Only <filter label>…" with the options of the filter. Choosing an option sets the filter to just that value, replacing the selection, through the same query string or HTTP request, so the page resets and the url is replaced.
+* While exactly one value of that filter is selected, the select shows it with a blue border, like an active pill. Otherwise it shows its placeholder, built from the existing `filters.only_option` translation, so no new release of `tranquil-tools/laravel-table-builder` is needed.
+* The select is disabled while the table loads, like the pills, and is keyboard accessible through reka-ui. The full filter stays in the filter dropdown.
+* New internal `ui/select` components (`Select`, `SelectTrigger`, `SelectValue`, `SelectContent`, `SelectItem`) on reka-ui, in the shadcn style of the other ui components. No new dependencies.
+* New internal type `FilterOnlySelect` in `types/table-builder.ts`.
+
 ## 1.31.3 - 2026-12-14
 * A filter with `pinned: true`, from `pinned` on the filter builders of `tranquil-tools/laravel-table-builder` 1.19, renders in the toolbar after the filter button and before the search, with its label and the same control as in the filter dropdown, such as a select, the list of checkboxes of a `multiple` filter with its "Only" and "Clear all" actions, a text input or date inputs. It applies its value through the same query string or HTTP request.
 * A pinned filter is left out of the filter dropdown. When every filter is pinned, the filter button is hidden.
