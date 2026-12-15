@@ -84,7 +84,7 @@ in-memory query and refetch from `source` instead; the url is left alone. See [H
 | Change filter dropdown        | `filter[key]=value`                 |
 | Tick a multiple filter option | `filter[key]=a,b` (removed when none is ticked) |
 | Only, or clear all, in a multiple filter | `filter[key]=a`, or removed |
-| Click a filter preset segment | `filter[key]=a,b`, the values of the preset |
+| Click a filter preset segment | `filter[key]=a,b`, the values of the preset (removed when the segment was active) |
 | Click a toggle filter segment | `filter[key]=a`, the value of the segment |
 | Type in search input          | `filter[key]=term` (debounced)      |
 | Change page                   | `{name}_page=N` (or `page=N`)       |

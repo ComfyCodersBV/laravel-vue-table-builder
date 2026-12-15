@@ -755,8 +755,17 @@ const filterPresetPills = computed<FilterPresetPill[]>(() => {
         label: prefixed ? `${filter.label}: ${preset.label}` : preset.label,
         values: preset.values.map(String),
         active: hasSameValues(selectedFilterValues(filter), preset.values),
+        description: presetOptionLabels(filter, preset.values),
     })))
 })
+
+function presetOptionLabels(filter: Filter, values: string[]): string {
+    const labels = new Map(multipleFilterOptions(filter).map((option) => [option.value, option.label]))
+
+    return values
+        .map((value) => labels.get(String(value)) ?? String(value))
+        .join(', ')
+}
 
 const toggleFilters = computed<Filter[]>(() => (table.value.filters ?? []).filter((filter) => filter.toggle))
 
@@ -781,11 +790,11 @@ function applyToggleValue(filter: Filter, segment: FilterSegment): void {
 function applyFilterPreset(preset: FilterPresetPill): void {
     const filter = (table.value.filters ?? []).find((candidate) => candidate.key === preset.filterKey)
 
-    if (!filter || preset.active) {
+    if (!filter) {
         return
     }
 
-    setMultipleFilterValues(filter, preset.values)
+    setMultipleFilterValues(filter, preset.active ? [] : preset.values)
 }
 
 const textFilterValues = ref<Record<string, string>>(

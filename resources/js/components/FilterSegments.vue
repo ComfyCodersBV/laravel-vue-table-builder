@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Segment extends FilterSegment">
+import {useId} from 'vue'
 import {cn} from '../lib/utils'
 import type {FilterSegment} from '../types/table-builder'
 
@@ -12,6 +13,12 @@ defineProps<{
 const emit = defineEmits<{
     select: [segment: Segment]
 }>()
+
+const descriptionPrefix = useId()
+
+function descriptionId(index: number): string {
+    return `${descriptionPrefix}-description-${index}`
+}
 </script>
 
 <template>
@@ -22,7 +29,7 @@ const emit = defineEmits<{
         :data-filter-segments="name"
     >
         <button
-            v-for="segment in segments"
+            v-for="(segment, index) in segments"
             :key="segment.id"
             type="button"
             :class="cn(
@@ -32,6 +39,8 @@ const emit = defineEmits<{
                     : 'text-muted-foreground hover:text-foreground',
             )"
             :disabled="disabled"
+            :title="segment.description || undefined"
+            :aria-describedby="segment.description ? descriptionId(index) : undefined"
             :aria-pressed="segment.active ? 'true' : 'false'"
             :data-filter-segment="segment.id"
             :data-active="segment.active ? 'true' : undefined"
@@ -39,5 +48,10 @@ const emit = defineEmits<{
         >
             {{ segment.label }}
         </button>
+        <template v-for="(segment, index) in segments" :key="`description-${segment.id}`">
+            <span v-if="segment.description" :id="descriptionId(index)" class="sr-only" aria-hidden="true" data-filter-segment-description>
+                {{ segment.description }}
+            </span>
+        </template>
     </div>
 </template>

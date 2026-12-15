@@ -79,10 +79,14 @@ A `multiple` filter takes `presets`, an ordered map of label to option values. T
 at the start of the table toolbar, before the filter button, in the same style as a [toggle filter](#toggle-filters). A
 click on a segment sets the filter to exactly those values, through the same query string or HTTP request as ticking
 options, so the page resets and the url is replaced. The segment whose values equal the current selection, in any
-order, is active, with `aria-pressed="true"`, and a click on it changes nothing. When the selection matches no preset,
-no segment is active. The segments are disabled while the table loads. When more than one filter of the table has
-presets, each segment starts with the label of its filter, such as "Status: Action needed". To pick a single value,
-use the "Only" action in the list of the filter, which stays in the filter dropdown.
+order, is active, with `aria-pressed="true"`. A click on the active segment switches it off: it clears the filter like
+"Clear all" in the list of the filter, so `filter[key]` is removed from the query string, or sent as absent over HTTP,
+and the server default applies. When the selection matches no preset, no segment is active. The segments are disabled
+while the table loads. When more than one filter of the table has presets, each segment starts with the label of its
+filter, such as "Status: Action needed". Each segment carries the labels of the options it selects, in the order of
+the preset and separated by commas, such as "Requested, Option, Confirmed": as its `title`, shown on hover, and through
+`aria-describedby` in visually hidden text, so a screen reader reads it when the segment gets focus. To pick a single
+value, use the "Only" action in the list of the filter, which stays in the filter dropdown.
 
 ```php
 $table->selectFilter('status', TicketStatus::options(), multiple: true, presets: [

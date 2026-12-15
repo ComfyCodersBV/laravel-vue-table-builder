@@ -1557,6 +1557,57 @@ describe('TableBuilder date filters', () => {
         wrapper.unmount()
     })
 
+    it('describes each preset with the labels of its options in preset order', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable(null)}, attachTo: document.body})
+        await flush()
+
+        expect(presetPills().map((pill) => pill.getAttribute('title'))).toEqual(['In progress, Open', 'Closed'])
+
+        presetPills().forEach((pill) => {
+            const description = document.getElementById(pill.getAttribute('aria-describedby')!)!
+
+            expect(description.hasAttribute('data-filter-segment-description')).toBe(true)
+            expect(description.classList.contains('sr-only')).toBe(true)
+            expect(description.textContent?.trim()).toBe(pill.getAttribute('title'))
+        })
+
+        wrapper.unmount()
+    })
+
+    it('clears the filter when the active preset is clicked and resets the page', async () => {
+        window.history.replaceState({}, '', '/lines?lines_page=3&lines_filter[status]=open,in_progress')
+
+        const wrapper = mount(TableBuilder, {props: {table: presetStatusTable('open,in_progress')}, attachTo: document.body})
+        await flush()
+
+        presetPills()[0].click()
+        await flush()
+
+        expect(visitedQuery().has('lines_filter[status]')).toBe(false)
+        expect(visitedQuery().has('lines_page')).toBe(false)
+        expect(vi.mocked(router.get).mock.calls.at(-1)![2]).toMatchObject({replace: true})
+        expect(presetPills().map((pill) => pill.getAttribute('aria-pressed'))).toEqual(['false', 'false'])
+
+        wrapper.unmount()
+    })
+
+    it('clears the filter over http when the active preset is clicked', async () => {
+        const fetcher = vi.fn().mockResolvedValue({data: []})
+        const wrapper = mount(TableBuilder, {
+            props: {table: presetStatusTable('closed'), transport: 'http', source: '/lines', fetcher},
+            attachTo: document.body,
+        })
+        await flush()
+
+        presetPills()[1].click()
+        await flush()
+
+        expect(fetcher.mock.calls.at(-1)![0].filters).not.toHaveProperty('status')
+        expect(presetPills()[1].getAttribute('aria-pressed')).toBe('false')
+
+        wrapper.unmount()
+    })
+
     it('prefixes the presets with the filter label when several filters have presets', async () => {
         const table = presetStatusTable(null)
         table.filters.push({
@@ -1885,6 +1936,8 @@ describe('TableBuilder toggle filters', () => {
         await flush()
 
         expect(vi.mocked(router.get)).not.toHaveBeenCalled()
+        expect(segments('scope')[0].hasAttribute('title')).toBe(false)
+        expect(segments('scope')[0].hasAttribute('aria-describedby')).toBe(false)
 
         wrapper.unmount()
     })

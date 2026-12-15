@@ -50,6 +50,7 @@ export interface FilterSegment {
     id: string
     label: string
     active: boolean
+    description?: string
 }
 
 export interface FilterPresetPill extends FilterSegment {

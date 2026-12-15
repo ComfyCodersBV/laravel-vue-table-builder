@@ -149,7 +149,7 @@ Import the TableBuilder component:
 - 👆 Touch-sized buttons, menu items and checkbox hit areas on coarse pointers, compact with a mouse
 - ☑️ Bulk selection with Shift-click to select a range of rows, a bulk actions bar that can stay visible without a selection, actions shown as buttons on that bar and selection presets such as "Select all unread"
 - 💾 Server-side reorder persistence on an order column
-- ✅ Select filters with several values as checkboxes, sent as one comma separated value, with "only" and "clear all" actions and presets as a segmented group in the toolbar
+- ✅ Select filters with several values as checkboxes, sent as one comma separated value, with "only" and "clear all" actions and presets as a segmented group in the toolbar that name the options they select and switch off with a second click
 - 🔀 Toggle filters as a segmented group at the start of the toolbar, with exactly one option always active (the default option stays out of the url)
 - 📌 Pinned filters in the toolbar next to the search, with the same control as in the filter dropdown
 - 📅 Date and date range filters, configurable query keys and empty states

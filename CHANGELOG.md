@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.34.0 - 2026-12-15
+* Each filter preset segment lists the labels of the options it selects, in the order of the preset and separated by commas, such as "Requested, Option, Confirmed". The list is the `title` of the segment, shown on hover, and is linked through `aria-describedby` to visually hidden text, so a screen reader reads it when the segment gets keyboard focus. The labels come from the options of the filter, so no new release of `tranquil-tools/laravel-table-builder` is needed. Toggle filter segments get no description.
+* A click on the active filter preset segment switches it off: the filter is cleared like "Clear all" in the list of the filter, so `filter[key]` is removed from the query string, or sent as absent over HTTP, and the server default applies. The page resets and the url is replaced, as with other filter changes, and `aria-pressed` follows. A click on the active segment of a toggle filter still changes nothing.
+* The internal type `FilterSegment` has `description?: string`.
+
 ## 1.33.1 - 2026-12-15
 * A toggle filter with `defaultValue`, sent since `tranquil-tools/laravel-table-builder` 1.20.1, drops `filter[key]` from the query string when the segment equal to `defaultValue` is chosen, instead of setting it. Over HTTP the filter is sent as absent, like other cleared filters. The page still resets and the url is replaced, and the default segment stays highlighted. A toggle filter without `defaultValue` behaves as before.
 * `Filter` has `defaultValue?: string`. The renderer requires `tranquil-tools/laravel-table-builder` `^1.20.1`.
