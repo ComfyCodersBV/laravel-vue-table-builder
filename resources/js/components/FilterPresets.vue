@@ -49,14 +49,14 @@ function chooseOnly(filterKey: string, value: unknown): void {
 
         <Select
             v-for="select in onlySelects"
-            :key="select.filterKey"
+            :key="`${select.filterKey}-${select.value ?? ''}`"
             :model-value="select.value"
             :disabled="disabled"
             @update:model-value="(value: unknown) => chooseOnly(select.filterKey, value)"
         >
             <SelectTrigger
                 :class="cn('w-52', select.value && 'border-blue-600 dark:border-blue-500')"
-                :aria-label="select.placeholder"
+                :aria-label="select.value ? undefined : select.placeholder"
                 :data-filter-only-select="select.filterKey"
                 :data-active="select.value ? 'true' : undefined"
             >
