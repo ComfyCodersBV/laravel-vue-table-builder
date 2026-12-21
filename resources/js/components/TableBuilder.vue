@@ -21,6 +21,7 @@ import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
 import {cn} from '../lib/utils'
 import {assertSupportedSchemaVersion} from '../lib/schema-version'
+import {draggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../lib/row-drag'
 import {resolveRowActionIcon, type RowActionIcons} from '../lib/row-action-icons'
 import {DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle} from 'reka-ui'
 import {useTableTransport, xsrfHeaders, type TableAdapter, type TableFetcher, type TableHistory, type TableTransport} from '../composables/useTableTransport'
@@ -44,6 +45,7 @@ const props = withDefaults(defineProps<{
     fetcher?: TableFetcher
     adapter?: TableAdapter
     reorderable?: boolean
+    draggableRows?: boolean
     rowClass?: (row: any, index: number) => string | string[] | Record<string, boolean> | undefined
     emptyState?: EmptyState
     confirm?: (message: string, details?: ConfirmDetails) => boolean | Promise<boolean>
@@ -55,6 +57,7 @@ const props = withDefaults(defineProps<{
     history: 'replace',
     paginationPosition: 'bottom',
     reorderable: false,
+    draggableRows: false,
 })
 
 assertSupportedSchemaVersion(props.table.schemaVersion)
@@ -64,6 +67,8 @@ type RowKey = string | number
 const emit = defineEmits<{
     reorder: [{from: number; to: number; row: any}]
     'row-click': [{row: any; index: number; key: RowKey | null; event: MouseEvent}]
+    'row-drag-start': [{keys: RowKey[]; rows: any[]; event: DragEvent}]
+    'row-drag-end': [{keys: RowKey[]; event: DragEvent}]
 }>()
 
 const listensToRowClick = Boolean(getCurrentInstance()?.vnode.props?.onRowClick)
@@ -1007,6 +1012,88 @@ function resetRowSelection() {
     lastClickedKey.value = null
 }
 
+const rowsAreDraggable = computed(() => props.draggableRows && !showsReorderHandles.value)
+
+const draggingKeys = ref<Set<RowKey>>(new Set())
+
+const rowDragAttributes = computed(() =>
+    (table.value.data ?? []).map((row): {draggable?: 'true'} =>
+        rowsAreDraggable.value && rowKeyOf(row) !== null
+            ? {draggable: 'true'}
+            : {}
+    )
+)
+
+watch(pageKeys, (keys, previousKeys) => {
+    if (keys.length === previousKeys.length && keys.every((key, index) => key === previousKeys[index])) {
+        return
+    }
+
+    draggingKeys.value = new Set()
+})
+
+const NO_ROW_DRAG = 'a, [data-no-row-drag]'
+
+let rowDragOrigin: EventTarget | null = null
+
+function noteRowDragOrigin(event: MouseEvent): void {
+    rowDragOrigin = event.target
+}
+
+function startsOnRow(event: DragEvent): boolean {
+    if (event.target !== event.currentTarget) {
+        return false
+    }
+
+    return !(rowDragOrigin instanceof Element && rowDragOrigin.closest(NO_ROW_DRAG))
+}
+
+function startRowsDrag(row: any, event: DragEvent): void {
+    const key = rowKeyOf(row)
+
+    if (!rowsAreDraggable.value || key === null || !startsOnRow(event)) {
+        return
+    }
+
+    const keys = draggedRowKeys(key, isRowSelected(row), selectedKeys.value, pageKeys.value)
+    const keySet = new Set(keys)
+
+    draggingKeys.value = keySet
+
+    if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move'
+        event.dataTransfer.setData(TABLE_BUILDER_ROWS_MIME, JSON.stringify(keys))
+    }
+
+    emit('row-drag-start', {
+        keys,
+        rows: (table.value.data ?? []).filter((dataRow) => {
+            const dataKey = rowKeyOf(dataRow)
+
+            return dataKey !== null && keySet.has(dataKey)
+        }),
+        event,
+    })
+}
+
+function endRowsDrag(event: DragEvent): void {
+    if (draggingKeys.value.size === 0) {
+        return
+    }
+
+    const keys = Array.from(draggingKeys.value)
+
+    draggingKeys.value = new Set()
+
+    emit('row-drag-end', {keys, event})
+}
+
+function isRowBeingDragged(row: any): boolean {
+    const key = rowKeyOf(row)
+
+    return key !== null && draggingKeys.value.has(key)
+}
+
 const filterState = computed(() => JSON.stringify({
     filters: (table.value.filters ?? []).map((filter) => [filter.key, filter.value || null]),
     search: Object.entries(table.value.searchInputs ?? {}).map(([key, input]) => [key, input?.value || null]),
@@ -1790,10 +1877,15 @@ useTablePolling({
                         rowLinkFor(index) || listensToRowClick ? 'cursor-pointer hover:bg-muted/50' : '',
                         rowLinkFor(index) ? ROW_LINK_FOCUS : '',
                         isRowSelected(row) ? 'ring-2 ring-primary' : '',
+                        isRowBeingDragged(row) ? 'opacity-50' : '',
                         cn(row?.__class, rowClass ? rowClass(row, index) : undefined),
                     ]"
                     @click="clickRow(row, index, $event)"
                     @auxclick="middleClickRow(row, index, $event)"
+                    v-bind="rowDragAttributes[index]"
+                    @mousedown="noteRowDragOrigin"
+                    @dragstart="startRowsDrag(row, $event)"
+                    @dragend="endRowsDrag"
                 >
                     <button
                         v-if="showsRowLink(row, index) && rowLinkIsButton"
@@ -1983,13 +2075,17 @@ useTablePolling({
                             data-testid="table-row"
                             @click="clickRow(row, index, $event)"
                             @auxclick="middleClickRow(row, index, $event)"
+                            v-bind="rowDragAttributes[index]"
+                            @mousedown="noteRowDragOrigin"
+                            @dragstart="startRowsDrag(row, $event)"
+                            @dragend="endRowsDrag"
                             @dragover="showsReorderHandles ? dragOverRow(index, $event) : undefined"
                             @drop="showsReorderHandles ? dropOnRow(index, $event) : undefined"
                             :class="[
                                 (table.rowLinks && table.rowLinks[index]) || listensToRowClick ? 'cursor-pointer hover:bg-muted/50' : '',
                                 rowLinkFor(index) ? ROW_LINK_FOCUS : '',
                                 cn(row?.__class, rowClass ? rowClass(row, index) : undefined),
-                                draggedIndex === index ? 'opacity-50' : '',
+                                draggedIndex === index || isRowBeingDragged(row) ? 'opacity-50' : '',
                                 overIndex === index && draggedIndex !== index ? 'border-t-2 border-t-primary' : '',
                             ]">
                             <TableCell v-if="showsReorderHandles" :class="[tableCellClass, 'w-px']" @click.stop>

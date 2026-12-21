@@ -224,6 +224,16 @@ $table->reorderable('sort_order', url: route('rooms.reorder', $venue)); // your 
 
 See the reordering section of [docs/vue-component.md](docs/vue-component.md).
 
+### Dragging Rows Out of the Table
+
+```vue
+<TableBuilder :table="table" draggable-rows/>
+```
+
+Rows and tiles become draggable onto a drop target of your own, such as a folder list, carrying the
+dragged or selected row keys under `TABLE_BUILDER_ROWS_MIME`. Ignored while reorder handles show. See
+the dragging rows section of [docs/vue-component.md](docs/vue-component.md).
+
 ### Multiple Select Filters
 
 ```php

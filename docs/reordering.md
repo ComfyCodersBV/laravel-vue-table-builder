@@ -60,6 +60,9 @@ order you see is then not the stored one. Sorting on the order column itself kee
 Filtering and searching keep the handles. A drop then moves the row in front of (or behind) the row
 it was dropped on, and the rows that are filtered out keep their relative order.
 
+While the handles show, the `draggableRows` prop is ignored, so only the handles drag. See
+[Dragging Rows Out of the Table](vue-component.md#dragging-rows-out-of-the-table).
+
 ## Authorization
 
 The package route rebuilds the Table class from the signed url and calls `authorizeReorder()`, which

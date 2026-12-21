@@ -77,6 +77,8 @@ $table->grid()->layoutToggle();  // tiles by default, the user may switch to the
 - A row link makes the whole tile clickable and a hidden link inside it reachable with Tab and Enter, like a row.
   A `row-click` listener works the same way. A cell with a `url` renders as a link in the tile too, and clicking it
   does not follow the row link.
+- With the `draggableRows` prop every tile is draggable, like a row. See
+  [Dragging Rows Out of the Table](vue-component.md#dragging-rows-out-of-the-table).
 - The grid has no column headers, so a sort select appears in the toolbar when the table has sortable columns. It
   lists every sortable column ascending and descending, and a "Default order" option when the table has no
   `defaultSort` or sorts by default on a column that is not sortable.
