@@ -84,7 +84,7 @@ Set it to `null` or `0` to sign urls without an expiry, as versions before 1.6 d
 | `authorizeBulkAction(Request $request, int $key)`  | the bulk action route    | `authorize()`       |
 | `authorizeReorder(Request $request)`               | the reorder route        | `authorize()`       |
 | `authorizeExport(Request $request)`                | the export route         | `authorize()`       |
-| `authorizeEdit(Request $request, string $column)`  | the cell update route, and rendering a table with editable columns | `authorize()` |
+| `authorizeEdit(Request $request, string $column)`  | the cell update route, and rendering a table with editable columns | `false` |
 
 Returning `false` answers `403` (an `AuthorizationException`). Rendering a table never calls these
 hooks, except `authorizeEdit()`, which also decides which cells show an editor: guard the page

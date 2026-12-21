@@ -30,7 +30,8 @@ public function configure(TableBuilder $table): void
 Requires `tranquil-tools/laravel-table-builder` 1.21. Editing needs a [Table class](table-classes.md)
 built from a query: the component posts each change to a signed package route that creates the
 table again from its url. A table on a collection, or built with `TableBuilder::for()` in a
-controller, shows its cells read only.
+controller, shows its cells read only. No cell is editable until the table class overrides
+[`authorizeEdit()`](#authorization).
 
 ## Editors
 
@@ -127,7 +128,7 @@ public function authorizeEdit(Request $request, string $column): bool
 }
 ```
 
-`authorizeEdit()` defaults to `authorize()`. The payload applies the same check: a column the user
+`authorizeEdit()` returns `false` until you override it, so no column is editable before you decide who may write. The payload applies the same check: a column the user
 may not edit, or a row `can()` refuses, carries no editor, so nobody sees a control they cannot
 use.
 
