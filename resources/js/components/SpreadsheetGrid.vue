@@ -766,6 +766,11 @@ function headerClass(columnIndex: number): string {
     )
 }
 
+const ALIGNMENT_CLASSES: Record<string, string> = {
+    center: 'text-center',
+    right: 'text-right tabular-nums',
+}
+
 function cellClass(rowIndex: number, columnIndex: number): string {
     const key = cellKey(rowIndex, columnIndex)
     const editor = editorAt(rowIndex, columnIndex)
@@ -776,8 +781,9 @@ function cellClass(rowIndex: number, columnIndex: number): string {
         props.columns[columnIndex]?.class,
         isSticky(columnIndex) ? 'sticky left-0 z-[2]' : '',
         editor ? '' : 'bg-muted text-muted-foreground',
+        ALIGNMENT_CLASSES[props.columns[columnIndex]?.alignment] ?? '',
         editor?.type === 'number' ? 'text-right tabular-nums' : '',
-        selected ? 'bg-primary/10' : '',
+        selected ? 'bg-accent text-accent-foreground' : '',
         errors.has(key) ? 'bg-destructive/10 ring-1 ring-destructive ring-inset' : '',
         pendingCells.has(key) ? 'opacity-60' : '',
         isActive(rowIndex, columnIndex) ? 'z-[1] ring-2 ring-primary ring-inset' : '',
