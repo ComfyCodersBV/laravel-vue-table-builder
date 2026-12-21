@@ -3,7 +3,7 @@
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
 ## 1.35.1 - 2026-12-21
-* The README and the usage guide show the `@table-builder/*` path for `tsconfig.json` next to the Vite alias. Without it `vue-tsc` cannot resolve imports such as `@table-builder/lib/row-drag`, which `j87nl/laravel-vue-mailbox` 0.28 uses, while the build still works.
+* The README, `docs/installation.md` (new section "Aliases") and the usage guide show the `@table-builder` and `@table-builder/*` paths for `tsconfig.json` next to the Vite alias. Without them `vue-tsc` cannot resolve `@table-builder` and imports such as `@table-builder/lib/row-drag`, which `j87nl/laravel-vue-mailbox` 0.28 uses, while the build still works.
 
 ## 1.35.0 - 2026-12-21
 * New prop `draggableRows`, default `false`. When set, every row of the table layout and every tile of the grid layout gets `draggable="true"`, so it can be dropped on a target outside the table, such as a folder list. A row that is not selected drags only itself, a selected row drags the selected rows of the current page in page order, which is also what "all results" selected carries. A row without a row key is not draggable. A drag that starts on a link, an image, a text selection or an element with `data-no-row-drag` inside the row does not carry the rows.

@@ -348,12 +348,13 @@ Make sure your `tsconfig.json` includes the path alias:
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./resources/js/*"],
-      "@table-builder/*": ["./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/*"]
+      "@/*": ["./resources/js/*"]
     }
   }
 }
 ```
+
+For the `@table-builder` alias, add its two `tsconfig.json` paths from the installation section of the README.
 
 ### Icons not showing
 

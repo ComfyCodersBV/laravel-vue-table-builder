@@ -50,13 +50,16 @@ Vite: `'@lucide/vue': 'lucide-vue-next'`.
 ## Aliases
 
 Point the `@table-builder` alias in `vite.config.ts` at `vendor/tranquil-tools/laravel-vue-table-builder/resources/js`
-(see the README). With TypeScript, map it in `tsconfig.json` as well, or `vue-tsc` cannot resolve imports such as
-`@table-builder/lib/row-drag`:
+(see the README). With TypeScript, map it in `tsconfig.json` as well, or `vue-tsc` cannot resolve `@table-builder`
+and imports such as `@table-builder/lib/row-drag`:
 
 ```json
 {
     "compilerOptions": {
         "paths": {
+            "@table-builder": [
+                "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/index.ts"
+            ],
             "@table-builder/*": [
                 "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/*"
             ]
