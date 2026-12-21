@@ -279,7 +279,7 @@ through a `cell-{key}` slot.
 | `reorder`   | `{from, to, row}`        | A row is dropped on another row of a `reorderable` table                   |
 | `row-click` | `{row, index, key, event}` | A row without a row link is clicked; `key` is the row's [row key](bulk-actions.md#row-key) value |
 | `row-drag-start` | `{keys, rows, event}` | A row of a `draggableRows` table starts being dragged; `keys` are the dragged [row keys](bulk-actions.md#row-key), `rows` the matching rows of the current page |
-| `row-drag-end` | `{keys, event}` | That drag ends, dropped or not |
+| `row-drag-end` | `{keys, event}` | That drag ends, dropped or not. Not guaranteed, see [Dragging Rows Out of the Table](#dragging-rows-out-of-the-table) |
 
 ### Reordering Rows
 
@@ -307,14 +307,20 @@ browser's native drag and drop, so a page can drop it on something outside the t
 folder list. The table itself does not accept the drop.
 
 - A row that is not selected drags only itself.
-- A selected row drags the whole selection, in the order it was selected. With "all results"
-  selected, that is the keys of the current page.
+- A selected row drags the selected rows of the current page, in the order of the page, so `keys`
+  and `rows` always match. Selected rows on other pages stay behind, and with "all results"
+  selected the drag carries the keys of the current page.
 - A row without a [row key](bulk-actions.md#row-key) is not draggable.
 
 The keys travel in the `dataTransfer` under `TABLE_BUILDER_ROWS_MIME`
 (`application/x-table-builder-rows`) as a JSON array, with `effectAllowed` set to `move`. The
 component also emits `row-drag-start` with `{keys, rows, event}` and `row-drag-end` with
 `{keys, event}`, and dims the dragged rows on the current page while the drag lasts.
+
+Do not rely on `row-drag-end`. Browsers fire no `dragend` when the dragged row leaves the page,
+for example because the drop moved it and the table reloaded. The component clears the dimming as
+soon as `table.data` changes, and a drag that ends after that emits no `row-drag-end`. Act on the
+drop itself instead.
 
 A drop target reads the payload with the exported helpers. `carriesDraggedRows()` only looks at
 the types of the drag, so it works in `dragover`, where browsers hide the data itself.
@@ -353,6 +359,17 @@ the types of the drag, so it works in `dragover`, where browsers hide the data i
 Clicking a row, its row link, its cells' links and its checkbox keep working. Selecting text in a
 draggable row with the mouse starts a drag instead, as with any draggable element. Touch screens get
 no drag from the browser, so offer another way there, such as a bulk action.
+
+A drag only carries the rows when it starts on the row or tile itself. A link inside it, an image
+or a text selection starts the browser's own drag of that element, without the rows. Mark an element
+with `data-no-row-drag` to keep a drag that starts on it from carrying the rows too, such as a cell
+with a value users copy:
+
+```vue
+<template #cell-email="{value}">
+    <span data-no-row-drag>{{ value }}</span>
+</template>
+```
 
 While the [reorder handles](reordering.md) show, `draggableRows` is ignored, so the two drags never
 compete: the rows stay undraggable and only the handles drag. Once the handles hide, for example

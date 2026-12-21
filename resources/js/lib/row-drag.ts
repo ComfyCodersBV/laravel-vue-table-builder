@@ -6,14 +6,17 @@ export function draggedRowKeys(
     key: DraggedRowKey,
     rowIsSelected: boolean,
     selectedKeys: Iterable<DraggedRowKey>,
+    pageKeys: DraggedRowKey[],
 ): DraggedRowKey[] {
     if (!rowIsSelected) {
         return [key]
     }
 
-    const keys = Array.from(selectedKeys)
+    const selected = new Set(selectedKeys)
 
-    return keys.includes(key) ? keys : [key, ...keys]
+    selected.add(key)
+
+    return pageKeys.filter((pageKey) => selected.has(pageKey))
 }
 
 export function carriesDraggedRows(dataTransfer: DataTransfer | null | undefined): boolean {

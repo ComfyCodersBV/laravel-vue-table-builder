@@ -1016,18 +1016,38 @@ const rowsAreDraggable = computed(() => props.draggableRows && !showsReorderHand
 
 const draggingKeys = ref<Set<RowKey>>(new Set())
 
-function rowIsDraggable(row: any): boolean {
-    return rowsAreDraggable.value && rowKeyOf(row) !== null
+const rowDragAttributes = computed(() =>
+    (table.value.data ?? []).map((row): {draggable?: 'true'} => rowsAreDraggable.value && rowKeyOf(row) !== null ? {draggable: 'true'} : {})
+)
+
+watch(() => table.value.data, () => {
+    draggingKeys.value = new Set()
+})
+
+const NO_ROW_DRAG = 'a, [data-no-row-drag]'
+
+let rowDragOrigin: EventTarget | null = null
+
+function noteRowDragOrigin(event: MouseEvent): void {
+    rowDragOrigin = event.target
+}
+
+function startsOnRow(event: DragEvent): boolean {
+    if (event.target !== event.currentTarget) {
+        return false
+    }
+
+    return !(rowDragOrigin instanceof Element && rowDragOrigin.closest(NO_ROW_DRAG))
 }
 
 function startRowsDrag(row: any, event: DragEvent): void {
     const key = rowKeyOf(row)
 
-    if (!rowsAreDraggable.value || key === null) {
+    if (!rowsAreDraggable.value || key === null || !startsOnRow(event)) {
         return
     }
 
-    const keys = draggedRowKeys(key, isRowSelected(row), allResultsSelected.value ? pageKeys.value : selectedKeys.value)
+    const keys = draggedRowKeys(key, isRowSelected(row), allResultsSelected.value ? pageKeys.value : selectedKeys.value, pageKeys.value)
     const keySet = new Set(keys)
 
     draggingKeys.value = keySet
@@ -1852,10 +1872,10 @@ useTablePolling({
                         isRowBeingDragged(row) ? 'opacity-50' : '',
                         cn(row?.__class, rowClass ? rowClass(row, index) : undefined),
                     ]"
-                    :draggable="rowIsDraggable(row) ? 'true' : undefined"
-                    :data-draggable-row="rowIsDraggable(row) ? '' : undefined"
                     @click="clickRow(row, index, $event)"
                     @auxclick="middleClickRow(row, index, $event)"
+                    v-bind="rowDragAttributes[index]"
+                    @mousedown="noteRowDragOrigin"
                     @dragstart="startRowsDrag(row, $event)"
                     @dragend="endRowsDrag"
                 >
@@ -2047,8 +2067,8 @@ useTablePolling({
                             data-testid="table-row"
                             @click="clickRow(row, index, $event)"
                             @auxclick="middleClickRow(row, index, $event)"
-                            :draggable="rowIsDraggable(row) ? 'true' : undefined"
-                            :data-draggable-row="rowIsDraggable(row) ? '' : undefined"
+                            v-bind="rowDragAttributes[index]"
+                            @mousedown="noteRowDragOrigin"
                             @dragstart="startRowsDrag(row, $event)"
                             @dragend="endRowsDrag"
                             @dragover="showsReorderHandles ? dragOverRow(index, $event) : undefined"

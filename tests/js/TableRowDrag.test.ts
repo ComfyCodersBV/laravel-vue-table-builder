@@ -1,7 +1,7 @@
 import {describe, expect, it, vi} from 'vitest'
 import {mount} from '@vue/test-utils'
 import TableBuilder from '../../resources/js/components/TableBuilder.vue'
-import {readDraggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../../resources/js/lib/row-drag'
+import {draggedRowKeys, readDraggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../../resources/js/lib/row-drag'
 import type {Column, TableData} from '../../resources/js/types/table-builder'
 
 const page = vi.hoisted(() => ({props: {} as Record<string, unknown>}))
@@ -105,6 +105,36 @@ describe.each(['table', 'grid'])('TableBuilder draggable rows in the %s layout',
 
         expect(wrapper.findAll(rowSelector)[0].attributes('draggable')).toBeUndefined()
         expect(wrapper.emitted('row-drag-start')).toBeUndefined()
+    })
+
+    it('ignores a drag that starts on a link inside the row', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout, rowLinks: ['/messages/1', '/messages/2', '/messages/3']}), draggableRows: true}})
+        const transfer = dataTransfer()
+
+        await wrapper.findAll(rowSelector)[0].find('a[data-row-link]').trigger('dragstart', {dataTransfer: transfer})
+
+        expect(transfer.types).not.toContain(TABLE_BUILDER_ROWS_MIME)
+        expect(wrapper.emitted('row-drag-start')).toBeUndefined()
+    })
+
+    it('ignores a drag that starts on an element marked data-no-row-drag', async () => {
+        const wrapper = mount(TableBuilder, {
+            props: {table: tableData({layout}), draggableRows: true},
+            slots: {'cell-subject': '<span data-no-row-drag>subject</span>', tile: '<span data-no-row-drag>subject</span>'},
+        })
+        const transfer = dataTransfer()
+
+        await wrapper.findAll(rowSelector)[0].find('[data-no-row-drag]').trigger('mousedown')
+        await wrapper.findAll(rowSelector)[0].trigger('dragstart', {dataTransfer: transfer})
+
+        expect(transfer.types).not.toContain(TABLE_BUILDER_ROWS_MIME)
+        expect(wrapper.emitted('row-drag-start')).toBeUndefined()
+    })
+})
+
+describe('draggedRowKeys', () => {
+    it('drags only the selected rows of the current page, in page order', () => {
+        expect(draggedRowKeys(3, true, [9, 3, 1], [1, 2, 3])).toEqual([1, 3])
     })
 })
 
