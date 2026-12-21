@@ -354,6 +354,8 @@ Make sure your `tsconfig.json` includes the path alias:
 }
 ```
 
+For the `@table-builder` alias, add its two `tsconfig.json` paths from the installation section of the README.
+
 ### Icons not showing
 
 Ensure `@lucide/vue` is installed:

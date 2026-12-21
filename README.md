@@ -53,6 +53,24 @@ export default defineConfig({
 });
 ```
 
+With TypeScript, map the same alias in `tsconfig.json`, so `vue-tsc` also resolves `@table-builder` and imports such
+as `@table-builder/lib/row-drag` from your own code and from packages built on this one:
+
+```json
+{
+    "compilerOptions": {
+        "paths": {
+            "@table-builder": [
+                "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/index.ts"
+            ],
+            "@table-builder/*": [
+                "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/*"
+            ]
+        }
+    }
+}
+```
+
 You can publish the config file with:
 
 ```bash
