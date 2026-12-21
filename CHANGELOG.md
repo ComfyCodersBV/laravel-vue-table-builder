@@ -4,6 +4,7 @@ All notable changes to `laravel-vue-table-builder` will be documented in this fi
 
 ## 1.38.0 - 2026-12-22
 * A number filter, from `numberFilter()` in `tranquil-tools/laravel-table-builder` 1.23, renders as two number inputs, min and max, in the filter dropdown or pinned in the toolbar. Typing applies `min..max` once typing stops, and emptying both removes the filter. The inputs are labelled with the new translations `filters.min` and `filters.max`. `Filter['type']` has `'number'`.
+* New exported types `SearchSyntax`, `SearchSyntaxKey`, `SearchSyntaxKeyType` and `SearchSyntaxNotice`, and `TableData` has `searchSyntax?: SearchSyntax | null`. New internal helpers in `lib/search-syntax.ts` find the token under the caret, suggest keys and option values, insert a suggestion and build example tokens per filter type.
 
 ## 1.37.0 - 2026-12-22
 * Spreadsheet layout. A table with `layout: 'spreadsheet'`, from `spreadsheet()` in `tranquil-tools/laravel-table-builder` 1.22, renders as a grid of cells with `role="grid"`: an active cell with a focus ring, a range shown as selected cells with `aria-selected`, a sticky header row and, with `stickyFirstColumn`, a sticky first column. A cell the user may not edit is muted and has `aria-readonly="true"`, with the same gating as the inline editors plus `inlineEdit.batchUrl`.

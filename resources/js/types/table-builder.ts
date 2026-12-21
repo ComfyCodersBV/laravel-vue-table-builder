@@ -116,6 +116,25 @@ export interface SearchInput {
     value?: string | null
 }
 
+export type SearchSyntaxKeyType = 'select' | 'toggle' | 'text' | 'number' | 'date'
+
+export interface SearchSyntaxKey {
+    key: string
+    label: string
+    type: SearchSyntaxKeyType
+    options: FilterOption[]
+}
+
+export interface SearchSyntaxNotice {
+    token: string
+    message: string
+}
+
+export interface SearchSyntax {
+    keys: SearchSyntaxKey[]
+    notices: SearchSyntaxNotice[]
+}
+
 export interface BulkAction {
     key: string
     label: string
@@ -224,6 +243,7 @@ export interface TableData {
     filters: Filter[]
     searchInputs: Record<string, SearchInput>
     searchPlacement?: 'inline' | 'above'
+    searchSyntax?: SearchSyntax | null
     perPageOptions: number[]
     defaultSort: string
     bulkActions: BulkAction[]
