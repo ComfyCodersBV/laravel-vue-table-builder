@@ -254,8 +254,6 @@ async function save(value: unknown): Promise<void> {
                     editing ? 'invisible' : '',
                 )"
                 :title="label"
-                :tabindex="editing ? -1 : undefined"
-                :aria-hidden="editing ? true : undefined"
                 data-cell-trigger
                 @click="startEditing"
             >

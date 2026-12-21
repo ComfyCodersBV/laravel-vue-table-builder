@@ -116,8 +116,13 @@ describe('inline cell editing', () => {
 
         expect(trigger.exists()).toBe(true)
         expect(trigger.classes()).toContain('invisible')
-        expect(trigger.attributes('tabindex')).toBe('-1')
         expect(cell(wrapper, 0, 'title').find('[data-cell-editor]').classes()).toContain('absolute')
+
+        await cell(wrapper, 0, 'title').find('input').trigger('keydown', {key: 'Escape'})
+        await flushPromises()
+
+        expect(document.activeElement).toBe(cell(wrapper, 0, 'title').find('[data-cell-trigger]').element)
+        expect(cell(wrapper, 0, 'title').find('[data-cell-trigger]').classes()).not.toContain('invisible')
 
         wrapper.unmount()
     })
