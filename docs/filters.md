@@ -160,8 +160,15 @@ callbackFilter(
     ?string $noFilterOptionLabel = null,
     bool $multiple = false,
     array $presets = [],
+    bool $pinned = false,
+    string|bool $searchKey = true,
+    ?callable $validateUsing = null,
+    ?callable $applyUsing = null,
 ): self
 ```
+
+`validateUsing` and `applyUsing` only matter for [Power Search](power-search.md#callback-filters): they validate and apply
+a `key:value` token typed in the global search.
 
 The `$callback` receives:
 
@@ -413,6 +420,16 @@ $table
             ? $query->has('orders')
             : $query->doesntHave('orders');
     });
+```
+
+## Search Keys
+
+Every filter builder takes `searchKey`, the key of the filter in [Power Search](power-search.md), such as
+`status:blocked` in the global search. It is the filter key by default, a string renames it and `false` leaves the
+filter out of the syntax. It only matters for a table with `withGlobalSearch(syntax: true)`.
+
+```php
+$table->selectFilter('status_id', StatusOption::list(), searchKey: 'status');
 ```
 
 ## Pinned Filters

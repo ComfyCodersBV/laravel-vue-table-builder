@@ -14,7 +14,7 @@ import {
 import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
-import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, Sheet, X} from '@lucide/vue'
+import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Sheet, X} from '@lucide/vue'
 import type {Breakpoint, BulkAction, CellEditor, CellUpdate, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
@@ -33,6 +33,7 @@ import MultipleSelectFilter from './MultipleSelectFilter.vue'
 import FilterSegments from './FilterSegments.vue'
 import EditableCell from './EditableCell.vue'
 import SpreadsheetGrid, {type SpreadsheetSavedCell} from './SpreadsheetGrid.vue'
+import TableSearch from './TableSearch.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -1744,10 +1745,8 @@ useTablePolling({
             </select>
         </DefineFilterControl>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">
-            <div v-if="searchAbove" class="relative basis-full" data-table-search-wrapper>
-                <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-                <Input ref="searchInput" v-model="searchValue" data-testid="table-search" :placeholder="table.searchInputs?.global?.label"
-                       class="pl-8 pointer-coarse:h-10"/>
+            <div v-if="searchAbove" class="basis-full" data-table-search-wrapper>
+                <TableSearch v-model="searchValue" :placeholder="table.searchInputs?.global?.label" :syntax="table.searchSyntax"/>
             </div>
             <div class="flex flex-1 flex-wrap items-center gap-2">
                 <FilterSegments
@@ -1795,10 +1794,8 @@ useTablePolling({
                     </div>
                 </div>
                 <!-- Search Input -->
-                <div v-if="table.searchInputs?.global && !searchAbove" class="relative flex-1" data-table-search-wrapper>
-                    <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-                    <Input ref="searchInput" v-model="searchValue" data-testid="table-search" :placeholder="table.searchInputs?.global?.label"
-                           class="pl-8 pointer-coarse:h-10"/>
+                <div v-if="table.searchInputs?.global && !searchAbove" class="flex-1" data-table-search-wrapper>
+                    <TableSearch v-model="searchValue" :placeholder="table.searchInputs?.global?.label" :syntax="table.searchSyntax"/>
                 </div>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">

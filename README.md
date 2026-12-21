@@ -173,9 +173,10 @@ Import the TableBuilder component:
 - ✅ Select filters with several values as checkboxes, sent as one comma separated value, with "only" and "clear all" actions and presets as a segmented group in the toolbar that name the options they select and switch off with a second click
 - 🔀 Toggle filters as a segmented group at the start of the toolbar, with exactly one option always active (the default option stays out of the url)
 - 📌 Pinned filters in the toolbar next to the search, with the same control as in the filter dropdown
-- 📅 Date and date range filters, configurable query keys and empty states
+- 📅 Date, date range and number filters, configurable query keys and empty states
 - 🔎 A global search inline next to the filters, or on its own row above them with `searchPlacement('above')` per table or app-wide
 - 🧹 A search term normalizer per search input or column, so `06 1234 5678` finds `0612345678`
+- 🧠 Power search: `key:value` tokens such as `status:blocked logins:>2000 -admin:yes` in the global search, with a syntax popover, suggestions while typing and a notice with a suggestion for a typo
 - 📏 A compact density with smaller cells, headers and row action buttons, per table or app-wide with `TableBuilder::defaultDensity('compact')`
 - 📱 Fully responsive design
 

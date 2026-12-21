@@ -10,6 +10,7 @@
     - [Sorting](sorting.md)
     - [Filters](filters.md)
     - [Search](search.md)
+    - [Power Search](power-search.md)
     - [Pagination](pagination.md)
     - [Totals](totals.md)
     - [Export](export.md)

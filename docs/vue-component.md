@@ -51,6 +51,7 @@ The component renders all of the following automatically based on what the PHP b
 | Segmented groups in the toolbar     | a filter has `toggle: true`, or a `multiple` select filter has presets |
 | Filters in the toolbar              | a filter has `pinned: true`               |
 | Search inputs                       | searchInputs map is non-empty             |
+| Search syntax help, suggestions and notices | `searchSyntax` is set, see [Power Search](power-search.md) |
 | Pagination controls                 | `pagination` object is present            |
 | Per-page selector                   | `perPageOptions` has more than one option |
 | Bulk action toolbar                 | `bulkActions` array is non-empty and a row is selected, or `bulkActionsAlwaysVisible` is `true` |
