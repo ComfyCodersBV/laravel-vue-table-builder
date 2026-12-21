@@ -119,8 +119,9 @@ read-only, but navigating and copying still work.
 ## Accessibility
 
 The grid has `role="grid"` with `aria-multiselectable`, rows `role="row"` and cells `role="gridcell"` with
-`aria-selected`, `aria-readonly` on read-only cells and `aria-invalid` on a cell that failed. Only the active cell is
-in the tab order, so Tab enters the grid at the active cell. The status line under the grid is a polite live region
+`aria-selected`, `aria-readonly` on read-only cells and `aria-invalid` on a cell that failed. Of the cells only the
+active one is in the tab order, so Tab enters the grid at the active cell, after the sort buttons of the header. A
+cell whose save is still running is skipped by a new paste or Delete. The status line under the grid is a polite live region
 that reads the result of a copy, a paste or a save.
 
 ## What It Does Not Render

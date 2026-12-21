@@ -246,7 +246,7 @@ describe('spreadsheet layout', () => {
         await press(sheet, ' ')
 
         expect(sentChanges()).toEqual([{id: 1, column: 'done', value: false}])
-        expect(cell(sheet, 0, 3).find('[role="checkbox"]').attributes('aria-checked')).toBe('false')
+        expect(cell(sheet, 0, 3).find('[role="switch"]').attributes('aria-checked')).toBe('false')
     })
 
     it('empties only the cells that may be empty on delete', async () => {
@@ -348,6 +348,23 @@ describe('spreadsheet layout', () => {
         await press(sheet, 'ArrowRight')
 
         expect(sheet.find('[data-spreadsheet-status]').text()).toBe('The status field must be an option.')
+    })
+
+    it('skips the cells of a paste that is still being saved', async () => {
+        fetchMock.mockReturnValue(new Promise(() => {}))
+
+        const sheet = mountSheet()
+
+        await press(sheet, 'ArrowLeft')
+
+        document.dispatchEvent(clipboardEvent('paste', 'A').event)
+        await flushPromises()
+
+        document.dispatchEvent(clipboardEvent('paste', 'B\t2').event)
+        await flushPromises()
+
+        expect(fetchMock).toHaveBeenCalledTimes(2)
+        expect(sentChanges(1)).toEqual([{id: 1, column: 'hours', value: 2}])
     })
 
     it('refuses a paste above the batch limit without sending it', async () => {

@@ -20,6 +20,7 @@ import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
 import {cn} from '../lib/utils'
+import {isTruthy, readCellValue} from '../lib/cell-values'
 import {assertSupportedSchemaVersion} from '../lib/schema-version'
 import {draggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../lib/row-drag'
 import {resolveRowActionIcon, type RowActionIcons} from '../lib/row-action-icons'
@@ -903,13 +904,7 @@ watch(searchValue, (newValue) => {
     handleSearch(newValue)
 })
 
-function getCellValue(row: any, key: string) {
-    return key.split('.').reduce((obj, k) => obj?.[k], row)
-}
-
-function isTruthy(value: any): boolean {
-    return value === true || value === 1 || value === '1'
-}
+const getCellValue = readCellValue
 
 type EditableColumn = Column & {editable: CellEditor}
 

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue'
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, X} from '@lucide/vue'
+import {SwitchRoot, SwitchThumb} from 'reka-ui'
+import {Checkbox} from './ui/checkbox'
 import {cn} from '../lib/utils'
+import {asText, failureTranslationKey, isTruthy, readCellValue} from '../lib/cell-values'
 import {
     copyText,
     editorAllowsEmpty,
@@ -93,10 +96,6 @@ function cellKey(rowIndex: number, columnIndex: number): string {
     return `${key ?? `#${rowIndex}`}\u0000${props.columns[columnIndex]?.key}`
 }
 
-function readValue(row: any, key: string): unknown {
-    return key.split('.').reduce((object, segment) => object?.[segment], row)
-}
-
 function editorAt(rowIndex: number, columnIndex: number): CellEditor | null {
     const row = props.rows[rowIndex]
     const column = props.columns[columnIndex]
@@ -117,6 +116,10 @@ function editorAt(rowIndex: number, columnIndex: number): CellEditor | null {
     return column.editable
 }
 
+function writableEditorAt(rowIndex: number, columnIndex: number): CellEditor | null {
+    return pendingCells.has(cellKey(rowIndex, columnIndex)) ? null : editorAt(rowIndex, columnIndex)
+}
+
 function rawValue(rowIndex: number, columnIndex: number): unknown {
     const override = overrides.get(cellKey(rowIndex, columnIndex))
 
@@ -134,23 +137,16 @@ function displayOf(rowIndex: number, columnIndex: number): unknown {
         return override.display
     }
 
-    return readValue(props.rows[rowIndex], props.columns[columnIndex].key)
-}
-
-function isTruthy(value: unknown): boolean {
-    return value === true || value === 1 || value === '1'
+    return readCellValue(props.rows[rowIndex], props.columns[columnIndex].key)
 }
 
 function isBooleanEditor(editor: CellEditor | null): boolean {
     return editor?.type === 'checkbox' || editor?.type === 'toggle'
 }
 
-function asText(value: unknown): string {
-    return value === null || value === undefined ? '' : String(value)
-}
-
 watch(() => props.rows, () => {
     overrides.clear()
+    errors.clear()
     editing.value = null
 
     const lastRow = Math.max(props.rows.length - 1, 0)
@@ -183,11 +179,10 @@ async function focusActive(): Promise<void> {
 }
 
 function select(position: CellPosition, extend = false): void {
-    if (extend) {
-        extent.value = position
-    } else {
+    extent.value = position
+
+    if (!extend) {
         active.value = position
-        extent.value = position
     }
 
     void focusActive()
@@ -318,7 +313,7 @@ function clearRange(): void {
     let skipped = 0
 
     cellsInRange().forEach(({row, column}) => {
-        const editor = editorAt(row, column)
+        const editor = writableEditorAt(row, column)
 
         if (!editor || !editorAllowsEmpty(editor)) {
             skipped++
@@ -354,6 +349,13 @@ const MOVES: Record<string, CellMove> = {
     ArrowRight: 'right',
 }
 
+const HOME_END_MOVES: Record<string, CellMove> = {
+    'row-Home': 'row-start',
+    'row-End': 'row-end',
+    'grid-Home': 'grid-start',
+    'grid-End': 'grid-end',
+}
+
 function onKeydown(event: KeyboardEvent): void {
     if (editing.value || size.value.rows === 0) {
         return
@@ -373,9 +375,7 @@ function onKeydown(event: KeyboardEvent): void {
     if (event.key === 'Home' || event.key === 'End') {
         event.preventDefault()
 
-        const start = event.key === 'Home'
-
-        navigate(modifier ? (start ? 'grid-start' : 'grid-end') : (start ? 'row-start' : 'row-end'), event.shiftKey)
+        navigate(HOME_END_MOVES[`${modifier ? 'grid' : 'row'}-${event.key}`], event.shiftKey)
 
         return
     }
@@ -519,7 +519,7 @@ function pasteText(text: string): void {
             bottom = Math.max(bottom, row)
             right = Math.max(right, column)
 
-            const editor = editorAt(row, column)
+            const editor = writableEditorAt(row, column)
 
             if (!editor) {
                 skipped++
@@ -573,11 +573,7 @@ async function failureMessages(response: Response, count: number): Promise<Map<n
         }
     }
 
-    const fallback = response.status === 403
-        ? t('vue-table-builder::table.inline_edit.forbidden')
-        : response.status === 404
-            ? t('vue-table-builder::table.inline_edit.not_found')
-            : t('vue-table-builder::table.inline_edit.error')
+    const fallback = t(failureTranslationKey(response.status))
 
     for (let index = 0; index < count; index++) {
         messages.set(index, fallback)
@@ -847,8 +843,7 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                             <button
                                 v-if="column.sortable"
                                 type="button"
-                                tabindex="-1"
-                                class="flex cursor-pointer items-center gap-1.5 hover:text-foreground"
+                                class="flex cursor-pointer items-center gap-1.5 rounded-sm hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                                 :class="sortOf?.(column) ? 'font-semibold text-foreground' : ''"
                                 @click="emit('sort', column)"
                             >
@@ -915,27 +910,27 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                                     @blur="commitEditing()"
                                 >
                             </template>
-                            <button
-                                v-else-if="isBooleanEditor(editorAt(rowIndex, columnIndex))"
-                                type="button"
+                            <SwitchRoot
+                                v-else-if="isBooleanEditor(editorAt(rowIndex, columnIndex)) && column.editable?.type === 'toggle'"
+                                :model-value="isTruthy(rawValue(rowIndex, columnIndex))"
                                 tabindex="-1"
-                                role="checkbox"
-                                :aria-checked="isTruthy(rawValue(rowIndex, columnIndex)) ? 'true' : 'false'"
                                 :aria-label="t('vue-table-builder::table.inline_edit.edit', {column: column.label})"
-                                :class="column.editable?.type === 'toggle'
-                                    ? cn('inline-flex h-5 w-9 items-center rounded-full border-2 border-transparent transition-colors', isTruthy(rawValue(rowIndex, columnIndex)) ? 'bg-primary' : 'bg-input')
-                                    : cn('inline-flex size-4 items-center justify-center rounded-[4px] border shadow-xs', isTruthy(rawValue(rowIndex, columnIndex)) ? 'border-primary bg-primary text-primary-foreground' : 'border-input bg-background')"
+                                class="peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent bg-input shadow-xs transition-colors outline-none data-[state=checked]:bg-primary"
                                 data-spreadsheet-boolean
                                 @mousedown.stop.prevent
-                                @click.stop="onBooleanClick(rowIndex, columnIndex)"
+                                @update:model-value="onBooleanClick(rowIndex, columnIndex)"
                             >
-                                <span
-                                    v-if="column.editable?.type === 'toggle'"
-                                    class="block size-4 rounded-full bg-background shadow-sm transition-transform"
-                                    :class="isTruthy(rawValue(rowIndex, columnIndex)) ? 'translate-x-4' : 'translate-x-0'"
-                                />
-                                <Check v-else-if="isTruthy(rawValue(rowIndex, columnIndex))" class="size-3.5" aria-hidden="true"/>
-                            </button>
+                                <SwitchThumb class="pointer-events-none block size-4 rounded-full bg-background shadow-sm ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"/>
+                            </SwitchRoot>
+                            <Checkbox
+                                v-else-if="isBooleanEditor(editorAt(rowIndex, columnIndex))"
+                                :model-value="isTruthy(rawValue(rowIndex, columnIndex))"
+                                tabindex="-1"
+                                :aria-label="t('vue-table-builder::table.inline_edit.edit', {column: column.label})"
+                                data-spreadsheet-boolean
+                                @mousedown.stop.prevent
+                                @update:model-value="onBooleanClick(rowIndex, columnIndex)"
+                            />
                             <template v-else-if="column.boolean">
                                 <Check v-if="isTruthy(displayOf(rowIndex, columnIndex))" class="size-4 text-emerald-600" role="img" :aria-label="t('export.yes')"/>
                                 <X v-else class="size-4 text-muted-foreground" role="img" :aria-label="t('export.no')"/>

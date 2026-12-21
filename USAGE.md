@@ -207,6 +207,16 @@ $table->grid()->layoutToggle();
 Renders the rows as tiles, with a list/grid switch kept in the url. `$table->gridBelow('md')` renders tiles on small
 screens and the table from `md`, without a switch. See [docs/grid-layout.md](docs/grid-layout.md).
 
+### Spreadsheet Layout
+
+```php
+$table->layoutToggle(['table', 'spreadsheet'])->stickyFirstColumn();
+```
+
+Renders the rows as a grid of cells to navigate with the keyboard, select as a range, copy as TSV and paste into the
+editable columns, saved all or nothing through the signed `table.update-cells` route. `layoutToggle()` takes the
+layouts to offer, `->spreadsheet()` makes it the default. See [docs/spreadsheet-layout.md](docs/spreadsheet-layout.md).
+
 ### Empty State
 
 ```php

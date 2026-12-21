@@ -1,3 +1,4 @@
+import {isTruthy} from './cell-values'
 import type {CellEditor} from '../types/table-builder'
 
 export interface CellPosition {
@@ -210,10 +211,6 @@ export function htmlToText(html: unknown): string {
     }
 
     return new DOMParser().parseFromString(text, 'text/html').body.textContent ?? ''
-}
-
-function isTruthy(value: unknown): boolean {
-    return value === true || value === 1 || value === '1'
 }
 
 export function copyText(editor: CellEditor | null | undefined, value: unknown, display: unknown, boolean = false): string {
