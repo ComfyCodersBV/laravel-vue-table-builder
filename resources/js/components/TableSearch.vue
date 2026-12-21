@@ -57,9 +57,9 @@ const examples = computed(() => {
 const tipKey = computed(() => keys.value.find((key) => key.options.length > 0) ?? keys.value[0])
 
 const excludeExample = computed(() => {
-    const key = tipKey.value
+    const example = examples.value.find((candidate) => candidate.key === tipKey.value)
 
-    return key ? `-${syntaxExamples(key, t('vue-table-builder::table.search_syntax.value'), new Date().getFullYear())[0]}` : ''
+    return example ? `-${example.tokens[0]}` : ''
 })
 
 function optionId(suggestion: SyntaxSuggestion): string {

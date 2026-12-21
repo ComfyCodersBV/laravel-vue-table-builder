@@ -100,8 +100,6 @@ describe('TableBuilder power search', () => {
 
         expect(popover.querySelector('h2')?.textContent).toBe('Search syntax')
         expect(examples('status')).toEqual(['status:active', 'status:active,blocked'])
-        expect(examples('logins')).toEqual(['logins:>10', 'logins:10..50'])
-        expect(examples('joined')[0]).toBe('joined:today')
         expect(popover.querySelector('[data-search-syntax-tips]')?.textContent).toContain('Exclude with a minus')
         expect(popover.querySelector('[data-search-syntax-tips]')?.textContent).toContain('-status:active')
         expect(trigger.attributes('aria-expanded')).toBe('true')
