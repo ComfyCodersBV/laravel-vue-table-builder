@@ -1,0 +1,134 @@
+import {describe, expect, it, vi} from 'vitest'
+import {mount} from '@vue/test-utils'
+import TableBuilder from '../../resources/js/components/TableBuilder.vue'
+import {readDraggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../../resources/js/lib/row-drag'
+import type {Column, TableData} from '../../resources/js/types/table-builder'
+
+const page = vi.hoisted(() => ({props: {} as Record<string, unknown>}))
+
+vi.mock('@inertiajs/vue3', () => ({
+    router: {get: vi.fn(), reload: vi.fn(), post: vi.fn(), visit: vi.fn(), replace: vi.fn()},
+    usePage: () => page,
+}))
+
+function column(key: string): Column {
+    return {
+        key,
+        label: key,
+        can_be_hidden: false,
+        hidden: false,
+        sortable: false,
+        sorted: false,
+        highlight: false,
+        class: '',
+        alignment: '',
+        clickable: true,
+        boolean: false,
+    }
+}
+
+function tableData(overrides: Record<string, unknown> = {}): TableData {
+    return {
+        name: 'messages',
+        data: [{id: 1, subject: 'First'}, {id: 2, subject: 'Second'}, {id: 3, subject: 'Third'}],
+        columns: [column('subject')],
+        filters: [],
+        searchInputs: {},
+        perPageOptions: [],
+        defaultSort: '',
+        bulkActions: [{key: '0', label: 'Move', url: '/bulk', confirm: false, confirmText: '', confirmButton: '', cancelButton: '', requirePassword: false}],
+        rowLinks: [],
+        rowLinkType: '',
+        rowLinkTarget: '_self',
+        ...overrides,
+    } as unknown as TableData
+}
+
+function dataTransfer() {
+    const data = new Map<string, string>()
+
+    return {
+        effectAllowed: '',
+        get types() {
+            return Array.from(data.keys())
+        },
+        setData: vi.fn((type: string, value: string) => data.set(type, value)),
+        getData: (type: string) => data.get(type) ?? '',
+        setDragImage: vi.fn(),
+    }
+}
+
+function flush(): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, 0))
+}
+
+describe.each(['table', 'grid'])('TableBuilder draggable rows in the %s layout', (layout) => {
+    const rowSelector = layout === 'grid' ? '[data-testid="table-tile"]' : '[data-testid="table-row"]'
+
+    it('drags only the row itself when it is not selected', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout}), draggableRows: true}})
+
+        await wrapper.findAll(rowSelector)[0].findAll('[role="checkbox"]')[0].trigger('click')
+        await flush()
+
+        const transfer = dataTransfer()
+
+        await wrapper.findAll(rowSelector)[1].trigger('dragstart', {dataTransfer: transfer})
+
+        expect(readDraggedRowKeys(transfer as unknown as DataTransfer)).toEqual([2])
+        expect(wrapper.emitted('row-drag-start')![0][0]).toMatchObject({keys: [2], rows: [{id: 2, subject: 'Second'}]})
+    })
+
+    it('drags every selected row when the dragged row is selected', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout}), draggableRows: true}})
+
+        await wrapper.findAll(rowSelector)[0].findAll('[role="checkbox"]')[0].trigger('click')
+        await wrapper.findAll(rowSelector)[2].findAll('[role="checkbox"]')[0].trigger('click')
+        await flush()
+
+        const transfer = dataTransfer()
+
+        await wrapper.findAll(rowSelector)[2].trigger('dragstart', {dataTransfer: transfer})
+
+        expect(transfer.setData).toHaveBeenCalledWith(TABLE_BUILDER_ROWS_MIME, JSON.stringify([1, 3]))
+        expect(wrapper.emitted('row-drag-start')![0][0]).toMatchObject({keys: [1, 3], rows: [{id: 1}, {id: 3}]})
+
+        await wrapper.findAll(rowSelector)[2].trigger('dragend')
+
+        expect(wrapper.emitted('row-drag-end')![0][0]).toMatchObject({keys: [1, 3]})
+    })
+
+    it('leaves rows undraggable without the prop', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout})}})
+
+        await wrapper.findAll(rowSelector)[0].trigger('dragstart', {dataTransfer: dataTransfer()})
+
+        expect(wrapper.findAll(rowSelector)[0].attributes('draggable')).toBeUndefined()
+        expect(wrapper.emitted('row-drag-start')).toBeUndefined()
+    })
+})
+
+describe('TableBuilder draggable rows next to reordering', () => {
+    it('keeps the reorder handles and leaves the rows undraggable', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData(), draggableRows: true, reorderable: true}})
+        const transfer = dataTransfer()
+
+        await wrapper.findAll('[data-reorder-handle]')[0].trigger('dragstart', {dataTransfer: transfer})
+        await wrapper.findAll('[data-testid="table-row"]')[2].trigger('drop')
+
+        expect(wrapper.findAll('[data-testid="table-row"]')[0].attributes('draggable')).toBeUndefined()
+        expect(wrapper.emitted('row-drag-start')).toBeUndefined()
+        expect(transfer.types).not.toContain(TABLE_BUILDER_ROWS_MIME)
+        expect(wrapper.emitted('reorder')).toEqual([[{from: 0, to: 2, row: {id: 1, subject: 'First'}}]])
+    })
+})
+
+describe('readDraggedRowKeys', () => {
+    it('ignores a payload that is not a list of keys', () => {
+        const transfer = dataTransfer()
+
+        transfer.setData(TABLE_BUILDER_ROWS_MIME, '{"id":1}')
+
+        expect(readDraggedRowKeys(transfer as unknown as DataTransfer)).toEqual([])
+    })
+})

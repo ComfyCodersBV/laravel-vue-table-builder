@@ -32,6 +32,7 @@ The component is exported from the package's `resources/js/components/` director
 | `fetcher` | `TableFetcher` | No  | Replaces the built-in request of the `http` transport                                                                                                                                                                                                                               |
 | `adapter` | `TableAdapter` | No  | Maps a non-standard response body onto `{data, pagination}`                                                                                                                                                                                                                         |
 | `reorderable` | `boolean` | No   | Adds a drag handle in front of every row. See [Reordering](reordering.md)                                                                                                                                                                                                  |
+| `draggableRows` | `boolean` | No | Makes every row and tile draggable, so it can be dropped on a target outside the table, such as a folder list. Defaults to `false`. Ignored while the reorder handles show. See [Dragging Rows Out of the Table](#dragging-rows-out-of-the-table) |
 | `rowClass` | `(row, index) => string \| string[] \| Record<string, boolean>` | No | Extra classes per row, for status colours and similar. Merged with the classes of `$table->rowClass()`, the prop last so it wins a conflicting Tailwind class. See [Row classes](#row-classes)                                       |
 | `emptyState` | `EmptyState` | No | Texts for an empty table, overriding the ones from the Table class. See [Empty State](empty-state.md)                                                                                                                                                              |
 | `gridClass` | `string` | No | Tailwind grid column classes of the [grid layout](grid-layout.md#grid-columns). Defaults to `grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6`, and to `grid-cols-1 sm:grid-cols-2` for the tiles of `gridBelow` |
@@ -60,6 +61,7 @@ The component renders all of the following automatically based on what the PHP b
 | Keyboard row link in the first cell | the row has a `rowLinks` entry and its first cell has no link of its own; a button for a modal or a non-get `rowLinkMethod` |
 | Cell link                           | the row has a `columnLinks` entry for the column, see [Linking a Cell](columns.md#linking-a-cell) |
 | Drag handles                        | `reorderable` is set                      |
+| Draggable rows and tiles            | `draggableRows` is set and no reorder handles show |
 | Totals footer                       | `totals` is set and the table has rows    |
 | Export button                       | `export.url` is set                       |
 | Reset button                        | any filter/search/sort is active          |
@@ -276,6 +278,8 @@ through a `cell-{key}` slot.
 |-------------|--------------------------|----------------------------------------------------------------------------|
 | `reorder`   | `{from, to, row}`        | A row is dropped on another row of a `reorderable` table                   |
 | `row-click` | `{row, index, key, event}` | A row without a row link is clicked; `key` is the row's [row key](bulk-actions.md#row-key) value |
+| `row-drag-start` | `{keys, rows, event}` | A row of a `draggableRows` table starts being dragged; `keys` are the dragged [row keys](bulk-actions.md#row-key), `rows` the matching rows of the current page |
+| `row-drag-end` | `{keys, event}` | That drag ends, dropped or not |
 
 ### Reordering Rows
 
@@ -295,6 +299,64 @@ server-side row link. Clicks on the drag handle, the selection checkbox, the `ac
 
 <TableBuilder :table="table" @row-click="({row}) => open(row)"/>
 ```
+
+### Dragging Rows Out of the Table
+
+The `draggableRows` prop makes every row, and every tile of the grid layout, draggable with the
+browser's native drag and drop, so a page can drop it on something outside the table, such as a
+folder list. The table itself does not accept the drop.
+
+- A row that is not selected drags only itself.
+- A selected row drags the whole selection, in the order it was selected. With "all results"
+  selected, that is the keys of the current page.
+- A row without a [row key](bulk-actions.md#row-key) is not draggable.
+
+The keys travel in the `dataTransfer` under `TABLE_BUILDER_ROWS_MIME`
+(`application/x-table-builder-rows`) as a JSON array, with `effectAllowed` set to `move`. The
+component also emits `row-drag-start` with `{keys, rows, event}` and `row-drag-end` with
+`{keys, event}`, and dims the dragged rows on the current page while the drag lasts.
+
+A drop target reads the payload with the exported helpers. `carriesDraggedRows()` only looks at
+the types of the drag, so it works in `dragover`, where browsers hide the data itself.
+`readDraggedRowKeys()` reads the keys in `drop` and returns an empty array for anything else.
+
+```vue
+
+<script setup lang="ts">
+    import {carriesDraggedRows, readDraggedRowKeys, TableBuilder} from '@table-builder'
+
+    function allowDrop(event: DragEvent): void {
+        if (carriesDraggedRows(event.dataTransfer)) {
+            event.preventDefault()
+        }
+    }
+
+    function moveTo(folder: Folder, event: DragEvent): void {
+        const ids = readDraggedRowKeys(event.dataTransfer)
+
+        if (ids.length > 0) {
+            router.post(route('messages.move'), {ids, folder_id: folder.id})
+        }
+    }
+</script>
+
+<template>
+    <TableBuilder :table="table" draggable-rows/>
+    <ul>
+        <li v-for="folder in folders" :key="folder.id" @dragover="allowDrop" @drop="moveTo(folder, $event)">
+            {{ folder.name }}
+        </li>
+    </ul>
+</template>
+```
+
+Clicking a row, its row link, its cells' links and its checkbox keep working. Selecting text in a
+draggable row with the mouse starts a drag instead, as with any draggable element. Touch screens get
+no drag from the browser, so offer another way there, such as a bulk action.
+
+While the [reorder handles](reordering.md) show, `draggableRows` is ignored, so the two drags never
+compete: the rows stay undraggable and only the handles drag. Once the handles hide, for example
+while the table is sorted on another column, the rows become draggable.
 
 ### Nested Rows
 

@@ -6,6 +6,8 @@ export { registerConfirmHandler, resolveConfirmHandler } from './lib/confirm-han
 export type { ConfirmHandler } from './lib/confirm-handler'
 export { DEFAULT_ROW_ACTION_ICONS, registerDefaultRowActionIcons, registerRowActionIcons, resolveRowActionIcon } from './lib/row-action-icons'
 export type { RowActionIcons } from './lib/row-action-icons'
+export { carriesDraggedRows, draggedRowKeys, readDraggedRowKeys, TABLE_BUILDER_ROWS_MIME } from './lib/row-drag'
+export type { DraggedRowKey } from './lib/row-drag'
 export { useTablePolling } from './composables/useTablePolling'
 export type { TablePollingOptions } from './composables/useTablePolling'
 export { useTableTransport } from './composables/useTableTransport'

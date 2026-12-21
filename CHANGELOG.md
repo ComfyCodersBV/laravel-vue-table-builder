@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.35.0 - 2026-12-21
+* New prop `draggableRows`, default `false`. When set, every row of the table layout and every tile of the grid layout gets `draggable="true"`, so it can be dropped on a target outside the table, such as a folder list. A row that is not selected drags only itself, a selected row drags the whole selection, and with "all results" selected the keys of the current page. A row without a row key is not draggable.
+* The keys travel in the `dataTransfer` under the new exported constant `TABLE_BUILDER_ROWS_MIME` (`application/x-table-builder-rows`) as a JSON array, with `effectAllowed` set to `move`. The new exported helpers `carriesDraggedRows()` and `readDraggedRowKeys()` let a drop target check the drag in `dragover` and read the keys in `drop`, and `draggedRowKeys()` holds the payload rule. New exported type `DraggedRowKey`.
+* New events `row-drag-start` with `{keys, rows, event}` and `row-drag-end` with `{keys, event}`. The dragged rows of the current page are dimmed while the drag lasts.
+* While the reorder handles show, `draggableRows` is ignored, so the rows stay undraggable and only the handles drag, as before. Clicking a row, its links and its checkbox work as before. No new release of `tranquil-tools/laravel-table-builder` is needed.
+
 ## 1.34.0 - 2026-12-15
 * Each filter preset segment lists the labels of the options it selects, in the order of the preset and separated by commas, such as "Requested, Option, Confirmed". The list is the `title` of the segment, shown on hover, and is linked through `aria-describedby` to visually hidden text, so a screen reader reads it when the segment gets keyboard focus. The labels come from the options of the filter, so no new release of `tranquil-tools/laravel-table-builder` is needed. Toggle filter segments get no description.
 * A click on the active filter preset segment switches it off: the filter is cleared like "Clear all" in the list of the filter, so `filter[key]` is removed from the query string, or sent as absent over HTTP, and the server default applies. The page resets and the url is replaced, as with other filter changes, and `aria-pressed` follows. A click on the active segment of a toggle filter still changes nothing.
