@@ -96,7 +96,7 @@ endpoint in one request:
 The cells show the new values at once. The endpoint checks every cell like a single
 [inline edit](inline-editing.md#how-a-change-is-stored) and validates all of them before it stores anything, so a paste
 is saved whole or not at all. A value that does not fit answers 422 with the message under `changes.{index}.value`:
-the grid then puts every cell of that paste back and marks the cells that failed with a solid red background, which also covers the sticky first column. The message of the active cell shows
+the grid then puts every cell of that paste back and marks the cells that failed with an opaque `destructive` tint, which also covers the sticky first column. The message of the active cell shows
 in the status line, and on hover. A 403, a 404 or a network error puts the cells back with the
 `inline_edit.forbidden`, `inline_edit.not_found` or `inline_edit.error` message. The saves run in one database
 transaction, so a `saveUsing()` that throws rolls back the cells stored before it.

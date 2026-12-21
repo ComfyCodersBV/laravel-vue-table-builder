@@ -780,7 +780,7 @@ function cellClass(rowIndex: number, columnIndex: number): string {
         ALIGNMENT_CLASSES[props.columns[columnIndex]?.alignment] ?? '',
         editor?.type === 'number' ? 'text-right tabular-nums' : '',
         selected ? 'bg-accent text-accent-foreground' : '',
-        errors.has(key) ? 'bg-red-50 text-red-950 dark:bg-red-950 dark:text-red-50 ring-1 ring-destructive ring-inset' : '',
+        errors.has(key) ? 'bg-card bg-linear-to-r from-destructive/10 to-destructive/10 ring-1 ring-destructive ring-inset' : '',
         pendingCells.has(key) ? 'opacity-60' : '',
         isActive(rowIndex, columnIndex) ? 'z-[1] ring-2 ring-primary ring-inset' : '',
     )
