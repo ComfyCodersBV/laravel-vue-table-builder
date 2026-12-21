@@ -113,6 +113,8 @@ under `search_syntax` and travel in `searchSyntax.notices` of the payload.
   highlighted or the first one, Escape closes it, and a click picks one as well. The input is a `combobox` with
   `aria-activedescendant`, and the list a `listbox`.
 - The notices show under the search in a polite live region, linked to the input with `aria-describedby`.
+- `setSearch(term)` on the template ref sets the search and sends it like typing does, see
+  [Exposed Methods](vue-component.md#exposed-methods).
 
 ## Where It Applies
 

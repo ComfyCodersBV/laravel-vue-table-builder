@@ -203,7 +203,7 @@ function rowVnodeKey(row: any, index: number): RowKey {
     return rowKeyOf(row) ?? `row-index-${index}`
 }
 
-defineExpose({reload, currentQuery: () => ({...query.value}), exportUrl})
+defineExpose({reload, currentQuery: () => ({...query.value}), exportUrl, setSearch})
 
 const columnSelector = computed(() => table.value.columnToggle !== false && table.value.columns.some((column) => column.can_be_hidden))
 
@@ -934,6 +934,10 @@ const handleSearch = useDebounceFn((value: string) => applySearch(value), 350)
 watch(searchValue, (newValue) => {
     handleSearch(newValue)
 })
+
+function setSearch(term: string): void {
+    searchValue.value = term
+}
 
 const getCellValue = readCellValue
 

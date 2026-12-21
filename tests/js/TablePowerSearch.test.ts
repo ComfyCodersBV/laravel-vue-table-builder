@@ -163,4 +163,22 @@ describe('TableBuilder power search', () => {
         expect(notices.text()).toBe('Unknown value "blokced" for Status. Did you mean "blocked"?')
         expect(table.find('[data-testid="table-search"]').attributes('aria-describedby')).toBe(notices.attributes('id'))
     })
+
+    it('sets the search from a template ref with the debounce of typing', async () => {
+        vi.useFakeTimers()
+
+        const table = mountTable(searchTable())
+
+        ;(table.vm as unknown as {setSearch: (term: string) => void}).setSearch('status:blocked logins:>2000')
+        await flushPromises()
+
+        expect((table.find('[data-testid="table-search"]').element as HTMLInputElement).value).toBe('status:blocked logins:>2000')
+        expect(router.get).not.toHaveBeenCalled()
+
+        vi.advanceTimersByTime(400)
+
+        const url = vi.mocked(router.get).mock.calls.at(-1)![0] as string
+
+        expect(new URLSearchParams(url.split('?')[1]).get('lines_filter[global]')).toBe('status:blocked logins:>2000')
+    })
 })

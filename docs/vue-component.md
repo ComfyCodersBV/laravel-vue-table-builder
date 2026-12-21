@@ -429,6 +429,7 @@ table.
 | `reload()`       | `void`       | Refetches the rows (`http`) or reloads the Inertia props (`inertia`) |
 | `currentQuery()` | `TableQuery` | The active sort, filters, search, page and per-page                  |
 | `exportUrl()`    | `string \| null` | The signed export url with the current state appended. See [Export](export.md) |
+| `setSearch(term)` | `void`      | Puts `term` in the global search and sends it with the same debounce as typing, for buttons such as saved searches. See [Power Search](power-search.md) |
 
 ## TypeScript
 
