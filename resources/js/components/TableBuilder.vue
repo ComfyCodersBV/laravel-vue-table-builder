@@ -1017,10 +1017,18 @@ const rowsAreDraggable = computed(() => props.draggableRows && !showsReorderHand
 const draggingKeys = ref<Set<RowKey>>(new Set())
 
 const rowDragAttributes = computed(() =>
-    (table.value.data ?? []).map((row): {draggable?: 'true'} => rowsAreDraggable.value && rowKeyOf(row) !== null ? {draggable: 'true'} : {})
+    (table.value.data ?? []).map((row): {draggable?: 'true'} =>
+        rowsAreDraggable.value && rowKeyOf(row) !== null
+            ? {draggable: 'true'}
+            : {}
+    )
 )
 
-watch(() => table.value.data, () => {
+watch(pageKeys, (keys, previousKeys) => {
+    if (keys.length === previousKeys.length && keys.every((key, index) => key === previousKeys[index])) {
+        return
+    }
+
     draggingKeys.value = new Set()
 })
 
@@ -1047,7 +1055,7 @@ function startRowsDrag(row: any, event: DragEvent): void {
         return
     }
 
-    const keys = draggedRowKeys(key, isRowSelected(row), allResultsSelected.value ? pageKeys.value : selectedKeys.value, pageKeys.value)
+    const keys = draggedRowKeys(key, isRowSelected(row), selectedKeys.value, pageKeys.value)
     const keySet = new Set(keys)
 
     draggingKeys.value = keySet

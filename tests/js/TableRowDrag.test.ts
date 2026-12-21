@@ -98,6 +98,43 @@ describe.each(['table', 'grid'])('TableBuilder draggable rows in the %s layout',
         expect(wrapper.emitted('row-drag-end')![0][0]).toMatchObject({keys: [1, 3]})
     })
 
+    it('keeps the dragged rows dimmed when a poll returns the same rows and clears them when the rows change', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout}), draggableRows: true}})
+
+        await wrapper.findAll(rowSelector)[1].trigger('dragstart', {dataTransfer: dataTransfer()})
+
+        expect(wrapper.findAll(rowSelector)[1].classes()).toContain('opacity-50')
+
+        await wrapper.setProps({table: tableData({layout, data: [{id: 1, subject: 'First'}, {id: 2, subject: 'Second'}, {id: 3, subject: 'Third'}]})})
+        await flush()
+
+        expect(wrapper.findAll(rowSelector)[1].classes()).toContain('opacity-50')
+
+        await wrapper.setProps({table: tableData({layout, data: [{id: 1, subject: 'First'}, {id: 3, subject: 'Third'}]})})
+        await flush()
+
+        expect(wrapper.findAll(rowSelector).some((row) => row.classes().includes('opacity-50'))).toBe(false)
+    })
+
+    it('drags only the selected rows of the current page after selecting rows on another page', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData({layout}), draggableRows: true}})
+
+        await wrapper.findAll(rowSelector)[0].findAll('[role="checkbox"]')[0].trigger('click')
+        await flush()
+
+        await wrapper.setProps({table: tableData({layout, data: [{id: 4, subject: 'Fourth'}, {id: 5, subject: 'Fifth'}]})})
+        await flush()
+
+        await wrapper.findAll(rowSelector)[1].findAll('[role="checkbox"]')[0].trigger('click')
+        await flush()
+
+        const transfer = dataTransfer()
+
+        await wrapper.findAll(rowSelector)[1].trigger('dragstart', {dataTransfer: transfer})
+
+        expect(readDraggedRowKeys(transfer as unknown as DataTransfer)).toEqual([5])
+    })
+
     it('leaves rows undraggable without the prop', async () => {
         const wrapper = mount(TableBuilder, {props: {table: tableData({layout})}})
 

@@ -319,7 +319,8 @@ component also emits `row-drag-start` with `{keys, rows, event}` and `row-drag-e
 
 Do not rely on `row-drag-end`. Browsers fire no `dragend` when the dragged row leaves the page,
 for example because the drop moved it and the table reloaded. The component clears the dimming as
-soon as `table.data` changes, and a drag that ends after that emits no `row-drag-end`. Act on the
+soon as the rows of the page change (a poll that returns the same rows keeps it), and a drag that
+ends after that emits no `row-drag-end`. Act on the
 drop itself instead.
 
 A drop target reads the payload with the exported helpers. `carriesDraggedRows()` only looks at
