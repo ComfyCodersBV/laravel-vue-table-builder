@@ -107,6 +107,21 @@ describe('inline cell editing', () => {
         expect(wrapper.find('[data-editable-cell]').exists()).toBe(false)
     })
 
+    it('keeps the cell content in place while the editor floats over it', async () => {
+        const wrapper = mount(TableBuilder, {props: {table: tableData()}, attachTo: document.body})
+
+        await cell(wrapper, 0, 'title').find('[data-cell-trigger]').trigger('click')
+
+        const trigger = cell(wrapper, 0, 'title').find('[data-cell-trigger]')
+
+        expect(trigger.exists()).toBe(true)
+        expect(trigger.classes()).toContain('invisible')
+        expect(trigger.attributes('tabindex')).toBe('-1')
+        expect(cell(wrapper, 0, 'title').find('[data-cell-editor]').classes()).toContain('absolute')
+
+        wrapper.unmount()
+    })
+
     it('edits the raw value and saves it on enter', async () => {
         fetchMock.mockResolvedValue(jsonResponse(200, {updated: true, value: 'Ship it', display: 'SHIP IT', editable: true}))
 

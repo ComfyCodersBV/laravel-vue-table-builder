@@ -48,7 +48,11 @@ const currentValue = computed(() => override.value ? override.value.value : prop
 const currentDisplay = computed(() => override.value ? override.value.display : props.display)
 const label = computed(() => t('vue-table-builder::table.inline_edit.edit', {column: props.column.label}))
 
-const FIELD_CLASS = 'h-8 w-full min-w-24 rounded-md border border-input bg-background px-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50'
+const EDITOR_POSITION_CLASS = 'absolute -top-1 -left-1 z-10 h-8 w-[calc(100%+0.5rem)] min-w-24'
+
+const COMPACT_EDITOR_CLASS = '-top-0.5 h-7'
+
+const FIELD_CLASS = `${EDITOR_POSITION_CLASS} rounded-md border border-input bg-background px-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`
 
 function isTruthy(value: unknown): boolean {
     return value === true || value === 1 || value === '1'
@@ -240,12 +244,31 @@ async function save(value: unknown): Promise<void> {
             <SwitchThumb class="pointer-events-none block size-4 rounded-full bg-background shadow-sm ring-0 transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"/>
         </SwitchRoot>
 
-        <template v-else-if="editing">
+        <div v-else class="relative">
+            <button
+                ref="trigger"
+                type="button"
+                :class="cn(
+                    '-mx-1 block min-h-6 w-full cursor-text rounded px-1 text-left hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+                    editor.type === 'number' ? 'tabular-nums' : '',
+                    editing ? 'invisible' : '',
+                )"
+                :title="label"
+                :tabindex="editing ? -1 : undefined"
+                :aria-hidden="editing ? true : undefined"
+                data-cell-trigger
+                @click="startEditing"
+            >
+                <span class="sr-only">{{ label }}: </span>
+                <span v-if="asText(currentDisplay) !== ''" v-html="currentDisplay"></span>
+                <span v-else class="text-muted-foreground">{{ editor.placeholder ?? '' }}</span>
+            </button>
+
             <select
-                v-if="editor.type === 'select'"
+                v-if="editing && editor.type === 'select'"
                 ref="field"
                 v-model="draft"
-                :class="FIELD_CLASS"
+                :class="cn(FIELD_CLASS, compact ? COMPACT_EDITOR_CLASS : '')"
                 :aria-label="label"
                 data-cell-editor
                 @change="commit"
@@ -256,7 +279,7 @@ async function save(value: unknown): Promise<void> {
                 <option v-for="option in editor.options" :key="option.value" :value="option.value">{{ option.label }}</option>
             </select>
             <Input
-                v-else
+                v-else-if="editing"
                 ref="field"
                 v-model="draft"
                 :type="editor.type === 'number' ? 'number' : 'text'"
@@ -267,30 +290,13 @@ async function save(value: unknown): Promise<void> {
                 :placeholder="editor.placeholder ?? undefined"
                 :aria-label="label"
                 :aria-invalid="error ? true : undefined"
-                :class="cn('h-8 px-2', compact ? 'h-7' : '')"
+                :class="cn(EDITOR_POSITION_CLASS, 'px-2', compact ? COMPACT_EDITOR_CLASS : '')"
                 data-cell-editor
                 @keydown.enter.prevent="commit"
                 @keydown.esc.prevent="cancel"
                 @blur="commit"
             />
-        </template>
-
-        <button
-            v-else
-            ref="trigger"
-            type="button"
-            :class="cn(
-                '-mx-1 block min-h-6 w-full cursor-text rounded px-1 text-left hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-                editor.type === 'number' ? 'tabular-nums' : '',
-            )"
-            :title="label"
-            data-cell-trigger
-            @click="startEditing"
-        >
-            <span class="sr-only">{{ label }}: </span>
-            <span v-if="asText(currentDisplay) !== ''" v-html="currentDisplay"></span>
-            <span v-else class="text-muted-foreground">{{ editor.placeholder ?? '' }}</span>
-        </button>
+        </div>
 
         <p v-if="error" class="mt-1 text-xs font-normal text-destructive" role="alert" data-cell-error>{{ error }}</p>
     </div>
