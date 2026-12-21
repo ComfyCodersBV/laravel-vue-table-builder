@@ -348,7 +348,8 @@ Make sure your `tsconfig.json` includes the path alias:
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./resources/js/*"]
+      "@/*": ["./resources/js/*"],
+      "@table-builder/*": ["./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/*"]
     }
   }
 }
