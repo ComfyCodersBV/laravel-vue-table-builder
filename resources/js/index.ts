@@ -25,6 +25,10 @@ export type { TranslationReplacements, UseTranslationsOptions } from './composab
 export type {
     BulkAction,
     BulkActionChoice,
+    CellEditor,
+    CellEditorOption,
+    CellEditorType,
+    CellUpdate,
     Column,
     ConfirmDetails,
     DateRangePreset,
@@ -32,6 +36,7 @@ export type {
     ExportConfig,
     Filter,
     FilterOption,
+    InlineEditConfig,
     PaginationData,
     QueryKeys,
     ReorderConfig,

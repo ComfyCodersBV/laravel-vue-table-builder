@@ -15,7 +15,7 @@ import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
 import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
-import type {Breakpoint, BulkAction, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
+import type {Breakpoint, BulkAction, CellEditor, CellUpdate, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
@@ -30,6 +30,7 @@ import RowActionButtons from './RowActionButtons.vue'
 import SelectAllMenu from './SelectAllMenu.vue'
 import MultipleSelectFilter from './MultipleSelectFilter.vue'
 import FilterSegments from './FilterSegments.vue'
+import EditableCell from './EditableCell.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -69,6 +70,7 @@ const emit = defineEmits<{
     'row-click': [{row: any; index: number; key: RowKey | null; event: MouseEvent}]
     'row-drag-start': [{keys: RowKey[]; rows: any[]; event: DragEvent}]
     'row-drag-end': [{keys: RowKey[]; event: DragEvent}]
+    'cell-updated': [CellUpdate]
 }>()
 
 const listensToRowClick = Boolean(getCurrentInstance()?.vnode.props?.onRowClick)
@@ -138,6 +140,7 @@ const {
     reload,
     refresh,
     stateParams,
+    isHttp,
 } = useTableTransport({
     table: computed(() => props.table),
     transport: computed(() => props.transport),
@@ -905,6 +908,38 @@ function getCellValue(row: any, key: string) {
 
 function isTruthy(value: any): boolean {
     return value === true || value === 1 || value === '1'
+}
+
+type EditableColumn = Column & {editable: CellEditor}
+
+function editableColumn(row: any, column: Column): EditableColumn | null {
+    const editable = row?.__editable
+
+    if (!table.value.inlineEdit?.url || !column.editable || rowKeyOf(row) === null) {
+        return null
+    }
+
+    if (editable === null || typeof editable !== 'object' || !(column.key in editable)) {
+        return null
+    }
+
+    return column as EditableColumn
+}
+
+function editableValue(row: any, column: Column): unknown {
+    return row?.__editable?.[column.key]
+}
+
+function cellUpdated(row: any, column: Column, saved: {value: unknown; display: unknown}): void {
+    emit('cell-updated', {key: rowKeyOf(row)!, column: column.key, value: saved.value, display: saved.display, row})
+
+    if (isHttp.value) {
+        refresh()
+
+        return
+    }
+
+    reload()
 }
 
 const showsTotals = computed(() => Boolean(table.value.totals) && (table.value.data ?? []).length > 0)
@@ -1937,8 +1972,17 @@ useTablePolling({
                                 :index="index"
                                 :column="tileTitleColumn()!"
                             >
+                                <EditableCell
+                                    v-if="editableColumn(row, tileTitleColumn()!)"
+                                    :column="editableColumn(row, tileTitleColumn()!)!"
+                                    :row-key="rowKeyOf(row)!"
+                                    :value="editableValue(row, tileTitleColumn()!)"
+                                    :display="getCellValue(row, tileTitleColumn()!.key)"
+                                    :url="table.inlineEdit!.url"
+                                    @saved="cellUpdated(row, tileTitleColumn()!, $event)"
+                                />
                                 <Check
-                                    v-if="tileTitleColumn()!.boolean && isTruthy(getCellValue(row, tileTitleColumn()!.key))"
+                                    v-else-if="tileTitleColumn()!.boolean && isTruthy(getCellValue(row, tileTitleColumn()!.key))"
                                     class="size-4 text-emerald-600"
                                     role="img"
                                     :aria-label="t('export.yes')"
@@ -1972,8 +2016,18 @@ useTablePolling({
                                         :index="index"
                                         :column="column"
                                     >
+                                        <EditableCell
+                                            v-if="editableColumn(row, column)"
+                                            :column="editableColumn(row, column)!"
+                                            :row-key="rowKeyOf(row)!"
+                                            :value="editableValue(row, column)"
+                                            :display="getCellValue(row, column.key)"
+                                            :url="table.inlineEdit!.url"
+                                            compact
+                                            @saved="cellUpdated(row, column, $event)"
+                                        />
                                         <Check
-                                            v-if="column.boolean && isTruthy(getCellValue(row, column.key))"
+                                            v-else-if="column.boolean && isTruthy(getCellValue(row, column.key))"
                                             class="size-4 text-emerald-600"
                                             role="img"
                                             :aria-label="t('export.yes')"
@@ -2130,8 +2184,18 @@ useTablePolling({
                                     :index="index"
                                     :column="column"
                                 >
+                                    <EditableCell
+                                        v-if="editableColumn(row, column)"
+                                        :column="editableColumn(row, column)!"
+                                        :row-key="rowKeyOf(row)!"
+                                        :value="editableValue(row, column)"
+                                        :display="getCellValue(row, column.key)"
+                                        :url="table.inlineEdit!.url"
+                                        :compact="isCompact"
+                                        @saved="cellUpdated(row, column, $event)"
+                                    />
                                     <Check
-                                        v-if="column.boolean && isTruthy(getCellValue(row, column.key))"
+                                        v-else-if="column.boolean && isTruthy(getCellValue(row, column.key))"
                                         class="size-4 text-emerald-600"
                                         role="img"
                                         :aria-label="t('export.yes')"

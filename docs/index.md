@@ -14,6 +14,7 @@ table once in PHP - columns, filters, search, sorting, pagination, and bulk acti
 - **Totals** - a footer row with sums, averages or your own aggregates over the filtered rows
 - **CSV export** - a streamed, spreadsheet-safe export of the filtered and sorted rows
 - **Reordering** - drag rows into a new order that the package stores itself
+- **Inline editing** - change a cell in place with a text, select, number, checkbox or toggle editor that the package validates and stores
 - **Empty states** - own texts for an empty and for a filtered table, or an `#empty` slot
 - **Global & per-column search** - with configurable wildcard modes
 - **Bulk actions** - with optional confirmation dialogs and password prompts, and Shift-click to select a range of rows

@@ -14,6 +14,36 @@ export interface Column {
     alignment: string
     clickable: boolean
     boolean: boolean
+    editable?: CellEditor | null
+}
+
+export type CellEditorType = 'text' | 'select' | 'number' | 'checkbox' | 'toggle'
+
+export interface CellEditorOption {
+    value: string
+    label: string
+}
+
+export interface CellEditor {
+    type: CellEditorType
+    options: CellEditorOption[]
+    decimals: number
+    min: number | null
+    max: number | null
+    step: number | null
+    placeholder: string | null
+}
+
+export interface InlineEditConfig {
+    url: string
+}
+
+export interface CellUpdate {
+    key: string | number
+    column: string
+    value: unknown
+    display: unknown
+    row: any
 }
 
 export interface PaginationLink {
@@ -209,6 +239,7 @@ export interface TableData {
     emptyState?: EmptyState
     rowKey?: string
     reorder?: ReorderConfig | null
+    inlineEdit?: InlineEditConfig | null
     queryKeys?: QueryKeys
     totals?: Totals | null
     export?: ExportConfig | null

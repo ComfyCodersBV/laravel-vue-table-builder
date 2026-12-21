@@ -60,6 +60,7 @@ The component renders all of the following automatically based on what the PHP b
 | Clickable rows                      | `rowLinks` array is non-empty, or a `row-click` listener is bound |
 | Keyboard row link in the first cell | the row has a `rowLinks` entry and its first cell has no link of its own; a button for a modal or a non-get `rowLinkMethod` |
 | Cell link                           | the row has a `columnLinks` entry for the column, see [Linking a Cell](columns.md#linking-a-cell) |
+| Cell editor                         | `inlineEdit.url` is set, the column has `editable` and the row lists the column in `__editable`, see [Inline Editing](inline-editing.md) |
 | Drag handles                        | `reorderable` is set                      |
 | Draggable rows and tiles            | `draggableRows` is set and no reorder handles show |
 | Totals footer                       | `totals` is set and the table has rows    |
@@ -280,6 +281,7 @@ through a `cell-{key}` slot.
 | `row-click` | `{row, index, key, event}` | A row without a row link is clicked; `key` is the row's [row key](bulk-actions.md#row-key) value |
 | `row-drag-start` | `{keys, rows, event}` | A row of a `draggableRows` table starts being dragged; `keys` are the dragged [row keys](bulk-actions.md#row-key), `rows` the matching rows of the current page |
 | `row-drag-end` | `{keys, event}` | That drag ends, dropped or not. Not guaranteed, see [Dragging Rows Out of the Table](#dragging-rows-out-of-the-table) |
+| `cell-updated` | `{key, column, value, display, row}` | The server stored a change made in a cell editor; `value` is the stored raw value, `display` the rendered one. See [Inline Editing](inline-editing.md) |
 
 ### Reordering Rows
 
