@@ -53,7 +53,7 @@ interface TableData {
     bulkActionsAlwaysVisible?: boolean  // true shows the bulk actions bar without a selection
     selectionNoun?: SelectionNoun | null // names the rows in the count of the bar
     selectionPresets?: SelectionPreset[] // buttons on the bar that select the matching rows of the page
-    rowLinks: (string | null)[]
+    rowLinks: (string | null)[]          // per row; in the spreadsheet the row number links here
     rowLinkType: 'modal' | 'link' | 'href' | ''
     rowLinkTarget: '_self' | '_blank'
     rowLinkMethod?: 'get' | 'post' | 'put' | 'patch' | 'delete' // a non-get row link is sent with router.visit
@@ -75,7 +75,7 @@ interface TableData {
     layoutToggle?: boolean              // true shows the layout switch
     layouts?: TableLayout[]             // the layouts of the switch, ['table', 'grid'] when missing
     gridBelow?: Breakpoint | null       // tiles below this breakpoint, the table from it
-    stickyFirstColumn?: boolean         // the spreadsheet keeps its first column in view
+    stickyFirstColumn?: boolean         // the spreadsheet keeps its first column in view, next to the row numbers
     poll?: number                       // seconds between reloads, only with ->poll()
 }
 
@@ -210,7 +210,7 @@ Present when the resource was paginated. Absent when using `noPagination()` or a
 ```ts
 interface PaginationData {
     current_page: number
-    from: number | null
+    from: number | null                 // also the first row number of the spreadsheet, 1 when null
     to: number | null
     total: number
     per_page: number

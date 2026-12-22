@@ -34,7 +34,7 @@ while the grid scrolls sideways. The header row always stays in view while it sc
 A column of row numbers runs down the left edge, like the row headings of Excel, and always stays in view while the
 grid scrolls sideways. With `->stickyFirstColumn()` the first column stays in view right next to it. The numbers
 continue over the pages: with 25 rows per page the second page starts at 26, read from `pagination.from`. Without a
-`from`, as with `cursorPaginate()` or an unpaginated table, every page starts at 1.
+`from`, as in an unpaginated table, every page starts at 1.
 
 When the table has a [row link](row-links.md), the number of a linked row is a link that does exactly what a click on
 that row does in the list layout: an Inertia visit, a plain `href` redirect, a new tab with `newTab: true`, a request
@@ -93,6 +93,10 @@ and leaving the editor saves. A value that did not change is not sent.
 
 With the mouse, a click selects a cell, Shift + click or dragging selects a range, a double click opens the editor and
 a click on a checkbox or toggle switches it.
+
+The keys above work on the cells. On a sort button in the header row Enter and Space sort, and on a row number link
+Enter opens the row: the grid leaves those keys alone. A cell moved to with the keyboard scrolls into view clear of the
+sticky header row, the row numbers and a sticky first column.
 
 ## Copy and Paste
 

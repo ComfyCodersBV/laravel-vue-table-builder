@@ -86,6 +86,7 @@ const {t, has} = useTranslations('vue_table_builder_table_translations')
 const DEFAULT_BATCH_LIMIT = 500
 
 const root = ref<HTMLElement | null>(null)
+const scroller = ref<HTMLElement | null>(null)
 const active = ref<CellPosition>({row: 0, column: 0})
 const extent = ref<CellPosition>({row: 0, column: 0})
 const editing = ref<Editing | null>(null)
@@ -184,6 +185,37 @@ async function focusActive(): Promise<void> {
 
     if (typeof element?.scrollIntoView === 'function') {
         element.scrollIntoView({block: 'nearest', inline: 'nearest'})
+    }
+
+    if (element) {
+        keepClearOfStickyEdges(element, active.value.column)
+    }
+}
+
+function stickyLeftEdge(): number | null {
+    const selector = props.stickyFirstColumn ? 'thead [data-sticky-column]' : 'thead [data-row-header-corner]'
+    const edge = scroller.value?.querySelector<HTMLElement>(selector)
+
+    return edge ? edge.getBoundingClientRect().right : null
+}
+
+function keepClearOfStickyEdges(element: HTMLElement, columnIndex: number): void {
+    const container = scroller.value
+
+    if (!container) {
+        return
+    }
+
+    const cell = element.getBoundingClientRect()
+    const headerBottom = container.querySelector('thead')?.getBoundingClientRect().bottom
+    const leftEdge = isSticky(columnIndex) ? null : stickyLeftEdge()
+
+    if (headerBottom !== undefined && cell.top < headerBottom) {
+        container.scrollTop -= headerBottom - cell.top
+    }
+
+    if (leftEdge !== null && cell.left < leftEdge) {
+        container.scrollLeft -= leftEdge - cell.left
     }
 }
 
@@ -369,8 +401,12 @@ function inRowHeader(target: EventTarget | null): boolean {
     return target instanceof Element && target.closest('[role="rowheader"]') !== null
 }
 
+function inColumnHeader(target: EventTarget | null): boolean {
+    return target instanceof Element && target.closest('thead') !== null
+}
+
 function onKeydown(event: KeyboardEvent): void {
-    if (editing.value || size.value.rows === 0 || inRowHeader(event.target)) {
+    if (editing.value || size.value.rows === 0 || inRowHeader(event.target) || inColumnHeader(event.target)) {
         return
     }
 
@@ -773,7 +809,6 @@ function isEditing(rowIndex: number, columnIndex: number): boolean {
 
 const ROW_HEADER_WIDTH = 'w-14 min-w-14'
 const ROW_HEADER_OFFSET = 'left-14'
-const ROW_HEADER_SCROLL_MARGIN = 'scroll-ml-14'
 
 function isSticky(columnIndex: number): boolean {
     return props.stickyFirstColumn && columnIndex === 0
@@ -832,7 +867,7 @@ function cellClass(rowIndex: number, columnIndex: number): string {
     return cn(
         'relative h-9 max-w-80 cursor-cell truncate border-r border-b bg-card px-2 py-1 align-middle outline-none select-none',
         props.columns[columnIndex]?.class,
-        isSticky(columnIndex) ? cn('sticky z-[2]', ROW_HEADER_OFFSET) : ROW_HEADER_SCROLL_MARGIN,
+        isSticky(columnIndex) ? cn('sticky z-[2]', ROW_HEADER_OFFSET) : '',
         editor ? '' : 'bg-muted text-muted-foreground',
         ALIGNMENT_CLASSES[props.columns[columnIndex]?.alignment] ?? '',
         editor?.type === 'number' ? 'text-right tabular-nums' : '',
@@ -875,7 +910,7 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
         <div v-else-if="rows.length === 0" class="p-6 text-center text-muted-foreground" data-testid="table-empty" data-empty-state>
             <slot name="empty"/>
         </div>
-        <div v-else class="max-h-[70vh] overflow-auto rounded-md">
+        <div v-else ref="scroller" class="max-h-[70vh] overflow-auto rounded-md" data-spreadsheet-scroller>
             <table
                 role="grid"
                 aria-multiselectable="true"
@@ -905,6 +940,7 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                             :aria-sort="ariaSort(column)"
                             :class="headerClass(columnIndex)"
                             :data-column-key="column.key"
+                            :data-sticky-column="isSticky(columnIndex) ? '' : undefined"
                         >
                             <button
                                 v-if="column.sortable"

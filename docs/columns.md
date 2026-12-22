@@ -264,6 +264,9 @@ it for the whole cell, for example on action columns:
 ->column('actions', 'Actions', clickable: false, canBeHidden: false)
 ```
 
+In the [spreadsheet layout](spreadsheet-layout.md#row-numbers-and-row-links) no cell follows the row link: a click
+selects the cell, and the row number at the left edge opens the row.
+
 ## Linking a Cell
 
 `url` links a cell to its own page, separate from the row link. The callable receives the row and returns the url, or

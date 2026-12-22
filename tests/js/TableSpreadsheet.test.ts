@@ -92,6 +92,7 @@ beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     vi.mocked(router.reload).mockClear()
     vi.mocked(router.visit).mockClear()
+    vi.mocked(router.get).mockClear()
 })
 
 afterEach(() => {
@@ -496,6 +497,44 @@ describe('spreadsheet layout', () => {
         await press(linked, 'ArrowDown')
         expect((await shiftTab()).defaultPrevented).toBe(true)
         expect(activeCell(linked)).toBe('1:3')
+    })
+
+    it('leaves enter on a sort button to the button, so it sorts', async () => {
+        const sheet = mountSheet(tableData({
+            columns: [
+                {...column('title', editor('text')), sortable: true},
+                column('hours', editor('number', {decimals: 2})),
+            ],
+        }))
+        const sortButton = sheet.find('thead button')
+        const event = new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true})
+
+        sortButton.element.dispatchEvent(event)
+        await flushPromises()
+
+        expect(event.defaultPrevented).toBe(false)
+        expect(activeCell(sheet)).toBe('0:0')
+
+        await sortButton.trigger('click')
+
+        expect(router.get).toHaveBeenCalledTimes(1)
+    })
+
+    it('scrolls the active cell out from under the sticky header row and columns', async () => {
+        const sheet = mountSheet(tableData({stickyFirstColumn: true}))
+        const scroller = sheet.find('[data-spreadsheet-scroller]').element as HTMLElement
+        const box = (left: number, top: number, right: number, bottom: number) => () => ({left, top, right, bottom, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({})}) as DOMRect
+
+        scroller.scrollTop = 100
+        scroller.scrollLeft = 100
+        sheet.find('thead').element.getBoundingClientRect = box(0, 0, 800, 36)
+        sheet.find('thead [data-sticky-column]').element.getBoundingClientRect = box(56, 0, 200, 36)
+        cell(sheet, 0, 1).element.getBoundingClientRect = box(150, 20, 250, 56)
+
+        await press(sheet, 'ArrowRight')
+
+        expect(scroller.scrollTop).toBe(84)
+        expect(scroller.scrollLeft).toBe(50)
     })
 
     it('follows the row link like a row click in the list', async () => {
