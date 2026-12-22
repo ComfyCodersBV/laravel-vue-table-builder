@@ -75,7 +75,7 @@ The default layout is always on the switch. The choice lives in the `layout` que
 | Arrow keys | Move the active cell |
 | Ctrl/Cmd + arrow | Jump to the first or last cell of the row or column |
 | Shift + arrow | Grow or shrink the selected range |
-| Tab / Shift + Tab | Next or previous cell, wrapping to the next or previous row. At the ends the focus leaves the grid |
+| Tab / Shift + Tab | Next or previous cell, wrapping to the next or previous row. At the ends the focus leaves the grid. Shift + Tab in the first column of a linked row moves to its row number link |
 | Home / End | First or last cell of the row, with Ctrl/Cmd the first or last cell of the grid |
 | Enter | Open the editor of a text, number or select cell, otherwise move down. Shift + Enter moves up |
 | F2 | Open the editor |
@@ -153,7 +153,8 @@ cell whose save is still running is skipped by a new paste or Delete. The status
 that reads the result of a copy, a paste or a save.
 
 Of the row links only the one in the row of the active cell is in the tab order, just before that cell: move to a row
-with the arrow keys, press Shift + Tab and Enter to open it. The link shows a focus ring, and its `aria-label` is the
+with the arrow keys, go to its first column with Home, press Shift + Tab and Enter to open it. Tab goes back to the
+cell. In a linked row Shift + Tab therefore does not wrap from the first column to the end of the row above. The link shows a focus ring, and its `aria-label` is the
 `spreadsheet.open_row` translation with `:number`, "Open row 3". Until the server package ships that translation the
 label falls back to the `row` translation and the number, "row 3".
 

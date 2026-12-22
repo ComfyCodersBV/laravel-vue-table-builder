@@ -477,6 +477,18 @@ describe('spreadsheet layout', () => {
         expect(fetchMock).not.toHaveBeenCalled()
     })
 
+    it('leaves shift tab on the first column to the row link of that row', async () => {
+        const linked = mountSheet(tableData({rowLinks: ['/tasks/1', '/tasks/2', null]}))
+
+        await press(linked, 'ArrowDown')
+        await press(linked, 'Tab', {shiftKey: true})
+        expect(activeCell(linked)).toBe('1:0')
+
+        await press(linked, 'ArrowDown')
+        await press(linked, 'Tab', {shiftKey: true})
+        expect(activeCell(linked)).toBe('1:3')
+    })
+
     it('follows the row link like a row click in the list', async () => {
         const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', null, null]}))
         const link = sheet.find('[data-spreadsheet-row-link]')

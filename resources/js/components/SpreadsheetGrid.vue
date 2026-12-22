@@ -394,6 +394,10 @@ function onKeydown(event: KeyboardEvent): void {
     }
 
     if (event.key === 'Tab') {
+        if (event.shiftKey && column === 0 && rowLinkOf(row)) {
+            return
+        }
+
         const next = moveCell(active.value, event.shiftKey ? 'previous' : 'next', size.value)
 
         if (next) {
@@ -767,6 +771,10 @@ function isEditing(rowIndex: number, columnIndex: number): boolean {
     return editing.value?.row === rowIndex && editing.value?.column === columnIndex
 }
 
+const ROW_HEADER_WIDTH = 'w-14 min-w-14'
+const ROW_HEADER_OFFSET = 'left-14'
+const ROW_HEADER_SCROLL_MARGIN = 'scroll-ml-14'
+
 function isSticky(columnIndex: number): boolean {
     return props.stickyFirstColumn && columnIndex === 0
 }
@@ -774,7 +782,7 @@ function isSticky(columnIndex: number): boolean {
 function headerClass(columnIndex: number): string {
     return cn(
         'sticky top-0 z-[3] border-r border-b bg-muted px-2 py-2 text-left font-medium whitespace-nowrap text-muted-foreground',
-        isSticky(columnIndex) ? 'left-14 z-[4]' : '',
+        isSticky(columnIndex) ? cn(ROW_HEADER_OFFSET, 'z-[4]') : '',
         props.columns[columnIndex]?.head_class,
     )
 }
@@ -803,7 +811,8 @@ function rowInSelection(rowIndex: number): boolean {
 
 function rowHeaderClass(rowIndex: number): string {
     return cn(
-        'sticky left-0 z-[2] w-14 min-w-14 truncate border-r border-b bg-muted px-1 py-1 text-center align-middle text-xs font-normal tabular-nums text-muted-foreground',
+        ROW_HEADER_WIDTH,
+        'sticky left-0 z-[2] truncate border-r border-b bg-muted px-1 py-1 text-center align-middle text-xs font-normal tabular-nums text-muted-foreground',
         rowInSelection(rowIndex) ? 'font-semibold text-foreground' : '',
     )
 }
@@ -823,7 +832,7 @@ function cellClass(rowIndex: number, columnIndex: number): string {
     return cn(
         'relative h-9 max-w-80 cursor-cell truncate border-r border-b bg-card px-2 py-1 align-middle outline-none select-none',
         props.columns[columnIndex]?.class,
-        isSticky(columnIndex) ? 'sticky left-14 z-[2]' : '',
+        isSticky(columnIndex) ? cn('sticky z-[2]', ROW_HEADER_OFFSET) : ROW_HEADER_SCROLL_MARGIN,
         editor ? '' : 'bg-muted text-muted-foreground',
         ALIGNMENT_CLASSES[props.columns[columnIndex]?.alignment] ?? '',
         editor?.type === 'number' ? 'text-right tabular-nums' : '',
@@ -882,7 +891,7 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                             role="columnheader"
                             scope="col"
                             aria-colindex="1"
-                            class="sticky top-0 left-0 z-[4] w-14 min-w-14 border-r border-b bg-muted"
+                            :class="cn(ROW_HEADER_WIDTH, 'sticky top-0 left-0 z-[4] border-r border-b bg-muted')"
                             data-row-header-corner
                         >
                             <span class="sr-only">{{ t('vue-table-builder::table.row') }}</span>
