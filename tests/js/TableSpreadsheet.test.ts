@@ -527,7 +527,8 @@ describe('spreadsheet layout', () => {
 
         scroller.scrollTop = 100
         scroller.scrollLeft = 100
-        sheet.find('thead').element.getBoundingClientRect = box(0, 0, 800, 36)
+        sheet.find('thead').element.getBoundingClientRect = box(0, -100, 800, -64)
+        sheet.find('thead [data-row-header-corner]').element.getBoundingClientRect = box(0, 0, 56, 36)
         sheet.find('thead [data-sticky-column]').element.getBoundingClientRect = box(56, 0, 200, 36)
         cell(sheet, 0, 1).element.getBoundingClientRect = box(150, 20, 250, 56)
 

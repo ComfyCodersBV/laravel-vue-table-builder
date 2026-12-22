@@ -207,7 +207,7 @@ function keepClearOfStickyEdges(element: HTMLElement, columnIndex: number): void
     }
 
     const cell = element.getBoundingClientRect()
-    const headerBottom = container.querySelector('thead')?.getBoundingClientRect().bottom
+    const headerBottom = container.querySelector('thead [data-row-header-corner]')?.getBoundingClientRect().bottom
     const leftEdge = isSticky(columnIndex) ? null : stickyLeftEdge()
 
     if (headerBottom !== undefined && cell.top < headerBottom) {
@@ -401,12 +401,12 @@ function inRowHeader(target: EventTarget | null): boolean {
     return target instanceof Element && target.closest('[role="rowheader"]') !== null
 }
 
-function inColumnHeader(target: EventTarget | null): boolean {
-    return target instanceof Element && target.closest('thead') !== null
+function inHeader(target: EventTarget | null): boolean {
+    return target instanceof Element && target.closest('thead, [role="rowheader"]') !== null
 }
 
 function onKeydown(event: KeyboardEvent): void {
-    if (editing.value || size.value.rows === 0 || inRowHeader(event.target) || inColumnHeader(event.target)) {
+    if (editing.value || size.value.rows === 0 || inHeader(event.target)) {
         return
     }
 

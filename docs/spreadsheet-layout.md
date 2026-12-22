@@ -34,7 +34,7 @@ while the grid scrolls sideways. The header row always stays in view while it sc
 A column of row numbers runs down the left edge, like the row headings of Excel, and always stays in view while the
 grid scrolls sideways. With `->stickyFirstColumn()` the first column stays in view right next to it. The numbers
 continue over the pages: with 25 rows per page the second page starts at 26, read from `pagination.from`. Without a
-`from`, as in an unpaginated table, every page starts at 1.
+`from`, as with `cursorPaginate()` or an unpaginated table, every page starts at 1.
 
 When the table has a [row link](row-links.md), the number of a linked row is a link that does exactly what a click on
 that row does in the list layout: an Inertia visit, a plain `href` redirect, a new tab with `newTab: true`, a request
