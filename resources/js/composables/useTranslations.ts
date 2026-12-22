@@ -19,20 +19,32 @@ export function useTranslations(namespace: string = TABLE_TRANSLATIONS, options:
 
     const group = options.group !== undefined ? options.group : (namespace === TABLE_TRANSLATIONS ? 'table' : null)
 
-    function t(key: string, replacements: TranslationReplacements = {}): string {
+    function normalize(key: string): string {
         if (key.includes('::')) {
             key = key.split('::')[1]
         }
 
-        if (group) {
-            key = stripPrefix(key, `${group}.`)
-        }
+        return group ? stripPrefix(key, `${group}.`) : key
+    }
 
-        let value: unknown = key
+    function lookup(key: string): string | null {
+        const value: unknown = key
             .split('.')
             .reduce<any>((object, segment) => object?.[segment], translations)
 
-        if (!value || typeof value !== 'string') {
+        return value && typeof value === 'string' ? value : null
+    }
+
+    function has(key: string): boolean {
+        return lookup(normalize(key)) !== null
+    }
+
+    function t(key: string, replacements: TranslationReplacements = {}): string {
+        key = normalize(key)
+
+        let value = lookup(key)
+
+        if (value === null) {
             return key.split('.').pop() ?? key
         }
 
@@ -42,8 +54,8 @@ export function useTranslations(namespace: string = TABLE_TRANSLATIONS, options:
                 value = (value as string).replace(new RegExp(`:${name}`, 'g'), String(replacement))
             })
 
-        return value as string
+        return value
     }
 
-    return {t}
+    return {t, has}
 }

@@ -59,20 +59,29 @@ const props = withDefaults(defineProps<{
     loading?: boolean
     pending?: boolean
     sortOf?: (column: Column) => 'asc' | 'desc' | false | null | undefined
+    firstRowNumber?: number
+    rowLink?: (index: number) => string | null
+    rowLinkIsButton?: boolean
+    rowLinkTarget?: string | null
 }>(), {
     inlineEdit: null,
     stickyFirstColumn: false,
     loading: false,
     pending: false,
     sortOf: undefined,
+    firstRowNumber: 1,
+    rowLink: undefined,
+    rowLinkIsButton: false,
+    rowLinkTarget: null,
 })
 
 const emit = defineEmits<{
     saved: [SpreadsheetSavedCell[]]
     sort: [Column]
+    'open-row': [number, MouseEvent]
 }>()
 
-const {t} = useTranslations('vue_table_builder_table_translations')
+const {t, has} = useTranslations('vue_table_builder_table_translations')
 
 const DEFAULT_BATCH_LIMIT = 500
 
@@ -356,8 +365,12 @@ const HOME_END_MOVES: Record<string, CellMove> = {
     'grid-End': 'grid-end',
 }
 
+function inRowHeader(target: EventTarget | null): boolean {
+    return target instanceof Element && target.closest('[role="rowheader"]') !== null
+}
+
 function onKeydown(event: KeyboardEvent): void {
-    if (editing.value || size.value.rows === 0) {
+    if (editing.value || size.value.rows === 0 || inRowHeader(event.target)) {
         return
     }
 
@@ -458,7 +471,11 @@ function edgeMove(move: CellMove): CellMove {
 }
 
 function ownsFocus(): boolean {
-    return Boolean(root.value && typeof document !== 'undefined' && root.value.contains(document.activeElement)) && !editing.value
+    if (!root.value || typeof document === 'undefined' || editing.value) {
+        return false
+    }
+
+    return root.value.contains(document.activeElement) && !inRowHeader(document.activeElement)
 }
 
 function copySelection(event: ClipboardEvent): void {
@@ -757,10 +774,41 @@ function isSticky(columnIndex: number): boolean {
 function headerClass(columnIndex: number): string {
     return cn(
         'sticky top-0 z-[3] border-r border-b bg-muted px-2 py-2 text-left font-medium whitespace-nowrap text-muted-foreground',
-        isSticky(columnIndex) ? 'left-0 z-[4]' : '',
+        isSticky(columnIndex) ? 'left-14 z-[4]' : '',
         props.columns[columnIndex]?.head_class,
     )
 }
+
+function rowNumber(rowIndex: number): number {
+    return props.firstRowNumber + rowIndex
+}
+
+function rowLinkOf(rowIndex: number): string | null {
+    return props.rowLink?.(rowIndex) || null
+}
+
+function openRowLabel(rowIndex: number): string {
+    const number = rowNumber(rowIndex)
+
+    if (has('vue-table-builder::table.spreadsheet.open_row')) {
+        return t('vue-table-builder::table.spreadsheet.open_row', {number})
+    }
+
+    return `${t('vue-table-builder::table.row')} ${number}`
+}
+
+function rowInSelection(rowIndex: number): boolean {
+    return rowIndex >= range.value.top && rowIndex <= range.value.bottom
+}
+
+function rowHeaderClass(rowIndex: number): string {
+    return cn(
+        'sticky left-0 z-[2] w-14 min-w-14 truncate border-r border-b bg-muted px-1 py-1 text-center align-middle text-xs font-normal tabular-nums text-muted-foreground',
+        rowInSelection(rowIndex) ? 'font-semibold text-foreground' : '',
+    )
+}
+
+const ROW_LINK_CLASS = 'block w-full rounded-sm text-primary underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none'
 
 const ALIGNMENT_CLASSES: Record<string, string> = {
     center: 'text-center',
@@ -775,7 +823,7 @@ function cellClass(rowIndex: number, columnIndex: number): string {
     return cn(
         'relative h-9 max-w-80 cursor-cell truncate border-r border-b bg-card px-2 py-1 align-middle outline-none select-none',
         props.columns[columnIndex]?.class,
-        isSticky(columnIndex) ? 'sticky left-0 z-[2]' : '',
+        isSticky(columnIndex) ? 'sticky left-14 z-[2]' : '',
         editor ? '' : 'bg-muted text-muted-foreground',
         ALIGNMENT_CLASSES[props.columns[columnIndex]?.alignment] ?? '',
         editor?.type === 'number' ? 'text-right tabular-nums' : '',
@@ -824,18 +872,27 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                 aria-multiselectable="true"
                 :aria-label="t('vue-table-builder::table.spreadsheet.label')"
                 :aria-rowcount="rows.length + 1"
-                :aria-colcount="columns.length"
+                :aria-colcount="columns.length + 1"
                 class="w-full border-separate border-spacing-0 text-sm"
                 @keydown="onKeydown"
             >
                 <thead>
                     <tr role="row" aria-rowindex="1">
                         <th
+                            role="columnheader"
+                            scope="col"
+                            aria-colindex="1"
+                            class="sticky top-0 left-0 z-[4] w-14 min-w-14 border-r border-b bg-muted"
+                            data-row-header-corner
+                        >
+                            <span class="sr-only">{{ t('vue-table-builder::table.row') }}</span>
+                        </th>
+                        <th
                             v-for="(column, columnIndex) in columns"
                             :key="column.key"
                             role="columnheader"
                             scope="col"
-                            :aria-colindex="columnIndex + 1"
+                            :aria-colindex="columnIndex + 2"
                             :aria-sort="ariaSort(column)"
                             :class="headerClass(columnIndex)"
                             :data-column-key="column.key"
@@ -864,12 +921,41 @@ const EDITOR_CLASS = 'absolute inset-0 h-full w-full rounded-none border-0 bg-ba
                         :aria-rowindex="rowIndex + 2"
                         data-testid="table-row"
                     >
+                        <th
+                            role="rowheader"
+                            scope="row"
+                            aria-colindex="1"
+                            :class="rowHeaderClass(rowIndex)"
+                            data-row-header
+                        >
+                            <button
+                                v-if="rowLinkOf(rowIndex) && rowLinkIsButton"
+                                type="button"
+                                :tabindex="active.row === rowIndex ? 0 : -1"
+                                :aria-label="openRowLabel(rowIndex)"
+                                :class="ROW_LINK_CLASS"
+                                data-spreadsheet-row-link
+                                @click="emit('open-row', rowIndex, $event)"
+                            >{{ rowNumber(rowIndex) }}</button>
+                            <a
+                                v-else-if="rowLinkOf(rowIndex)"
+                                :href="rowLinkOf(rowIndex) ?? undefined"
+                                :target="rowLinkTarget === '_blank' ? '_blank' : undefined"
+                                :rel="rowLinkTarget === '_blank' ? 'noopener' : undefined"
+                                :tabindex="active.row === rowIndex ? 0 : -1"
+                                :aria-label="openRowLabel(rowIndex)"
+                                :class="ROW_LINK_CLASS"
+                                data-spreadsheet-row-link
+                                @click="emit('open-row', rowIndex, $event)"
+                            >{{ rowNumber(rowIndex) }}</a>
+                            <template v-else>{{ rowNumber(rowIndex) }}</template>
+                        </th>
                         <td
                             v-for="(column, columnIndex) in columns"
                             :key="column.key"
                             role="gridcell"
                             :tabindex="isActive(rowIndex, columnIndex) ? 0 : -1"
-                            :aria-colindex="columnIndex + 1"
+                            :aria-colindex="columnIndex + 2"
                             :aria-selected="isActive(rowIndex, columnIndex) || (hasRange && rangeContains(range, rowIndex, columnIndex)) ? 'true' : 'false'"
                             :aria-readonly="editorAt(rowIndex, columnIndex) ? undefined : 'true'"
                             :aria-invalid="errors.has(cellKey(rowIndex, columnIndex)) ? 'true' : undefined"

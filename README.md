@@ -169,7 +169,7 @@ Import the TableBuilder component:
 - ☑️ Bulk selection with Shift-click to select a range of rows, a bulk actions bar that can stay visible without a selection, actions shown as buttons on that bar and selection presets such as "Select all unread"
 - 💾 Server-side reorder persistence on an order column
 - ✏️ Inline cell editing with text, select, number (with decimals), checkbox and toggle editors, validated and stored by a signed route, gated per column and per row, with an optimistic update that rolls back on a refusal
-- 📊 A spreadsheet layout with a cell cursor, keyboard navigation, range selection, copy as TSV and paste into the editable cells, saved all or nothing through one signed request
+- 📊 A spreadsheet layout with a cell cursor, keyboard navigation, range selection, copy as TSV and paste into the editable cells, saved all or nothing through one signed request, and sticky row numbers that open the row link
 - ✅ Select filters with several values as checkboxes, sent as one comma separated value, with "only" and "clear all" actions and presets as a segmented group in the toolbar that name the options they select and switch off with a second click
 - 🔀 Toggle filters as a segmented group at the start of the toolbar, with exactly one option always active (the default option stays out of the url)
 - 📌 Pinned filters in the toolbar next to the search, with the same control as in the filter dropdown

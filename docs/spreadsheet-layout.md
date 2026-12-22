@@ -29,6 +29,32 @@ public function configure(TableBuilder $table): void
 `->spreadsheet()` is short for `->layout('spreadsheet')`. `->stickyFirstColumn()` keeps the first column in view
 while the grid scrolls sideways. The header row always stays in view while it scrolls down.
 
+## Row Numbers and Row Links
+
+A column of row numbers runs down the left edge, like the row headings of Excel, and always stays in view while the
+grid scrolls sideways. With `->stickyFirstColumn()` the first column stays in view right next to it. The numbers
+continue over the pages: with 25 rows per page the second page starts at 26, read from `pagination.from`. Without a
+`from`, as with `cursorPaginate()` or an unpaginated table, every page starts at 1.
+
+When the table has a [row link](row-links.md), the number of a linked row is a link that does exactly what a click on
+that row does in the list layout: an Inertia visit, a plain `href` redirect, a new tab with `newTab: true`, a request
+with another `method` or a [row modal](row-links.md#row-modals). A ctrl-, cmd-, shift- or middle click opens a `get`
+link in a new tab, and a modal or a link with another method is a button, like in the list. A row whose link is `null`
+shows its number as plain text, and so does every row without `rowLink()`. The rest of the row stays a grid of cells:
+a click on a cell selects it and never follows the row link.
+
+```php
+$table
+    ->spreadsheet()
+    ->stickyFirstColumn()
+    ->rowLink(fn (Task $task) => route('tasks.edit', $task))
+    ->column('title', editable: Editable::text())
+    ->paginate(50);
+```
+
+The row numbers are not cells. They are never selected, copied or pasted into, the arrow keys, Home, End and Tab skip
+them, and Delete never empties them. The number of the rows in the selected range is shown in bold.
+
 ## Letting the User Switch
 
 `->layoutToggle()` takes the layouts to offer. Without a list it offers the list and the tiles, as before:
@@ -119,14 +145,22 @@ read-only, but navigating and copying still work.
 ## Accessibility
 
 The grid has `role="grid"` with `aria-multiselectable`, rows `role="row"` and cells `role="gridcell"` with
-`aria-selected`, `aria-readonly` on read-only cells and `aria-invalid` on a cell that failed. Of the cells only the
-active one is in the tab order, so Tab enters the grid at the active cell, after the sort buttons of the header. A
+`aria-selected`, `aria-readonly` on read-only cells and `aria-invalid` on a cell that failed. The row numbers are
+`role="rowheader"` cells in the first column, under an empty corner header named by the `row` translation, so the
+data columns start at `aria-colindex="2"`. Of the cells only the active one is in the tab order, so Tab enters the grid
+at the active cell, after the sort buttons of the header. A
 cell whose save is still running is skipped by a new paste or Delete. The status line under the grid is a polite live region
 that reads the result of a copy, a paste or a save.
 
+Of the row links only the one in the row of the active cell is in the tab order, just before that cell: move to a row
+with the arrow keys, press Shift + Tab and Enter to open it. The link shows a focus ring, and its `aria-label` is the
+`spreadsheet.open_row` translation with `:number`, "Open row 3". Until the server package ships that translation the
+label falls back to the `row` translation and the number, "row 3".
+
 ## What It Does Not Render
 
-The spreadsheet renders the cell values, not your `cell-{key}` slots, row actions, bulk action checkboxes, row links,
-drag-to-reorder, the totals footer or the `row-after` slot. Switch to the list layout for those. A column hidden with
+The spreadsheet renders the cell values and the row links on the row numbers, not your `cell-{key}` slots, row
+actions, bulk action checkboxes, drag-to-reorder, the totals footer or the `row-after` slot. A `row-click` listener is
+not called from the spreadsheet. Switch to the list layout for those. A column hidden with
 the column toggle is left out of the grid, `hideBelow` is ignored so the columns of the grid stay the same at every
 width.

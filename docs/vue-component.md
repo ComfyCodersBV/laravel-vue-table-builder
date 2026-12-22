@@ -70,6 +70,7 @@ The component renders all of the following automatically based on what the PHP b
 | Tiles instead of rows               | `layout` is `grid`, see [Grid Layout](grid-layout.md) |
 | Tiles on small screens              | the screen is narrower than `gridBelow`, see [Tiles on Small Screens](grid-layout.md#tiles-on-small-screens) |
 | Spreadsheet grid                    | `layout` is `spreadsheet`, see [Spreadsheet Layout](spreadsheet-layout.md) |
+| Row numbers in the spreadsheet, linked | the spreadsheet shows; a number is a link when the row has a `rowLinks` entry, see [Row Numbers and Row Links](spreadsheet-layout.md#row-numbers-and-row-links) |
 | Column hidden on small screens      | the screen is narrower than its `hide_below`, see [Columns](columns.md#hiding-a-column-on-small-screens) |
 | Layout switch                       | `layoutToggle` is `true`, with a button per entry of `layouts` |
 | Sort select                         | the grid layout shows and a column is sortable |
@@ -242,6 +243,15 @@ Inertia::share('vue_mailbox_translations', fn () => trans('mailbox::mailbox'));
 A `vendor::` prefix is always stripped. `group` strips the file name the bundle was shared from; it defaults to
 `table` for the table builder's own bundle and to nothing for any other.
 
+`t()` returns the last segment of a key without a translation. `has(key)` tells whether a key has a translation, to
+fall back to another text instead:
+
+```ts
+const {t, has} = useTranslations()
+
+const label = has('spreadsheet.open_row') ? t('spreadsheet.open_row', {number: 3}) : `${t('row')} 3`
+```
+
 ## Slots
 
 | Slot          | Scope                          | Renders                                                    |
@@ -298,7 +308,8 @@ A row with a row link from the PHP builder follows that link, and its first cell
 Tab and Enter reach (see [Row Links](row-links.md#keyboard-and-screen-readers)). Every other row emits `row-click`,
 and gets the pointer cursor as soon as a listener is bound, so an `http` table can open a record without a
 server-side row link. Clicks on the drag handle, the selection checkbox, the `actions` slot, columns marked
-`clickable: false` and buttons, links or inputs inside a cell never reach it.
+`clickable: false` and buttons, links or inputs inside a cell never reach it. In the spreadsheet layout only the row
+number follows the row link, and `row-click` is not emitted.
 
 ```vue
 

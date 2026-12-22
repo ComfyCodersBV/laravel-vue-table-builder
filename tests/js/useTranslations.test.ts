@@ -51,4 +51,12 @@ describe('useTranslations', () => {
 
         expect(t('compose.missing')).toBe('missing')
     })
+
+    it('tells whether a key has a translation', () => {
+        const {has} = useTranslations(TABLE_TRANSLATIONS)
+
+        expect(has('vue-table-builder::table.no_results')).toBe(true)
+        expect(has('vue-table-builder::table.missing')).toBe(false)
+        expect(has('vue-table-builder::table.bulk_actions')).toBe(false)
+    })
 })

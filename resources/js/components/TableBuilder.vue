@@ -1277,6 +1277,16 @@ function followRowLink(index: number, event: MouseEvent): void {
     handleRowClick(index)
 }
 
+function openSpreadsheetRow(index: number, event: MouseEvent): void {
+    if (rowLinkIsButton.value) {
+        handleRowClick(index)
+
+        return
+    }
+
+    followRowLink(index, event)
+}
+
 const COLUMN_LINK_CLASS = 'text-primary underline-offset-4 hover:underline'
 
 const CHECKBOX_CLASS = 'relative h-4 w-4 pointer-coarse:after:absolute pointer-coarse:after:-inset-3'
@@ -2163,8 +2173,13 @@ useTablePolling({
             :loading="loading"
             :pending="pending"
             :sort-of="sortFor"
+            :first-row-number="table.pagination?.from ?? 1"
+            :row-link="rowLinkFor"
+            :row-link-is-button="rowLinkIsButton"
+            :row-link-target="table.rowLinkTarget"
             @sort="applySort"
             @saved="spreadsheetSaved"
+            @open-row="openSpreadsheetRow"
         >
             <template #empty>
                 <slot

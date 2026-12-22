@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.40.0 - 2026-12-22
+* The spreadsheet layout gets a column of row numbers at the left edge, like the row headings of Excel, as `role="rowheader"` cells under an empty corner header. It stays in view while the grid scrolls sideways, with a `stickyFirstColumn` right next to it. The numbers continue over the pages from `pagination.from`, and start at 1 on every page without it. The rows of the selected range show their number in bold. The data columns now start at `aria-colindex="2"`.
+* When a row has a `rowLinks` entry its number is a link that does what a row click does in the list layout, through the same handler: an Inertia visit, an `href` redirect, `rowLinkTarget: '_blank'`, a `rowLinkMethod` other than `get` or a row modal, with ctrl-, cmd-, shift- and middle click left to the browser for a `get` link. A modal or another method gets a button. A row without a link shows its number as plain text. Only the link in the row of the active cell is in the tab order, with a visible focus ring.
+* The row numbers are not cells: they are never part of the selection, copy, paste or Delete, and the arrow keys, Home, End and Tab skip them. Keys and clipboard events while a row link has the focus leave the grid alone.
+* The row link is labelled with the new translation `spreadsheet.open_row` (`:number`), and falls back to the `row` translation and the number while the server package does not ship it yet.
+* `useTranslations()` also returns `has(key)`, which tells whether a key has a translation.
+* No server change: the spreadsheet reads the `rowLinks`, `rowLinkType`, `rowLinkTarget` and `rowLinkMethod` the payload already carries.
+
 ## 1.39.0 - 2026-12-22
 * The pagination, with the number of results and the per-page selector, shows when all results fit on one page. It was always hidden there, so the total was gone and a larger page size could not be undone. Without results, or without a `total` as with `simplePaginate()` and `cursorPaginate()`, it stays hidden on a single page.
 * `TableBuilder::hidePaginationWhenResourceContainsOnePage()` hides it on a single page again. The setting had no effect before. It is sent as `hidesPaginationOnSinglePage` since `tranquil-tools/laravel-table-builder` 1.24, and `TableData` has `hidesPaginationOnSinglePage?: boolean`.

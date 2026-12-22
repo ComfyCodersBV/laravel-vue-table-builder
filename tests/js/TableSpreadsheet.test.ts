@@ -74,6 +74,7 @@ let wrapper: VueWrapper | null = null
 beforeEach(() => {
     page.props = {
         vue_table_builder_table_translations: {
+            row: 'row',
             inline_edit: {edit: 'Edit :column', error: 'Saving failed.', forbidden: 'Not allowed.', not_found: 'Gone.'},
             spreadsheet: {
                 label: 'Spreadsheet',
@@ -82,6 +83,7 @@ beforeEach(() => {
                 skipped: ':count skipped.',
                 too_many: 'At most :limit.',
                 failed: 'Nothing saved.',
+                open_row: 'Open row :number',
             },
         },
     }
@@ -89,6 +91,7 @@ beforeEach(() => {
     fetchMock.mockReset()
     vi.stubGlobal('fetch', fetchMock)
     vi.mocked(router.reload).mockClear()
+    vi.mocked(router.visit).mockClear()
 })
 
 afterEach(() => {
@@ -396,6 +399,120 @@ describe('spreadsheet layout', () => {
         expect(fetchMock).not.toHaveBeenCalled()
 
         outside.remove()
+    })
+
+    it('numbers the rows from the first row of the page', () => {
+        const sheet = mountSheet()
+
+        expect(sheet.findAll('[role="rowheader"]').map((header) => header.text())).toEqual(['1', '2', '3'])
+        expect(sheet.find('[role="grid"]').attributes('aria-colcount')).toBe('5')
+
+        sheet.unmount()
+
+        const paged = mountSheet(tableData({
+            pagination: {current_page: 3, from: 51, to: 53, total: 53, per_page: 25, last_page: 3} as TableData['pagination'],
+        }))
+
+        expect(paged.findAll('[role="rowheader"]').map((header) => header.text())).toEqual(['51', '52', '53'])
+    })
+
+    it('links the row number only for rows with a row link', () => {
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', null, '/tasks/3']}))
+        const headers = sheet.findAll('[role="rowheader"]')
+
+        expect(headers[0].find('a').attributes('href')).toBe('/tasks/1')
+        expect(headers[0].find('a').attributes('aria-label')).toBe('Open row 1')
+        expect(headers[0].find('a').attributes('tabindex')).toBe('0')
+        expect(headers[1].find('a').exists()).toBe(false)
+        expect(headers[1].text()).toBe('2')
+        expect(headers[2].find('a').attributes('tabindex')).toBe('-1')
+    })
+
+    it('shows the row number as plain text without row links', () => {
+        const sheet = mountSheet()
+
+        expect(sheet.find('[data-spreadsheet-row-link]').exists()).toBe(false)
+    })
+
+    it('labels the row link with the row word when the open row translation is missing', () => {
+        const translations = page.props.vue_table_builder_table_translations as {spreadsheet: Record<string, string>}
+
+        delete translations.spreadsheet.open_row
+
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', null, null]}))
+
+        expect(sheet.find('[data-spreadsheet-row-link]').attributes('aria-label')).toBe('row 1')
+    })
+
+    it('keeps the row header out of the selection and the keyboard navigation', async () => {
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', '/tasks/2', '/tasks/3']}))
+
+        await press(sheet, 'ArrowLeft')
+        expect(activeCell(sheet)).toBe('0:0')
+
+        await press(sheet, 'a', {ctrlKey: true})
+        expect(sheet.findAll('[role="rowheader"][aria-selected]')).toHaveLength(0)
+        expect(sheet.findAll('[role="gridcell"][aria-selected="true"]')).toHaveLength(12)
+
+        await press(sheet, 'Escape')
+        await sheet.findAll('[role="rowheader"]')[2].trigger('mousedown', {button: 0})
+        expect(activeCell(sheet)).toBe('0:0')
+
+        const link = sheet.find('[data-spreadsheet-row-link]')
+
+        await link.trigger('keydown', {key: 'ArrowDown'})
+        await link.trigger('keydown', {key: 'Delete'})
+        await flushPromises()
+        expect(activeCell(sheet)).toBe('0:0')
+        expect(fetchMock).not.toHaveBeenCalled()
+
+        ;(link.element as HTMLElement).focus()
+
+        const {event} = clipboardEvent('paste', 'A')
+
+        document.dispatchEvent(event)
+        await flushPromises()
+
+        expect(event.defaultPrevented).toBe(false)
+        expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it('follows the row link like a row click in the list', async () => {
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', null, null]}))
+        const link = sheet.find('[data-spreadsheet-row-link]')
+
+        await link.trigger('click', {ctrlKey: true})
+        expect(router.visit).not.toHaveBeenCalled()
+
+        await link.trigger('click')
+        expect(router.visit).toHaveBeenCalledWith('/tasks/1')
+    })
+
+    it('sends the request of a row link with another method', async () => {
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1/start', null, null], rowLinkMethod: 'post'}))
+
+        await sheet.find('button[data-spreadsheet-row-link]').trigger('click')
+
+        expect(vi.mocked(router.visit).mock.calls[0][0]).toBe('/tasks/1/start')
+        expect(vi.mocked(router.visit).mock.calls[0][1]).toMatchObject({method: 'post'})
+    })
+
+    it('opens a modal row link through the modal event', async () => {
+        fetchMock.mockResolvedValue(jsonResponse(200, {title: 'Task 1'}))
+
+        const opened = vi.fn()
+
+        window.addEventListener('table-builder:open-modal', opened)
+
+        const sheet = mountSheet(tableData({rowLinks: ['/tasks/1', null, null], rowLinkType: 'modal'}))
+
+        await sheet.find('button[data-spreadsheet-row-link]').trigger('click')
+        await flushPromises()
+
+        expect(fetchMock.mock.calls[0][0]).toBe('/tasks/1')
+        expect(opened).toHaveBeenCalledTimes(1)
+
+        window.removeEventListener('table-builder:open-modal', opened)
     })
 
     it('offers the layouts of the toggle', () => {

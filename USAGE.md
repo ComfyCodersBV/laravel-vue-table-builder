@@ -215,7 +215,9 @@ $table->layoutToggle(['table', 'spreadsheet'])->stickyFirstColumn();
 
 Renders the rows as a grid of cells to navigate with the keyboard, select as a range, copy as TSV and paste into the
 editable columns, saved all or nothing through the signed `table.update-cells` route. `layoutToggle()` takes the
-layouts to offer, `->spreadsheet()` makes it the default. See [docs/spreadsheet-layout.md](docs/spreadsheet-layout.md).
+layouts to offer, `->spreadsheet()` makes it the default. A column of row numbers stays at the left edge, numbered
+over the pages, and with a `rowLink()` each number opens its row like a row click in the list. See
+[docs/spreadsheet-layout.md](docs/spreadsheet-layout.md).
 
 ### Empty State
 

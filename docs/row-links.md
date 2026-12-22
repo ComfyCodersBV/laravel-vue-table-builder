@@ -29,6 +29,13 @@ When the value of the first column already contains an `<a>`, for example from a
 left out so the row does not get two tab stops. A `cell-{key}` slot on the first column that renders its own link
 gets both; point that link at the row link, or put it in another column.
 
+## In the Spreadsheet Layout
+
+The [spreadsheet layout](spreadsheet-layout.md#row-numbers-and-row-links) keeps its cells for selecting and editing, so
+a click on a cell never follows the row link there. The row number at the left edge of a linked row is the row link
+instead: a real `<a href>`, or a button for a row modal or another method, that behaves exactly like a click on the
+row in the list layout, modifier keys and middle click included.
+
 ## External Row Links (non-Inertia pages)
 
 When the target page is not an Inertia page, use `href: true` to navigate with a plain browser redirect instead of an Inertia visit:
