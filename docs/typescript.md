@@ -47,6 +47,7 @@ interface TableData {
     searchPlacement?: 'inline' | 'above' // 'above' puts the global search on its own row first
     searchSyntax?: SearchSyntax | null   // the searchable keys and notices of power search, null without it
     perPageOptions: number[]
+    hidesPaginationOnSinglePage?: boolean
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean  // true shows the bulk actions bar without a selection

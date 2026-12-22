@@ -52,7 +52,7 @@ The component renders all of the following automatically based on what the PHP b
 | Filters in the toolbar              | a filter has `pinned: true`               |
 | Search inputs                       | searchInputs map is non-empty             |
 | Search syntax help, suggestions and notices | `searchSyntax` is set, see [Power Search](power-search.md) |
-| Pagination controls                 | `pagination` object is present            |
+| Pagination controls                 | `pagination` has results, and more than one page when single pages are hidden |
 | Per-page selector                   | `perPageOptions` has more than one option |
 | Bulk action toolbar                 | `bulkActions` array is non-empty and a row is selected, or `bulkActionsAlwaysVisible` is `true` |
 | Bulk action buttons on the toolbar  | a bulk action has `button: true`, from the `md` breakpoint up and not on a touch screen |

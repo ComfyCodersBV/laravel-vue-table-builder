@@ -995,7 +995,19 @@ function hasTotal(key: string): boolean {
     return totalFor(key) !== null
 }
 
-const showsPagination = computed(() => Boolean(table.value.pagination && table.value.pagination.last_page > 1))
+const showsPagination = computed(() => {
+    const pagination = table.value.pagination
+
+    if (!pagination) {
+        return false
+    }
+
+    if (pagination.last_page > 1) {
+        return true
+    }
+
+    return pagination.total > 0 && !table.value.hidesPaginationOnSinglePage
+})
 const showsTopPagination = computed(() => showsPagination.value && props.paginationPosition !== 'bottom')
 const showsBottomPagination = computed(() => showsPagination.value && props.paginationPosition !== 'top')
 

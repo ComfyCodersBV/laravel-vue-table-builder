@@ -2127,6 +2127,26 @@ describe('TableBuilder bulk actions', () => {
         } as unknown as TableData
     }
 
+    it.each([
+        ['shows every result on one page', {total: 2, last_page: 1}, {}, true],
+        ['hides on one page when the server asks for it', {total: 2, last_page: 1}, {hidesPaginationOnSinglePage: true}, false],
+        ['stays on several pages when single pages are hidden', {total: 40, last_page: 20}, {hidesPaginationOnSinglePage: true}, true],
+        ['hides without results', {from: null, to: null, total: 0, last_page: 1}, {}, false],
+    ])('pagination %s', (_description, pagination, overrides, visible) => {
+        const wrapper = mount(TableBuilder, {
+            props: {
+                table: paginatedBulkTable({
+                    pagination: {current_page: 1, from: 1, to: 2, per_page: 25, links: [], ...pagination},
+                    ...overrides,
+                }),
+                paginationPosition: 'both',
+            },
+        })
+
+        expect(wrapper.find('[data-testid="table-count"]').exists()).toBe(visible)
+        expect(wrapper.find('[data-testid="table-top-count"]').exists()).toBe(visible)
+    })
+
     function menuItem(text: string): HTMLElement {
         return Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find((element) => element.textContent?.trim() === text)!
     }
