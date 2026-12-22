@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.36.0 - 2026-12-21
+* Inline cell editing. A column with `editable` from `tranquil-tools/laravel-table-builder` 1.21 renders an editor in every cell whose row lists the column in `__editable`, when the table has an `inlineEdit.url`. Other cells render as before, and a `cell-{key}` slot still replaces the cell, editor included.
+* A text, number or select cell shows its value as a button. A click, or Enter on the focused cell, opens an input or a native select with the raw value. Enter or leaving the input saves, choosing an option saves a select, Escape closes without saving, and a value that did not change is not sent. A number input gets `min`, `max` and a `step` from `step`, or from `decimals` (`0.01` for two). A checkbox or a switch (reka-ui `Switch`) shows at once and saves on a click.
+* A change shows in the cell at once. The component posts `{id, column, value}` as JSON to `inlineEdit.url` with the XSRF token, on both transports. A `422` puts the old value back and shows the validation message of `value` under the cell, a `403`, a `404` or any other failure puts the old value back with the new translations `inline_edit.forbidden`, `inline_edit.not_found` or `inline_edit.error`. After a stored change the cell shows the `display` the server returns, the table reloads (scoped by `only` on Inertia, silently over HTTP) and the new event `cell-updated` fires with `{key, column, value, display, row}`.
+* Editors work in the table layout and in the title and lines of a grid tile.
+* New component `EditableCell.vue` (internal). New exported types `CellEditor`, `CellEditorOption`, `CellEditorType`, `CellUpdate` and `InlineEditConfig`. `Column` has `editable?: CellEditor | null` and `TableData` has `inlineEdit?: InlineEditConfig | null`.
+* The renderer supports schema `1.18` and requires `tranquil-tools/laravel-table-builder` `^1.21`.
+
 ## 1.35.1 - 2026-12-21
 * The README, `docs/installation.md` (new section "Aliases") and the usage guide show the `@table-builder` and `@table-builder/*` paths for `tsconfig.json` next to the Vite alias. Without them `vue-tsc` cannot resolve `@table-builder` and imports such as `@table-builder/lib/row-drag`, which `j87nl/laravel-vue-mailbox` 0.28 uses, while the build still works.
 

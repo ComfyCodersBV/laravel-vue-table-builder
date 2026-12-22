@@ -30,6 +30,7 @@ column(
     ?string $hideBelow = null,
     ?callable $normalizeSearch = null,
     ?callable $url = null,
+    ?Editable $editable = null,
 ): self
 ```
 
@@ -55,6 +56,7 @@ column(
 | `hideBelow`   | `string\|null`          | `null`                           | Hide the column below `'sm'`, `'md'`, `'lg'` or `'xl'`, see [Hiding a Column on Small Screens](#hiding-a-column-on-small-screens) |
 | `normalizeSearch` | `callable\|null`   | `null`                           | Transform the typed term of this column's search input; needs `searchable: true`, see [Normalizing the Search Term](search.md#normalizing-the-search-term) |
 | `url`         | `callable\|null`        | `null`                           | Link the cell to the url it returns for the row, `null` for no link, see [Linking a Cell](#linking-a-cell) |
+| `editable`    | `Editable\|null`        | `null`                           | Let the user change the cell in place with a text, select, number, checkbox or toggle editor, see [Inline Editing](inline-editing.md) |
 
 Only `key` and `label` are safe to pass positionally; use named arguments for the rest.
 

@@ -16,6 +16,7 @@
     - [Bulk Actions](bulk-actions.md)
     - [Row Actions](row-actions.md)
     - [Reordering](reordering.md)
+    - [Inline Editing](inline-editing.md)
     - [Empty State](empty-state.md)
     - [Row Links & Modals](row-links.md)
     - [Grid Layout](grid-layout.md)

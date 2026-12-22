@@ -15,6 +15,11 @@ import type {
     RowAction,
     EmptyState,
     ReorderConfig,
+    InlineEditConfig,
+    CellEditor,
+    CellEditorOption,
+    CellEditorType,
+    CellUpdate,
     QueryKeys,
     Totals,
     ExportConfig,
@@ -31,7 +36,7 @@ The top-level prop type for `<TableBuilder>`. Matches the array returned by `Tab
 
 ```ts
 interface TableData {
-    data: any[]                         // each row carries its raw row key as __key, and __selectionPresets when it matches a preset
+    data: any[]                         // each row carries its raw row key as __key, __selectionPresets when it matches a preset and __editable with the raw values of the cells it may edit
     columns: Column[]
     pagination?: PaginationData
     filters: Filter[]
@@ -55,6 +60,7 @@ interface TableData {
     emptyState?: EmptyState
     rowKey?: string                     // the field that identifies a row, 'id' when missing
     reorder?: ReorderConfig | null
+    inlineEdit?: InlineEditConfig | null // the signed url cell editors post to, null when no cell can be edited
     queryKeys?: QueryKeys
     totals?: Totals | null
     export?: ExportConfig | null
@@ -152,9 +158,39 @@ interface Column {
     alignment: string
     clickable: boolean
     boolean: boolean
+    editable?: CellEditor | null        // the editor of an editable column, see Inline Editing
 }
 
 type Breakpoint = 'sm' | 'md' | 'lg' | 'xl'
+
+type CellEditorType = 'text' | 'select' | 'number' | 'checkbox' | 'toggle'
+
+interface CellEditor {
+    type: CellEditorType
+    options: CellEditorOption[]         // only filled for a select, in the order of the Table class
+    decimals: number
+    min: number | null
+    max: number | null
+    step: number | null
+    placeholder: string | null
+}
+
+interface CellEditorOption {
+    value: string                       // the option key as a string
+    label: string
+}
+
+interface InlineEditConfig {
+    url: string
+}
+
+interface CellUpdate {                  // the payload of the cell-updated event
+    key: string | number
+    column: string
+    value: unknown
+    display: unknown
+    row: any
+}
 ```
 
 ## `PaginationData`

@@ -1,12 +1,13 @@
 # Security of the Package Routes
 
-Bulk actions, reordering and the CSV export post to (or download from) routes the package
-registers itself:
+Bulk actions, reordering, inline editing and the CSV export post to (or download from) routes the
+package registers itself:
 
 | Route                    | Name                | Used by                          |
 |--------------------------|---------------------|----------------------------------|
 | `POST /table/bulk-action` | `table.bulk-action` | [Bulk Actions](bulk-actions.md)  |
 | `POST /table/reorder`     | `table.reorder`     | [Reordering](reordering.md)      |
+| `POST /table/update-cell` | `table.update-cell` | [Inline Editing](inline-editing.md) |
 | `GET /table/export`       | `table.export`      | [Export](export.md)              |
 
 The component never builds these urls. The server signs them when it renders a table, so a url
@@ -83,9 +84,11 @@ Set it to `null` or `0` to sign urls without an expiry, as versions before 1.6 d
 | `authorizeBulkAction(Request $request, int $key)`  | the bulk action route    | `authorize()`       |
 | `authorizeReorder(Request $request)`               | the reorder route        | `authorize()`       |
 | `authorizeExport(Request $request)`                | the export route         | `authorize()`       |
+| `authorizeEdit(Request $request, string $column)`  | the cell update route, and rendering a table with editable columns | `false` |
 
 Returning `false` answers `403` (an `AuthorizationException`). Rendering a table never calls these
-hooks: guard the page itself in its controller. Gate the button too, so nobody sees an action they
+hooks, except `authorizeEdit()`, which also decides which cells show an editor: guard the page
+itself in its controller. Gate the button too, so nobody sees an action they
 cannot use: only register a bulk action, `reorderable()` or `exportable()` when the user may use it,
 for example with `$table->when($user->can('export', Booking::class), fn ($table) => $table->exportable())`.
 The routes answer `404` for a table that does not offer the feature.
