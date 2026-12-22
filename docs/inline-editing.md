@@ -115,7 +115,8 @@ so totals, filters and sorting follow the new value, and emits `cell-updated` wi
 `{key, column, value, display, row}`.
 
 Editors work in the table and in the [grid layout](grid-layout.md), in the title and the lines of a
-tile.
+tile. The [spreadsheet layout](spreadsheet-layout.md) edits the same columns with a cell cursor, keyboard navigation,
+copy and paste, and stores every change through the batch endpoint `table.update-cells`.
 
 ## Authorization
 
@@ -137,14 +138,21 @@ use.
 ```json
 {
     "columns": [
-        {"key": "hours", "editable": {"type": "number", "options": [], "decimals": 2, "min": 0, "max": 999.99, "step": null, "placeholder": null}}
+        {"key": "hours", "editable": {"type": "number", "options": [], "decimals": 2, "min": 0, "max": 999.99, "step": null, "placeholder": null, "nullable": true}}
     ],
     "data": [
         {"id": 1, "hours": "1.50", "__key": 1, "__editable": {"hours": "1.50"}}
     ],
-    "inlineEdit": {"url": "https://example.test/table/update-cell?table=...&signature=..."}
+    "inlineEdit": {
+        "url": "https://example.test/table/update-cell?table=...&signature=...",
+        "batchUrl": "https://example.test/table/update-cells?table=...&signature=...",
+        "batchLimit": 500
+    }
 }
 ```
+
+`nullable` is `false` for a checkbox, a toggle and an editor whose `rules()` hold `required`. `batchUrl` and
+`batchLimit` serve the [spreadsheet layout](spreadsheet-layout.md).
 
 `editable` on a column is `null` without an editor. A row carries `__editable`, the raw value of
 every cell it may edit, before `as`. The raw value goes to the browser, so do not make a column

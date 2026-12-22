@@ -4,6 +4,7 @@ import {SwitchRoot, SwitchThumb} from 'reka-ui'
 import {Checkbox} from './ui/checkbox'
 import {Input} from './ui/input'
 import {cn} from '../lib/utils'
+import {optimisticDisplay} from '../lib/spreadsheet'
 import {xsrfHeaders} from '../composables/useTableTransport'
 import {useTranslations} from '../composables/useTranslations'
 import type {CellEditor, Column} from '../types/table-builder'
@@ -60,31 +61,6 @@ function isTruthy(value: unknown): boolean {
 
 function asText(value: unknown): string {
     return value === null || value === undefined ? '' : String(value)
-}
-
-function escapeHtml(text: string): string {
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;')
-}
-
-function optimisticDisplay(value: unknown): string {
-    if (value === null || value === undefined) {
-        return ''
-    }
-
-    if (editor.value.type === 'select') {
-        return escapeHtml(editor.value.options.find((option) => option.value === String(value))?.label ?? String(value))
-    }
-
-    if (editor.value.type === 'number' && editor.value.decimals > 0) {
-        return Number(value).toFixed(editor.value.decimals)
-    }
-
-    return escapeHtml(String(value))
 }
 
 const numberStep = computed(() => editor.value.step ?? (editor.value.decimals > 0 ? 1 / 10 ** editor.value.decimals : 1))
@@ -180,7 +156,7 @@ async function failureMessage(response: Response): Promise<string> {
 async function save(value: unknown): Promise<void> {
     const previous = override.value
 
-    override.value = {value, display: optimisticDisplay(value)}
+    override.value = {value, display: optimisticDisplay(editor.value, value)}
     saving.value = true
     error.value = null
 
