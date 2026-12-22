@@ -32,10 +32,13 @@ export interface CellEditor {
     max: number | null
     step: number | null
     placeholder: string | null
+    nullable?: boolean
 }
 
 export interface InlineEditConfig {
     url: string
+    batchUrl?: string | null
+    batchLimit?: number
 }
 
 export interface CellUpdate {
@@ -210,7 +213,7 @@ export interface ExportConfig {
     url: string | null
 }
 
-export type TableLayout = 'table' | 'grid'
+export type TableLayout = 'table' | 'grid' | 'spreadsheet'
 
 export interface TableData {
     schemaVersion?: string
@@ -247,6 +250,8 @@ export interface TableData {
     layout?: TableLayout
     defaultLayout?: TableLayout
     layoutToggle?: boolean
+    layouts?: TableLayout[]
     gridBelow?: Breakpoint | null
+    stickyFirstColumn?: boolean
     poll?: number
 }

@@ -67,8 +67,10 @@ interface TableData {
     columnToggle?: boolean              // false hides the "Columns" menu
     layout?: TableLayout                // the layout to render now
     defaultLayout?: TableLayout         // the layout of the table class
-    layoutToggle?: boolean              // true shows the list/grid switch
+    layoutToggle?: boolean              // true shows the layout switch
+    layouts?: TableLayout[]             // the layouts of the switch, ['table', 'grid'] when missing
     gridBelow?: Breakpoint | null       // tiles below this breakpoint, the table from it
+    stickyFirstColumn?: boolean         // the spreadsheet keeps its first column in view
     poll?: number                       // seconds between reloads, only with ->poll()
 }
 
@@ -96,7 +98,7 @@ interface RowActionVisit {
     only?: string[]
 }
 
-type TableLayout = 'table' | 'grid'
+type TableLayout = 'table' | 'grid' | 'spreadsheet'
 
 interface Totals {
     label: string | null
@@ -173,6 +175,7 @@ interface CellEditor {
     max: number | null
     step: number | null
     placeholder: string | null
+    nullable?: boolean                  // false for a checkbox, a toggle or a required editor
 }
 
 interface CellEditorOption {
@@ -182,6 +185,8 @@ interface CellEditorOption {
 
 interface InlineEditConfig {
     url: string
+    batchUrl?: string | null            // the signed url of table.update-cells, used by the spreadsheet
+    batchLimit?: number                 // the most changes one batch may hold
 }
 
 interface CellUpdate {                  // the payload of the cell-updated event

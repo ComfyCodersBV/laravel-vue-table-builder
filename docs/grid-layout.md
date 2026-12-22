@@ -61,7 +61,12 @@ and the choice lasts until the page reloads.
 ```php
 $table->layoutToggle();          // list by default, the user may switch to tiles
 $table->grid()->layoutToggle();  // tiles by default, the user may switch to the list
+$table->layoutToggle(['table', 'grid', 'spreadsheet']); // also the spreadsheet
 ```
+
+`->layoutToggle()` takes the layouts to offer, at least two of `table`, `grid` and `spreadsheet`. Without a list it
+offers the list and the tiles. The default layout is always on the switch, and a layout in the url that is not on
+it is ignored. See [Spreadsheet Layout](spreadsheet-layout.md) for the third layout.
 
 ## The Default Tile
 

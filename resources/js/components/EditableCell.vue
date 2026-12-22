@@ -4,6 +4,8 @@ import {SwitchRoot, SwitchThumb} from 'reka-ui'
 import {Checkbox} from './ui/checkbox'
 import {Input} from './ui/input'
 import {cn} from '../lib/utils'
+import {optimisticDisplay} from '../lib/spreadsheet'
+import {asText, failureTranslationKey, isTruthy} from '../lib/cell-values'
 import {xsrfHeaders} from '../composables/useTableTransport'
 import {useTranslations} from '../composables/useTranslations'
 import type {CellEditor, Column} from '../types/table-builder'
@@ -53,39 +55,6 @@ const EDITOR_POSITION_CLASS = 'absolute -top-1 -left-1 z-10 h-8 w-[calc(100%+0.5
 const COMPACT_EDITOR_CLASS = '-top-0.5 h-7'
 
 const FIELD_CLASS = `${EDITOR_POSITION_CLASS} rounded-md border border-input bg-background px-2 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50`
-
-function isTruthy(value: unknown): boolean {
-    return value === true || value === 1 || value === '1'
-}
-
-function asText(value: unknown): string {
-    return value === null || value === undefined ? '' : String(value)
-}
-
-function escapeHtml(text: string): string {
-    return text
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;')
-}
-
-function optimisticDisplay(value: unknown): string {
-    if (value === null || value === undefined) {
-        return ''
-    }
-
-    if (editor.value.type === 'select') {
-        return escapeHtml(editor.value.options.find((option) => option.value === String(value))?.label ?? String(value))
-    }
-
-    if (editor.value.type === 'number' && editor.value.decimals > 0) {
-        return Number(value).toFixed(editor.value.decimals)
-    }
-
-    return escapeHtml(String(value))
-}
 
 const numberStep = computed(() => editor.value.step ?? (editor.value.decimals > 0 ? 1 / 10 ** editor.value.decimals : 1))
 
@@ -160,16 +129,8 @@ function toggleBoolean(checked: boolean | 'indeterminate'): void {
 }
 
 async function failureMessage(response: Response): Promise<string> {
-    if (response.status === 403) {
-        return t('vue-table-builder::table.inline_edit.forbidden')
-    }
-
-    if (response.status === 404) {
-        return t('vue-table-builder::table.inline_edit.not_found')
-    }
-
     if (response.status !== 422) {
-        return t('vue-table-builder::table.inline_edit.error')
+        return t(failureTranslationKey(response.status))
     }
 
     const body = await response.json().catch(() => null)
@@ -180,7 +141,7 @@ async function failureMessage(response: Response): Promise<string> {
 async function save(value: unknown): Promise<void> {
     const previous = override.value
 
-    override.value = {value, display: optimisticDisplay(value)}
+    override.value = {value, display: optimisticDisplay(editor.value, value)}
     saving.value = true
     error.value = null
 

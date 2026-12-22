@@ -14,12 +14,13 @@ import {
 import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
-import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, X} from '@lucide/vue'
+import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, Sheet, X} from '@lucide/vue'
 import type {Breakpoint, BulkAction, CellEditor, CellUpdate, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
 import {useTablePolling} from '../composables/useTablePolling'
 import {cn} from '../lib/utils'
+import {isTruthy, readCellValue} from '../lib/cell-values'
 import {assertSupportedSchemaVersion} from '../lib/schema-version'
 import {draggedRowKeys, TABLE_BUILDER_ROWS_MIME} from '../lib/row-drag'
 import {resolveRowActionIcon, type RowActionIcons} from '../lib/row-action-icons'
@@ -31,6 +32,7 @@ import SelectAllMenu from './SelectAllMenu.vue'
 import MultipleSelectFilter from './MultipleSelectFilter.vue'
 import FilterSegments from './FilterSegments.vue'
 import EditableCell from './EditableCell.vue'
+import SpreadsheetGrid, {type SpreadsheetSavedCell} from './SpreadsheetGrid.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -902,13 +904,7 @@ watch(searchValue, (newValue) => {
     handleSearch(newValue)
 })
 
-function getCellValue(row: any, key: string) {
-    return key.split('.').reduce((obj, k) => obj?.[k], row)
-}
-
-function isTruthy(value: any): boolean {
-    return value === true || value === 1 || value === '1'
-}
+const getCellValue = readCellValue
 
 type EditableColumn = Column & {editable: CellEditor}
 
@@ -933,6 +929,18 @@ function editableValue(row: any, column: Column): unknown {
 function cellUpdated(row: any, column: Column, saved: {value: unknown; display: unknown}): void {
     emit('cell-updated', {key: rowKeyOf(row)!, column: column.key, value: saved.value, display: saved.display, row})
 
+    reloadAfterEdit()
+}
+
+function spreadsheetSaved(cells: SpreadsheetSavedCell[]): void {
+    cells.forEach((cell) => {
+        emit('cell-updated', {key: rowKeyOf(cell.row)!, column: cell.column.key, value: cell.value, display: cell.display, row: cell.row})
+    })
+
+    reloadAfterEdit()
+}
+
+function reloadAfterEdit(): void {
     if (isHttp.value) {
         refresh()
 
@@ -1403,13 +1411,26 @@ function postBulkAction(action: BulkAction, payload: BulkPayload): void {
     })
 }
 
-const LAYOUTS: TableLayout[] = ['table', 'grid']
+const KNOWN_LAYOUTS: TableLayout[] = ['table', 'grid', 'spreadsheet']
+const DEFAULT_TOGGLE_LAYOUTS: TableLayout[] = ['table', 'grid']
 
-const defaultLayout = computed<TableLayout>(() => {
-    const configured = props.table.defaultLayout ?? props.table.layout
+function knownLayout(layout: unknown): TableLayout {
+    return KNOWN_LAYOUTS.includes(layout as TableLayout) ? layout as TableLayout : 'table'
+}
 
-    return configured === 'grid' ? 'grid' : 'table'
+const defaultLayout = computed<TableLayout>(() => knownLayout(props.table.defaultLayout ?? props.table.layout))
+
+const toggleLayouts = computed<TableLayout[]>(() => {
+    const layouts = (props.table.layouts ?? []).filter((layout) => KNOWN_LAYOUTS.includes(layout))
+
+    return layouts.length > 1 ? layouts : DEFAULT_TOGGLE_LAYOUTS
 })
+
+const LAYOUT_ICONS: Record<TableLayout, typeof List> = {
+    table: List,
+    grid: LayoutGrid,
+    spreadsheet: Sheet,
+}
 
 const layoutQueryKey = computed(() =>
     props.table.queryKeys?.layout ?? (tableName.value !== 'default' ? `${tableName.value}_layout` : 'layout')
@@ -1423,12 +1444,12 @@ function initialChoice(): TableLayout | null {
     if (props.transport !== 'http' && typeof window !== 'undefined') {
         const requested = new URLSearchParams(window.location.search).get(layoutQueryKey.value)
 
-        if (LAYOUTS.includes(requested as TableLayout)) {
+        if (toggleLayouts.value.includes(requested as TableLayout)) {
             return requested as TableLayout
         }
     }
 
-    const served: TableLayout = props.table.layout === 'grid' ? 'grid' : 'table'
+    const served = knownLayout(props.table.layout)
 
     return served !== defaultLayout.value ? served : null
 }
@@ -1507,6 +1528,7 @@ const automaticLayout = computed<TableLayout>(() => belowGridBreakpoint.value ? 
 const chosenLayout = ref<TableLayout | null>(initialChoice())
 const layout = computed<TableLayout>(() => chosenLayout.value ?? automaticLayout.value)
 const isGrid = computed(() => layout.value === 'grid')
+const isSpreadsheet = computed(() => layout.value === 'spreadsheet')
 
 function setLayout(next: TableLayout): void {
     if (next === layout.value) {
@@ -1764,7 +1786,7 @@ useTablePolling({
 
                 <div v-if="table.layoutToggle" class="inline-flex rounded-md border" role="group" :aria-label="t('vue-table-builder::table.layout.toggle')" data-layout-toggle>
                     <Button
-                        v-for="option in LAYOUTS"
+                        v-for="option in toggleLayouts"
                         :key="option"
                         type="button"
                         size="icon"
@@ -1777,8 +1799,7 @@ useTablePolling({
                         :data-layout="option"
                         @click="setLayout(option)"
                     >
-                        <LayoutGrid v-if="option === 'grid'" class="h-4 w-4" aria-hidden="true"/>
-                        <List v-else class="h-4 w-4" aria-hidden="true"/>
+                        <component :is="LAYOUT_ICONS[option]" class="h-4 w-4" aria-hidden="true"/>
                     </Button>
                 </div>
 
@@ -2068,6 +2089,33 @@ useTablePolling({
                 </div>
             </div>
         </div>
+
+        <SpreadsheetGrid
+            v-else-if="isSpreadsheet"
+            :rows="table.data ?? []"
+            :columns="visibleColumns"
+            :row-key="rowKeyOf"
+            :inline-edit="table.inlineEdit ?? null"
+            :sticky-first-column="table.stickyFirstColumn === true"
+            :loading="loading"
+            :pending="pending"
+            :sort-of="sortFor"
+            @sort="applySort"
+            @saved="spreadsheetSaved"
+        >
+            <template #empty>
+                <slot
+                    name="empty"
+                    :filtered="isFiltered"
+                    :title="emptyTitle"
+                    :description="emptyDescription"
+                    :reset="resetFilters"
+                >
+                    <p :class="emptyDescription ? 'font-medium text-foreground' : ''">{{ emptyTitle }}</p>
+                    <p v-if="emptyDescription" class="mt-1 text-sm">{{ emptyDescription }}</p>
+                </slot>
+            </template>
+        </SpreadsheetGrid>
 
         <div v-else class="rounded-md border bg-card text-card-foreground" :class="loading ? 'opacity-60 transition-opacity' : ''"
              :aria-busy="loading">

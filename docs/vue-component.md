@@ -60,7 +60,7 @@ The component renders all of the following automatically based on what the PHP b
 | Clickable rows                      | `rowLinks` array is non-empty, or a `row-click` listener is bound |
 | Keyboard row link in the first cell | the row has a `rowLinks` entry and its first cell has no link of its own; a button for a modal or a non-get `rowLinkMethod` |
 | Cell link                           | the row has a `columnLinks` entry for the column, see [Linking a Cell](columns.md#linking-a-cell) |
-| Cell editor                         | `inlineEdit.url` is set, the column has `editable` and the row lists the column in `__editable`, see [Inline Editing](inline-editing.md) |
+| Cell editor                         | `inlineEdit.url` is set, the column has `editable` and the row lists the column in `__editable`, see [Inline Editing](inline-editing.md). The spreadsheet needs `inlineEdit.batchUrl` instead |
 | Drag handles                        | `reorderable` is set                      |
 | Draggable rows and tiles            | `draggableRows` is set and no reorder handles show |
 | Totals footer                       | `totals` is set and the table has rows    |
@@ -68,8 +68,9 @@ The component renders all of the following automatically based on what the PHP b
 | Reset button                        | any filter/search/sort is active          |
 | Tiles instead of rows               | `layout` is `grid`, see [Grid Layout](grid-layout.md) |
 | Tiles on small screens              | the screen is narrower than `gridBelow`, see [Tiles on Small Screens](grid-layout.md#tiles-on-small-screens) |
+| Spreadsheet grid                    | `layout` is `spreadsheet`, see [Spreadsheet Layout](spreadsheet-layout.md) |
 | Column hidden on small screens      | the screen is narrower than its `hide_below`, see [Columns](columns.md#hiding-a-column-on-small-screens) |
-| List/grid switch                    | `layoutToggle` is `true`                  |
+| Layout switch                       | `layoutToggle` is `true`, with a button per entry of `layouts` |
 | Sort select                         | the grid layout shows and a column is sortable |
 
 ## User Interactions
@@ -95,7 +96,8 @@ in-memory query and refetch from `source` instead; the url is left alone. See [H
 | Select rows + run bulk action | POST to signed URL                  |
 | Shift-click a row checkbox    | none: selects or unselects the range since the last clicked row |
 | Pick a sort in the grid       | `sort=column` or `sort=-column`     |
-| Switch list/grid              | `{name}_layout=grid` (replaced, not pushed; removed for the default layout) |
+| Switch the layout             | `{name}_layout=grid` or `spreadsheet` (replaced, not pushed; removed for the default layout) |
+| Edit, paste or empty cells in the spreadsheet | POST to the signed `inlineEdit.batchUrl`, see [Spreadsheet Layout](spreadsheet-layout.md) |
 
 ## Search Debounce
 
