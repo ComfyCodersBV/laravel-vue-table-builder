@@ -480,12 +480,21 @@ describe('spreadsheet layout', () => {
     it('leaves shift tab on the first column to the row link of that row', async () => {
         const linked = mountSheet(tableData({rowLinks: ['/tasks/1', '/tasks/2', null]}))
 
+        const shiftTab = async (): Promise<KeyboardEvent> => {
+            const event = new KeyboardEvent('keydown', {key: 'Tab', shiftKey: true, bubbles: true, cancelable: true})
+
+            linked.find('[role="grid"]').element.dispatchEvent(event)
+            await flushPromises()
+
+            return event
+        }
+
         await press(linked, 'ArrowDown')
-        await press(linked, 'Tab', {shiftKey: true})
+        expect((await shiftTab()).defaultPrevented).toBe(false)
         expect(activeCell(linked)).toBe('1:0')
 
         await press(linked, 'ArrowDown')
-        await press(linked, 'Tab', {shiftKey: true})
+        expect((await shiftTab()).defaultPrevented).toBe(true)
         expect(activeCell(linked)).toBe('1:3')
     })
 

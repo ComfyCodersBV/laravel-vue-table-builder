@@ -52,8 +52,9 @@ $table
     ->paginate(50);
 ```
 
-The row numbers are not cells. They are never selected, copied or pasted into, the arrow keys, Home, End and Tab skip
-them, and Delete never empties them. The number of the rows in the selected range is shown in bold.
+The row numbers are not cells. They are never selected, copied or pasted into, the arrow keys, Home and End skip them,
+Tab moves from cell to cell past them, and Delete never empties them. Only Shift + Tab in the first column of a
+linked row moves to its row number link, see [Accessibility](#accessibility). The number of the rows in the selected range is shown in bold.
 
 ## Letting the User Switch
 
@@ -148,14 +149,15 @@ The grid has `role="grid"` with `aria-multiselectable`, rows `role="row"` and ce
 `aria-selected`, `aria-readonly` on read-only cells and `aria-invalid` on a cell that failed. The row numbers are
 `role="rowheader"` cells in the first column, under an empty corner header named by the `row` translation, so the
 data columns start at `aria-colindex="2"`. Of the cells only the active one is in the tab order, so Tab enters the grid
-at the active cell, after the sort buttons of the header. A
+at the active cell, after the sort buttons of the header and, in a linked row, after the row link of that row. A
 cell whose save is still running is skipped by a new paste or Delete. The status line under the grid is a polite live region
 that reads the result of a copy, a paste or a save.
 
 Of the row links only the one in the row of the active cell is in the tab order, just before that cell: move to a row
 with the arrow keys, go to its first column with Home, press Shift + Tab and Enter to open it. Tab goes back to the
-cell. In a linked row Shift + Tab therefore does not wrap from the first column to the end of the row above. The link shows a focus ring, and its `aria-label` is the
-`spreadsheet.open_row` translation with `:number`, "Open row 3". Until the server package ships that translation the
+cell. In a linked row Shift + Tab on a cell therefore does not wrap from the first column to the end of the row
+above. In the editor Shift + Tab still saves and moves to the previous cell. The link shows a focus ring, and its
+`aria-label` is the `spreadsheet.open_row` translation with `:number`, "Open row 3". Until the server package ships that translation the
 label falls back to the `row` translation and the number, "row 3".
 
 ## What It Does Not Render
