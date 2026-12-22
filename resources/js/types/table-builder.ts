@@ -102,7 +102,7 @@ export interface Filter {
     options: Record<string, string>
     optionList?: FilterOption[]
     value?: string | null
-    type: 'select' | 'text' | 'date' | 'date_range'
+    type: 'select' | 'text' | 'date' | 'date_range' | 'number'
     presets?: DateRangePreset[] | SelectFilterPreset[]
     multiple?: boolean
     pinned?: boolean
@@ -114,6 +114,25 @@ export interface SearchInput {
     key: string
     label: string
     value?: string | null
+}
+
+export type SearchSyntaxKeyType = 'select' | 'toggle' | 'text' | 'number' | 'date'
+
+export interface SearchSyntaxKey {
+    key: string
+    label: string
+    type: SearchSyntaxKeyType
+    options: FilterOption[]
+}
+
+export interface SearchSyntaxNotice {
+    token: string
+    message: string
+}
+
+export interface SearchSyntax {
+    keys: SearchSyntaxKey[]
+    notices: SearchSyntaxNotice[]
 }
 
 export interface BulkAction {
@@ -224,6 +243,7 @@ export interface TableData {
     filters: Filter[]
     searchInputs: Record<string, SearchInput>
     searchPlacement?: 'inline' | 'above'
+    searchSyntax?: SearchSyntax | null
     perPageOptions: number[]
     defaultSort: string
     bulkActions: BulkAction[]

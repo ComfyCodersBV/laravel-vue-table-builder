@@ -10,6 +10,9 @@ import type {
     PaginationLink,
     Filter,
     SearchInput,
+    SearchSyntax,
+    SearchSyntaxKey,
+    SearchSyntaxNotice,
     BulkAction,
     SelectionPreset,
     RowAction,
@@ -42,6 +45,7 @@ interface TableData {
     filters: Filter[]
     searchInputs: Record<string, SearchInput>
     searchPlacement?: 'inline' | 'above' // 'above' puts the global search on its own row first
+    searchSyntax?: SearchSyntax | null   // the searchable keys and notices of power search, null without it
     perPageOptions: number[]
     defaultSort: string
     bulkActions: BulkAction[]
@@ -233,7 +237,7 @@ interface Filter {
     options: Record<string, string>   // { value: 'Label' }
     optionList?: FilterOption[]   // the same options in the order you gave them; rendered in preference to options
     value?: string | null
-    type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
+    type: 'select' | 'text' | 'date' | 'date_range' | 'number'   // a date_range value is 'from..to', a number value 'min..max'
     multiple?: boolean   // a select filter with checkboxes; its value is comma separated, such as 'open,in_progress'
     presets?: DateRangePreset[] | SelectFilterPreset[]   // DateRangePreset on a date_range filter, SelectFilterPreset on a multiple select filter
     pinned?: boolean   // rendered in the toolbar instead of the filter dropdown
@@ -258,6 +262,31 @@ interface SearchInput {
     key: string
     label: string
     value?: string | null
+}
+```
+
+## `SearchSyntax`
+
+Sent with `withGlobalSearch(syntax: true)`, see [Power Search](power-search.md).
+
+```ts
+type SearchSyntaxKeyType = 'select' | 'toggle' | 'text' | 'number' | 'date'
+
+interface SearchSyntaxKey {
+    key: string                 // the searchKey of the filter, typed as key:value
+    label: string
+    type: SearchSyntaxKeyType   // a callback filter without options is 'text'
+    options: FilterOption[]     // the options of a select, toggle or callback filter, without the "no filter" option
+}
+
+interface SearchSyntaxNotice {
+    token: string               // the ignored token as typed
+    message: string             // translated, with a suggestion when one is near
+}
+
+interface SearchSyntax {
+    keys: SearchSyntaxKey[]
+    notices: SearchSyntaxNotice[]
 }
 ```
 

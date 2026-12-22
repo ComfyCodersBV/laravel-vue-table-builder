@@ -14,7 +14,7 @@ import {
 import {Input} from './ui/input';
 import {Checkbox} from './ui/checkbox';
 import {Button} from './ui/button';
-import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Search, Sheet, X} from '@lucide/vue'
+import {ArrowDown, ArrowUp, ArrowUpDown, Check, ChevronDown, Download, Funnel, GripVertical, LayoutGrid, List, Sheet, X} from '@lucide/vue'
 import type {Breakpoint, BulkAction, CellEditor, CellUpdate, Column, ConfirmDetails, DateRangePreset, EmptyState, Filter, FilterOption, FilterPresetPill, FilterSegment, RowAction, SelectFilterPreset, SelectionPreset, TableData, TableLayout} from '../types/table-builder'
 import {createReusableTemplate, useDebounceFn, useMediaQuery} from '@vueuse/core'
 import {useTranslations} from '../composables/useTranslations'
@@ -33,6 +33,7 @@ import MultipleSelectFilter from './MultipleSelectFilter.vue'
 import FilterSegments from './FilterSegments.vue'
 import EditableCell from './EditableCell.vue'
 import SpreadsheetGrid, {type SpreadsheetSavedCell} from './SpreadsheetGrid.vue'
+import TableSearch from './TableSearch.vue'
 
 const {t} = useTranslations('vue_table_builder_table_translations')
 
@@ -202,7 +203,7 @@ function rowVnodeKey(row: any, index: number): RowKey {
     return rowKeyOf(row) ?? `row-index-${index}`
 }
 
-defineExpose({reload, currentQuery: () => ({...query.value}), exportUrl})
+defineExpose({reload, currentQuery: () => ({...query.value}), exportUrl, setSearch})
 
 const columnSelector = computed(() => table.value.columnToggle !== false && table.value.columns.some((column) => column.can_be_hidden))
 
@@ -896,6 +897,36 @@ function handleTextFilterInput(key: string, value: string) {
     handleTextFilterChange(key, value)
 }
 
+function splitNumberRange(value: string | null | undefined): {min: string; max: string} {
+    const text = String(value ?? '')
+
+    if (!text.includes('..')) {
+        return {min: text, max: text}
+    }
+
+    const [min = '', max = ''] = text.split('..')
+
+    return {min, max}
+}
+
+const numberRangeValues = ref<Record<string, {min: string; max: string}>>(
+    Object.fromEntries(
+        (props.table.filters ?? [])
+            .filter(filter => filter.type === 'number')
+            .map(filter => [filter.key, splitNumberRange(filter.value)])
+    )
+)
+
+const applyNumberRange = useDebounceFn((key: string, value: string) => applyFilter(key, value), 350)
+
+function handleNumberRangeInput(filter: Filter, part: 'min' | 'max', value: string) {
+    const next = {...(numberRangeValues.value[filter.key] ?? {min: '', max: ''}), [part]: value}
+
+    numberRangeValues.value[filter.key] = next
+
+    applyNumberRange(filter.key, next.min || next.max ? `${next.min}..${next.max}` : '')
+}
+
 const searchValue = ref(props.table.searchInputs?.global?.value || '')
 
 const handleSearch = useDebounceFn((value: string) => applySearch(value), 350)
@@ -903,6 +934,10 @@ const handleSearch = useDebounceFn((value: string) => applySearch(value), 350)
 watch(searchValue, (newValue) => {
     handleSearch(newValue)
 })
+
+function setSearch(term: string): void {
+    searchValue.value = term
+}
 
 const getCellValue = readCellValue
 
@@ -1668,6 +1703,26 @@ useTablePolling({
                 </template>
             </div>
 
+            <div
+                v-else-if="filter.type === 'number'"
+                class="flex items-center gap-2"
+                :data-filter-number="filter.key"
+            >
+                <Input
+                    v-for="part in (['min', 'max'] as const)"
+                    :key="part"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    :class="cn('pointer-coarse:h-10', inline ? 'w-24' : 'w-full')"
+                    :aria-label="`${filter.label} ${t(`vue-table-builder::table.filters.${part}`)}`"
+                    :placeholder="t(`vue-table-builder::table.filters.${part}`)"
+                    :model-value="numberRangeValues[filter.key]?.[part] ?? ''"
+                    :data-filter-key="`${filter.key}.${part}`"
+                    @update:model-value="(value: string | number) => handleNumberRangeInput(filter, part, String(value))"
+                />
+            </div>
+
             <MultipleSelectFilter
                 v-else-if="filter.type === 'select' && filter.multiple"
                 :filter-key="filter.key"
@@ -1694,10 +1749,8 @@ useTablePolling({
             </select>
         </DefineFilterControl>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 pb-4" :data-search-placement="searchAbove ? 'above' : 'inline'">
-            <div v-if="searchAbove" class="relative basis-full" data-table-search-wrapper>
-                <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-                <Input ref="searchInput" v-model="searchValue" data-testid="table-search" :placeholder="table.searchInputs?.global?.label"
-                       class="pl-8 pointer-coarse:h-10"/>
+            <div v-if="searchAbove" class="basis-full" data-table-search-wrapper>
+                <TableSearch v-model="searchValue" :placeholder="table.searchInputs?.global?.label" :syntax="table.searchSyntax"/>
             </div>
             <div class="flex flex-1 flex-wrap items-center gap-2">
                 <FilterSegments
@@ -1740,15 +1793,13 @@ useTablePolling({
                     :data-pinned-filter="filter.key"
                 >
                     <span class="shrink-0 text-sm font-medium capitalize">{{ filter.label }}</span>
-                    <div :class="cn('min-w-0 flex-1 sm:flex-none', filter.type === 'date_range' ? 'sm:w-auto' : 'sm:w-52')">
+                    <div :class="cn('min-w-0 flex-1 sm:flex-none', ['date_range', 'number'].includes(filter.type) ? 'sm:w-auto' : 'sm:w-52')">
                         <ReuseFilterControl :filter="filter" :inline="true"/>
                     </div>
                 </div>
                 <!-- Search Input -->
-                <div v-if="table.searchInputs?.global && !searchAbove" class="relative flex-1" data-table-search-wrapper>
-                    <Search class="absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/>
-                    <Input ref="searchInput" v-model="searchValue" data-testid="table-search" :placeholder="table.searchInputs?.global?.label"
-                           class="pl-8 pointer-coarse:h-10"/>
+                <div v-if="table.searchInputs?.global && !searchAbove" class="flex-1" data-table-search-wrapper>
+                    <TableSearch v-model="searchValue" :placeholder="table.searchInputs?.global?.label" :syntax="table.searchSyntax"/>
                 </div>
             </div>
             <div class="flex flex-wrap items-center justify-end gap-2">

@@ -8,7 +8,7 @@ table once in PHP - columns, filters, search, sorting, pagination, and bulk acti
 - **Server-driven** - all filtering, sorting, and pagination handled in PHP
 - **Inertia.js integration** - seamless SPA experience without custom AJAX code
 - **Column visibility** - users can show/hide columns via a dropdown
-- **Filters** - select, free text, date, date range and callback-based filters
+- **Filters** - select, free text, date, date range, number and callback-based filters
 - **Row actions** - per-row buttons defined in PHP, hidden or disabled per row, with a confirm question and an icon per row or as icon-only buttons, including file downloads, links that open in a new tab and Inertia visit options, guarded against double clicks
 - **Grid layout** - render the rows as responsive tiles, with an optional list/grid switch kept in the url
 - **Spreadsheet layout** - edit the table like a spreadsheet: a cell cursor, keyboard navigation, copy and paste of ranges saved in one validated request
@@ -18,6 +18,7 @@ table once in PHP - columns, filters, search, sorting, pagination, and bulk acti
 - **Inline editing** - change a cell in place with a text, select, number, checkbox or toggle editor that the package validates and stores
 - **Empty states** - own texts for an empty and for a filtered table, or an `#empty` slot
 - **Global & per-column search** - with configurable wildcard modes
+- **Power search** - `key:value` tokens such as `status:blocked logins:>2000` in the global search, with a syntax popover and suggestions while typing
 - **Bulk actions** - with optional confirmation dialogs and password prompts, and Shift-click to select a range of rows
 - **Row links & modals** - make any row clickable, and reachable with Tab and Enter
 - **Slots** - override any cell, add a row action column or extra toolbar controls

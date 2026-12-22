@@ -22,7 +22,7 @@ The global search stores its value in `filter[global]`.
 ### Signature
 
 ```php
-withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null): self
+withGlobalSearch(?string $label = null, array $columns = [], ?callable $normalize = null, bool $syntax = false): self
 ```
 
 | Parameter   | Description                                                          |
@@ -30,6 +30,7 @@ withGlobalSearch(?string $label = null, array $columns = [], ?callable $normaliz
 | `label`     | Placeholder text (defaults to translated "Search...")                |
 | `columns`   | Columns to search; if empty, falls back to the input's key           |
 | `normalize` | Transforms the typed term before it is applied, see [Normalizing the Search Term](#normalizing-the-search-term) |
+| `syntax`    | Reads `key:value` tokens such as `status:blocked logins:>2000` as filters, see [Power Search](power-search.md) |
 
 ### Remove Global Search
 

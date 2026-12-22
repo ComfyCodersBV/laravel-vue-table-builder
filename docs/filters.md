@@ -1,7 +1,7 @@
 # Filters
 
 Filters render above the table in a dropdown. A select filter renders as a dropdown, a `multiple` select filter
-as a list of checkboxes, a text filter as an input, a date filter as a date input and a date range filter as two. The active value is applied to the query automatically.
+as a list of checkboxes, a text filter as an input, a date filter as a date input, a date range filter as two and a number filter as a min and a max input. The active value is applied to the query automatically.
 
 ## Select Filter
 
@@ -160,8 +160,15 @@ callbackFilter(
     ?string $noFilterOptionLabel = null,
     bool $multiple = false,
     array $presets = [],
+    bool $pinned = false,
+    string|bool $searchKey = true,
+    ?callable $validateUsing = null,
+    ?callable $applyUsing = null,
 ): self
 ```
+
+`validateUsing` and `applyUsing` only matter for [Power Search](power-search.md#callback-filters): they validate and apply
+a `key:value` token typed in the global search.
 
 The `$callback` receives:
 
@@ -328,6 +335,39 @@ that are still running and `past` keeps records that have started.
 
 Date filters are applied to query tables only, like the other filters.
 
+## Number Filter
+
+Two number inputs, min and max, both inclusive. Either end may stay empty. The filter applies after typing stops, like
+a text filter:
+
+```php
+$table->numberFilter('logins', label: 'Logins', column: 'login_count');
+```
+
+```php
+numberFilter(
+    string $key,
+    ?string $label = null,
+    ?string $column = null,
+    ?string $defaultValue = null,
+    bool $pinned = false,
+    string|bool $searchKey = true,
+): self
+```
+
+`column` defaults to `key`. A range travels as one value, `min..max`, and a single number matches exactly. Decimals
+take a dot, and a bound that is not a number is ignored:
+
+```
+?filter[logins]=10..50
+?filter[logins]=10..
+?filter[logins]=..50
+?filter[logins]=42
+```
+
+The inputs are labelled with the translations `filters.min` and `filters.max`. A pinned number filter shows both inputs
+in the toolbar. It needs `tranquil-tools/laravel-table-builder` 1.23.
+
 ## Query Parameter
 
 Active filters are stored as `filter[key]=value`:
@@ -380,6 +420,16 @@ $table
             ? $query->has('orders')
             : $query->doesntHave('orders');
     });
+```
+
+## Search Keys
+
+Every filter builder takes `searchKey`, the key of the filter in [Power Search](power-search.md), such as
+`status:blocked` in the global search. It is the filter key by default, a string renames it and `false` leaves the
+filter out of the syntax. It only matters for a table with `withGlobalSearch(syntax: true)`.
+
+```php
+$table->selectFilter('status_id', StatusOption::list(), searchKey: 'status');
 ```
 
 ## Pinned Filters

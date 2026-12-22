@@ -51,6 +51,7 @@ The component renders all of the following automatically based on what the PHP b
 | Segmented groups in the toolbar     | a filter has `toggle: true`, or a `multiple` select filter has presets |
 | Filters in the toolbar              | a filter has `pinned: true`               |
 | Search inputs                       | searchInputs map is non-empty             |
+| Search syntax help, suggestions and notices | `searchSyntax` is set, see [Power Search](power-search.md) |
 | Pagination controls                 | `pagination` object is present            |
 | Per-page selector                   | `perPageOptions` has more than one option |
 | Bulk action toolbar                 | `bulkActions` array is non-empty and a row is selected, or `bulkActionsAlwaysVisible` is `true` |
@@ -428,6 +429,7 @@ table.
 | `reload()`       | `void`       | Refetches the rows (`http`) or reloads the Inertia props (`inertia`) |
 | `currentQuery()` | `TableQuery` | The active sort, filters, search, page and per-page                  |
 | `exportUrl()`    | `string \| null` | The signed export url with the current state appended. See [Export](export.md) |
+| `setSearch(term)` | `void`      | Puts `term` in the global search and sends it with the same debounce as typing, for buttons such as saved searches. See [Power Search](power-search.md) |
 
 ## TypeScript
 
