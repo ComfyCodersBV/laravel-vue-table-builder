@@ -896,6 +896,36 @@ function handleTextFilterInput(key: string, value: string) {
     handleTextFilterChange(key, value)
 }
 
+function splitNumberRange(value: string | null | undefined): {min: string; max: string} {
+    const text = String(value ?? '')
+
+    if (!text.includes('..')) {
+        return {min: text, max: text}
+    }
+
+    const [min = '', max = ''] = text.split('..')
+
+    return {min, max}
+}
+
+const numberRangeValues = ref<Record<string, {min: string; max: string}>>(
+    Object.fromEntries(
+        (props.table.filters ?? [])
+            .filter(filter => filter.type === 'number')
+            .map(filter => [filter.key, splitNumberRange(filter.value)])
+    )
+)
+
+const applyNumberRange = useDebounceFn((key: string, value: string) => applyFilter(key, value), 350)
+
+function handleNumberRangeInput(filter: Filter, part: 'min' | 'max', value: string) {
+    const next = {...(numberRangeValues.value[filter.key] ?? {min: '', max: ''}), [part]: value}
+
+    numberRangeValues.value[filter.key] = next
+
+    applyNumberRange(filter.key, next.min || next.max ? `${next.min}..${next.max}` : '')
+}
+
 const searchValue = ref(props.table.searchInputs?.global?.value || '')
 
 const handleSearch = useDebounceFn((value: string) => applySearch(value), 350)
@@ -1668,6 +1698,26 @@ useTablePolling({
                 </template>
             </div>
 
+            <div
+                v-else-if="filter.type === 'number'"
+                class="flex items-center gap-2"
+                :data-filter-number="filter.key"
+            >
+                <Input
+                    v-for="part in (['min', 'max'] as const)"
+                    :key="part"
+                    type="number"
+                    step="any"
+                    inputmode="decimal"
+                    :class="cn('pointer-coarse:h-10', inline ? 'w-24' : 'w-full')"
+                    :aria-label="`${filter.label} ${t(`vue-table-builder::table.filters.${part}`)}`"
+                    :placeholder="t(`vue-table-builder::table.filters.${part}`)"
+                    :model-value="numberRangeValues[filter.key]?.[part] ?? ''"
+                    :data-filter-key="`${filter.key}.${part}`"
+                    @update:model-value="(value: string | number) => handleNumberRangeInput(filter, part, String(value))"
+                />
+            </div>
+
             <MultipleSelectFilter
                 v-else-if="filter.type === 'select' && filter.multiple"
                 :filter-key="filter.key"
@@ -1740,7 +1790,7 @@ useTablePolling({
                     :data-pinned-filter="filter.key"
                 >
                     <span class="shrink-0 text-sm font-medium capitalize">{{ filter.label }}</span>
-                    <div :class="cn('min-w-0 flex-1 sm:flex-none', filter.type === 'date_range' ? 'sm:w-auto' : 'sm:w-52')">
+                    <div :class="cn('min-w-0 flex-1 sm:flex-none', ['date_range', 'number'].includes(filter.type) ? 'sm:w-auto' : 'sm:w-52')">
                         <ReuseFilterControl :filter="filter" :inline="true"/>
                     </div>
                 </div>

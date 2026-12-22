@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.38.0 - 2026-12-22
+* A number filter, from `numberFilter()` in `tranquil-tools/laravel-table-builder` 1.23, renders as two number inputs, min and max, in the filter dropdown or pinned in the toolbar. Typing applies `min..max` once typing stops, and emptying both removes the filter. The inputs are labelled with the new translations `filters.min` and `filters.max`. `Filter['type']` has `'number'`.
+
 ## 1.37.0 - 2026-12-22
 * Spreadsheet layout. A table with `layout: 'spreadsheet'`, from `spreadsheet()` in `tranquil-tools/laravel-table-builder` 1.22, renders as a grid of cells with `role="grid"`: an active cell with a focus ring, a range shown as selected cells with `aria-selected`, a sticky header row and, with `stickyFirstColumn`, a sticky first column. A cell the user may not edit is muted and has `aria-readonly="true"`, with the same gating as the inline editors plus `inlineEdit.batchUrl`.
 * Arrow keys move the active cell, Ctrl/Cmd + arrow jumps to the edge, Shift + arrow and Shift + click or dragging select a range, Tab and Shift + Tab move to the next or previous cell and leave the grid at its ends, Home and End go to the start or end of the row (with Ctrl/Cmd of the grid) and Ctrl/Cmd + A selects every cell. Enter or F2 opens the editor of a text, number or select cell, typing a character on a text or number cell opens it with that character, Enter saves and moves down, Tab saves and moves right, Escape cancels. Space switches a checkbox or toggle, Delete and Backspace empty the selected cells that may be empty (`nullable` is not `false`).

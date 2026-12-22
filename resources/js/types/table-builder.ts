@@ -102,7 +102,7 @@ export interface Filter {
     options: Record<string, string>
     optionList?: FilterOption[]
     value?: string | null
-    type: 'select' | 'text' | 'date' | 'date_range'
+    type: 'select' | 'text' | 'date' | 'date_range' | 'number'
     presets?: DateRangePreset[] | SelectFilterPreset[]
     multiple?: boolean
     pinned?: boolean

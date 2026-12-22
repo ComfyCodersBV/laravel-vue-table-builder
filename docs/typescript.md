@@ -233,7 +233,7 @@ interface Filter {
     options: Record<string, string>   // { value: 'Label' }
     optionList?: FilterOption[]   // the same options in the order you gave them; rendered in preference to options
     value?: string | null
-    type: 'select' | 'text' | 'date' | 'date_range'   // a date_range value is 'from..to'
+    type: 'select' | 'text' | 'date' | 'date_range' | 'number'   // a date_range value is 'from..to', a number value 'min..max'
     multiple?: boolean   // a select filter with checkboxes; its value is comma separated, such as 'open,in_progress'
     presets?: DateRangePreset[] | SelectFilterPreset[]   // DateRangePreset on a date_range filter, SelectFilterPreset on a multiple select filter
     pinned?: boolean   // rendered in the toolbar instead of the filter dropdown
