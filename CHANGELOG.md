@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.36.1 - 2026-12-22
+* Update npm dev dependencies for security advisories (Vite, parse5, semver)
+
 ## 1.36.0 - 2026-12-21
 * Inline cell editing. A column with `editable` from `tranquil-tools/laravel-table-builder` 1.21 renders an editor in every cell whose row lists the column in `__editable`, when the table has an `inlineEdit.url`. Other cells render as before, and a `cell-{key}` slot still replaces the cell, editor included.
 * A text, number or select cell shows its value as a button. A click, or Enter on the focused cell, opens an input or a native select with the raw value. Enter or leaving the input saves, choosing an option saves a select, Escape closes without saving, and a value that did not change is not sent. A number input gets `min`, `max` and a `step` from `step`, or from `decimals` (`0.01` for two). A checkbox or a switch (reka-ui `Switch`) shows at once and saves on a click.
