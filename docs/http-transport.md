@@ -107,8 +107,8 @@ const adapter: TableAdapter = (payload) => ({
         last_page: payload.pages,
         per_page: payload.size,
         total: payload.count,
-        from: null,
-        to: null,
+        from: (payload.page - 1) * payload.size + 1,
+        to: (payload.page - 1) * payload.size + payload.results.length,
         links: [],
         first_page_url: null,
         last_page_url: null,
@@ -117,6 +117,9 @@ const adapter: TableAdapter = (payload) => ({
     },
 })
 ```
+
+The pagination shows `from`, `to` and `total` as the number of results. Without a `total` it stays hidden when
+`last_page` is `1`.
 
 ## Escaping
 

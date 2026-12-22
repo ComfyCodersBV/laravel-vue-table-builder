@@ -15,7 +15,7 @@ $table->paginate();   // uses default_per_page from config (25)
 
 ### Simple Pagination
 
-No total count. Shows only Previous/Next links. Faster for large datasets.
+No total count, so the component renders no pagination controls. Faster for large datasets.
 
 ```php
 $table->simplePaginate(15);
@@ -94,11 +94,15 @@ space-between layout.
 
 ## Hide Pagination on Single Page
 
-If the dataset fits on a single page, the pagination controls can be hidden automatically:
+The pagination, with the number of results and the per-page selector, also shows when all results fit on a single page.
+Without results it is hidden. A table with `simplePaginate()` or `cursorPaginate()` has no total, so it shows no
+pagination controls. Hide the pagination on a single page with:
 
 ```php
 TableBuilder::hidePaginationWhenResourceContainsOnePage(true);
 ```
+
+It needs `tranquil-tools/laravel-table-builder` 1.24.
 
 ## Pagination Scroll Behavior
 

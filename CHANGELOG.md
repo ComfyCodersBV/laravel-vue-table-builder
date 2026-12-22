@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.39.0 - 2026-12-22
+* The pagination, with the number of results and the per-page selector, shows when all results fit on one page. It was always hidden there, so the total was gone and a larger page size could not be undone. Without results, or without a `total` as with `simplePaginate()` and `cursorPaginate()`, it stays hidden on a single page.
+* `TableBuilder::hidePaginationWhenResourceContainsOnePage()` hides it on a single page again. The setting had no effect before. It is sent as `hidesPaginationOnSinglePage` since `tranquil-tools/laravel-table-builder` 1.24, and `TableData` has `hidesPaginationOnSinglePage?: boolean`.
+* The renderer supports schema `1.21` and requires `tranquil-tools/laravel-table-builder` `^1.24`.
+
 ## 1.38.0 - 2026-12-22
 * A number filter, from `numberFilter()` in `tranquil-tools/laravel-table-builder` 1.23, renders as two number inputs, min and max, in the filter dropdown or pinned in the toolbar. Typing applies `min..max` once typing stops, and emptying both removes the filter. The inputs are labelled with the new translations `filters.min` and `filters.max`. `Filter['type']` has `'number'`.
 * New exported types `SearchSyntax`, `SearchSyntaxKey`, `SearchSyntaxKeyType` and `SearchSyntaxNotice`, and `TableData` has `searchSyntax?: SearchSyntax | null`. New internal helpers in `lib/search-syntax.ts` find the token under the caret, suggest keys and option values, insert a suggestion and build example tokens per filter type.

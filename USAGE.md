@@ -326,6 +326,8 @@ Pagination is automatically rendered when the data includes pagination informati
 - Previous/Next navigation buttons
 - Total results count
 
+It also shows when all results fit on one page and `total` is known, unless `TableBuilder::hidePaginationWhenResourceContainsOnePage()` is set.
+
 ## Customization
 
 ### Styling

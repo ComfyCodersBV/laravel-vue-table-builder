@@ -245,6 +245,7 @@ export interface TableData {
     searchPlacement?: 'inline' | 'above'
     searchSyntax?: SearchSyntax | null
     perPageOptions: number[]
+    hidesPaginationOnSinglePage?: boolean
     defaultSort: string
     bulkActions: BulkAction[]
     bulkActionsAlwaysVisible?: boolean
