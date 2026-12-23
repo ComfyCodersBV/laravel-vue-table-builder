@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-table-builder` will be documented in this file.
 
+## 1.40.1 - 2026-12-23
+* Update es-toolkit (npm dev dependency) for a security advisory
+
 ## 1.40.0 - 2026-12-22
 * The spreadsheet layout gets a column of row numbers at the left edge, like the row headings of Excel, as `role="rowheader"` cells under an empty corner header. It stays in view while the grid scrolls sideways, with a `stickyFirstColumn` right next to it. The numbers continue over the pages from `pagination.from`, and start at 1 on every page without it. The rows of the selected range show their number in bold. The data columns now start at `aria-colindex="2"`.
 * When a row has a `rowLinks` entry its number is a link that does what a row click does in the list layout, through the same handler: an Inertia visit, an `href` redirect, `rowLinkTarget: '_blank'`, a `rowLinkMethod` other than `get` or a row modal, with ctrl-, cmd-, shift- and middle click left to the browser for a `get` link. A modal or another method gets a button. A row without a link shows its number as plain text. Only the link in the row of the active cell is in the tab order, with a visible focus ring: Shift + Tab in the first column of a linked row moves to it instead of wrapping to the row above. The active cell scrolls into view clear of the sticky row numbers, the sticky first column and the sticky header row, measured from the rendered header so any column width works.
